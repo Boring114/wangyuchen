@@ -1126,6 +1126,19 @@ h1 {
     100% { opacity: 1; }
 }
 
+/* 金铲铲:烟雾弹只是一层薄雾,双方都看得见里面的兵(只封目标,不封视野) */
+.smoke-cover.gb-smoke {
+    background: rgba(222, 229, 240, 0.42);
+    box-shadow: inset 0 0 14px rgba(170, 190, 215, 0.35);
+    backdrop-filter: none;
+    z-index: 12;
+    animation: smokeFadeIn 0.35s ease-out;
+}
+.smoke-cover.gb-smoke.heal-smoke {
+    background: rgba(130, 224, 168, 0.44);
+    box-shadow: inset 0 0 14px rgba(60, 200, 120, 0.35);
+}
+
 /* ===== 卡包中的图画预览 ===== */
 .card-artwork {
     width: 40px;
@@ -1558,6 +1571,22 @@ h1 {
     animation: critPop 0.8s ease-out forwards;
 }
 
+/* 金铲铲:护士巨尸治疗飘字 */
+.gb-heal-text {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    color: #5ee07a;
+    font-size: 9px;
+    font-weight: 900;
+    z-index: 21;
+    pointer-events: none;
+    text-shadow: 0 0 3px rgba(0, 0, 0, .8);
+    animation: critPop 0.8s ease-out forwards;
+}
+
 @keyframes critPop {
     0% { opacity: 1; transform: translateX(-50%) scale(1); }
     50% { transform: translateX(-50%) scale(1.5); }
@@ -1570,16 +1599,37 @@ h1 {
     left: 50%;
     transform: translateX(-50%);
     width: 28px;
-    height: 5px;
-    background: #333;
-    border-radius: 3px;
-    overflow: visible;
+    height: 3px;
+    background: rgba(24, 26, 32, 0.82);
+    border-radius: 1.5px;
+    overflow: hidden;
+    z-index: 3;
+    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.5), 0 1px 1px rgba(0, 0, 0, 0.35);
 }
 
 .unit-hp-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
     height: 100%;
     background: #27ae60;
     transition: width 0.2s;
+}
+
+/* 固定长度血条:每格 3 点血,用竖线分隔(格数由 JS 按最大血量写入) */
+.unit-hp-seg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-repeat: repeat-x;
+    background-image: linear-gradient(to right, rgba(0, 0, 0, 0.5) 0 0.6px, rgba(0, 0, 0, 0) 0.6px);
+    background-size: 100% 100%;
+}
+
+/* 棋盘最底一排:血条改到头顶,否则会被棋盘裁掉 */
+.unit.hp-bar-top .unit-hp-bar {
+    bottom: auto;
+    top: -6px;
 }
 
 /* 玩家信息栏 */
@@ -1922,6 +1972,31 @@ h1 {
 }
 .art-miner::after { content: '⛏'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 28px; line-height: 1;  }
 .card-artwork.art-miner::after { content: '⛏'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 28px; line-height: 1; }
+.unit.gb-burrowed { opacity: 0 !important; pointer-events: none; }
+.unit.gb-illusion-gone { opacity: 0 !important; pointer-events: none; }
+.gb-illusion-swirl {
+    position: absolute; width: 64px; height: 64px; margin-left: -32px; margin-top: -32px;
+    border-radius: 50%; pointer-events: none; z-index: 20;
+    border: 3px solid var(--sw-color, #9b59d8);
+    box-shadow: 0 0 16px var(--sw-color, #9b59d8), inset 0 0 14px var(--sw-color, #9b59d8);
+    animation: gbIllusionSwirl 900ms ease-out forwards;
+}
+@keyframes gbIllusionSwirl {
+    0% { transform: scale(0.25) rotate(0deg); opacity: 0.95; }
+    60% { transform: scale(1.05) rotate(200deg); opacity: 0.75; }
+    100% { transform: scale(1.5) rotate(340deg); opacity: 0; }
+}
+.gb-miner-puff {
+    position: absolute; width: 46px; height: 46px; margin-left: -23px; margin-top: -23px;
+    border-radius: 50%; pointer-events: none; z-index: 19;
+    background: radial-gradient(circle, rgba(139,115,85,0.95) 0%, rgba(120,95,66,0.7) 45%, rgba(120,95,66,0) 72%);
+    animation: gbMinerPuff 620ms ease-out forwards;
+}
+@keyframes gbMinerPuff {
+    0% { transform: scale(0.35); opacity: 0.95; }
+    55% { transform: scale(1.05); opacity: 0.6; }
+    100% { transform: scale(1.45); opacity: 0; }
+}
 .miner-tunnel { position: absolute; height: 4px; background: #8B7355; z-index: 18; pointer-events: none; animation: tunnelFade 1.2s ease-out forwards; border-radius: 2px; box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
 @keyframes tunnelFade { 0% { opacity: 1; } 100% { opacity: 0; } }
 
@@ -3965,44 +4040,86 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
 
 /* 神罗天征:透明动态白灰冲击场(单位始终可见) */
 /* 神罗天征:透明动态白灰冲击场(单位始终可见) */
+/* 神罗天征:立体球体 + 贴地冲击环 */
 .shinra-field {
-    position: absolute; z-index: 8; pointer-events: none; border-radius: 50%;
+    position: absolute; z-index: 8; pointer-events: none;
+    perspective: 700px;
+    perspective-origin: 50% 45%;
+}
+/* 球在棋盘上的接触阴影 */
+.shinra-ground {
+    position: absolute; left: 50%; bottom: 6%;
+    width: 84%; height: 26%;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(10, 16, 30, .55) 0%, rgba(40, 60, 100, .28) 45%, rgba(0, 0, 0, 0) 72%);
+    filter: blur(3px);
+}
+/* 立体球体:左上高光 + 右下暗部 + 内阴影 */
+.shinra-orb {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    overflow: hidden;
     background:
-        radial-gradient(circle, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.36) 36%, rgba(214,224,238,0.46) 60%, rgba(150,163,184,0.52) 80%, rgba(255,255,255,0) 94%);
-    border: 4px solid rgba(255,255,255,0.92);
-    box-shadow: inset 0 0 46px rgba(255,255,255,0.65), inset 0 0 12px rgba(120,132,150,0.5), 0 0 34px rgba(235,242,252,0.55);
-    animation: shinraFieldPulse 1.6s ease-in-out infinite;
+        radial-gradient(circle at 32% 24%,
+            #ffffff 0%,
+            #f8fbff 12%,
+            #dcebfd 30%,
+            #b2cae8 50%,
+            #7e9dc4 70%,
+            #4a6288 88%,
+            #2b3a56 100%);
+    box-shadow:
+        inset -12px -16px 30px rgba(8, 14, 28, .6),
+        inset 9px 11px 24px rgba(255, 255, 255, .32),
+        0 0 34px rgba(206, 224, 250, .55),
+        0 0 12px rgba(255, 255, 255, .35);
+    animation: shinraOrbPulse 1.5s ease-in-out infinite;
 }
+/* 球面上流动的气流高光 */
+.shinra-orb::before {
+    content: '';
+    position: absolute; inset: -14%;
+    background:
+        radial-gradient(circle at 70% 76%, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 44%),
+        radial-gradient(circle at 26% 66%, rgba(178, 204, 246, .30), rgba(178, 204, 246, 0) 48%),
+        conic-gradient(from 0deg, rgba(255, 255, 255, .22), rgba(160, 190, 240, .10) 30%, rgba(255, 255, 255, .20) 60%, rgba(160, 190, 240, .08) 100%);
+    animation: shinraOrbSwirl 4.2s linear infinite;
+}
+@keyframes shinraOrbPulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.045); }
+}
+@keyframes shinraOrbSwirl {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+/* 冲击环:倾斜成地面椭圆,向外扩散 */
 .shinra-ring {
-    position: absolute; inset: 0; border-radius: 50%;
-    border: 4px solid rgba(255,255,255,0.98);
-    box-shadow: 0 0 36px rgba(255,255,255,0.95), 0 0 10px rgba(150,163,184,0.8), inset 0 0 36px rgba(255,255,255,0.7);
-    animation: shinraExpand 1.45s ease-out infinite;
+    position: absolute; left: 50%; top: 50%;
+    width: 100%; height: 100%;
+    margin-left: -50%; margin-top: -50%;
+    border-radius: 50%;
+    border: 4px solid rgba(255, 255, 255, .95);
+    box-shadow: 0 0 34px rgba(255, 255, 255, .9), 0 0 10px rgba(150, 163, 184, .75), inset 0 0 30px rgba(255, 255, 255, .55);
+    transform-origin: 50% 50%;
+    animation: shinraRingExpand 1.5s ease-out infinite;
 }
-@keyframes shinraExpand {
-    0% { transform: scale(0.12); opacity: 0.95; }
-    65% { opacity: 0.35; }
-    100% { transform: scale(1); opacity: 0; }
-}
-@keyframes shinraFieldPulse {
-    0%, 100% { opacity: 0.9; }
-    50% { opacity: 1; }
-}
-.shinra-core {
-    position: absolute; left: 50%; top: 50%; width: 26%; height: 26%;
-    transform: translate(-50%, -50%); border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,255,255,0.5), rgba(208,218,232,0.12) 68%, rgba(255,255,255,0) 78%);
-    filter: blur(2px);
+@keyframes shinraRingExpand {
+    0% { transform: rotateX(74deg) scale(.08); opacity: .95; }
+    65% { opacity: .32; }
+    100% { transform: rotateX(74deg) scale(1); opacity: 0; }
 }
 .shinra-particle {
     position: absolute; width: 3px; height: 3px; border-radius: 50%;
-    background: rgba(238,243,250,0.9);
-    box-shadow: 0 0 6px rgba(255,255,255,0.85);
+    background: rgba(238, 243, 250, .9);
+    box-shadow: 0 0 6px rgba(255, 255, 255, .85);
     animation: shinraDrift 1.8s linear infinite;
 }
 @keyframes shinraDrift {
     0% { transform: translate(0, 0); opacity: 0; }
-    20% { opacity: 0.9; }
+    20% { opacity: .9; }
     100% { transform: translate(var(--dx, 20px), var(--dy, -20px)); opacity: 0; }
 }
 
@@ -18512,3 +18629,1979 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
     scale: 1;
 }
 #gameScreen .unit.art-musketeer3::after { width: 25px !important; height: 25px !important; max-width: 25px !important; max-height: 25px !important; scale: 1 !important; }
+
+
+/* ===== 金铲铲模式 ===== */
+#gameScreen.gb-mode .player-info,
+#gameScreen.gb-mode .top-right-controls,
+#gameScreen.gb-mode .bottom-controls { display: none !important; }
+#gameScreen.gb-mode .game-board-container { padding-bottom: 4px; }
+#gbPanel {
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto 8px;
+    box-sizing: border-box;
+    background: rgba(18, 22, 28, 0.94);
+    border: 1px solid #2f4358;
+    border-radius: 10px;
+    padding: 8px 10px 10px;
+    color: #ecf0f1;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 13px;
+}
+#gbPanel.hidden { display: none !important; }
+.gb-top { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 13px; color: #bdc3c7; }
+.gb-top #gbTimer {
+    color: #f39c12; font-weight: bold; font-variant-numeric: tabular-nums;
+    min-width: 76px; display: inline-block; letter-spacing: .2px;
+}
+.gb-top #gbTimer.warn { color: #e74c3c; animation: gbTimerBlink .8s steps(2, end) infinite; }
+@keyframes gbTimerBlink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.gb-top #gbGold { color: #f1c40f; font-weight: bold; display: inline-flex; align-items: center; gap: 4px; }
+.gb-coin {
+    width: 15px; height: 15px; flex: 0 0 auto; display: inline-block; vertical-align: -3px;
+    filter: drop-shadow(0 1px 1px rgba(0,0,0,0.45));
+}
+.gb-top .gb-coin { width: 16px; height: 16px; }
+#gbRefreshBtn .gb-coin { width: 13px; height: 13px; margin: 0 2px; vertical-align: -2px; }
+.gb-top #gbHp { color: #2ecc71; font-weight: bold; }
+.gb-top #gbAiHp { color: #e74c3c; font-weight: bold; }
+.gb-top #gbPhase { margin-left: auto; color: #3498db; }
+.gb-exit { background: #7f8c8d; color: #fff; border: none; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 12px; }
+.gb-shop { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.gb-shop-card {
+    flex: 0 0 auto; min-width: 96px; background: linear-gradient(180deg, #33475c, #22303e);
+    border: 1px solid #3f5872; border-radius: 8px; padding: 6px 8px; cursor: pointer;
+    display: flex; flex-direction: column; gap: 3px; transition: transform .12s, border-color .12s;
+}
+.gb-shop-card:hover { transform: translateY(-2px); border-color: #f1c40f; }
+.gb-shop-card.sold { opacity: 0.32; pointer-events: none; }
+.gb-shop-name { font-size: 12px; color: #ecf0f1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96px; }
+.gb-shop-stats { font-size: 11px; color: #95a5a6; }
+.gb-shop-cost { font-size: 11px; color: #f1c40f; }
+.gb-actions { display: flex; gap: 8px; }
+.gb-actions button {
+    padding: 6px 14px; border: none; border-radius: 6px; cursor: pointer; font-size: 12px;
+    background: #2980b9; color: #fff;
+}
+.gb-actions button:disabled { background: #4a5b6a; cursor: default; opacity: .6; }
+#gbReadyBtn { background: #27ae60; }
+.gb-bench { display: flex; gap: 6px; overflow-x: auto; min-height: 54px; align-items: center; }
+.gb-bench-card {
+    flex: 0 0 auto; min-width: 84px; background: #1f2a36; border: 1px solid #2f4358;
+    border-radius: 8px; padding: 5px 7px; cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+}
+.gb-bench-card.used { opacity: 0.35; cursor: default; }
+.gb-bench-card.selected { outline: 2px solid #f1c40f; }
+.gb-bench-card.star-2 { border-color: #3498db; box-shadow: 0 0 6px rgba(52,152,219,.6); }
+.gb-bench-card.star-3 { border-color: #f1c40f; box-shadow: 0 0 8px rgba(241,196,15,.7); }
+.gb-bench-name { font-size: 12px; color: #ecf0f1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 84px; }
+.gb-bench-stars { font-size: 10px; color: #f1c40f; letter-spacing: 1px; }
+.gb-bench-stats { font-size: 10px; color: #95a5a6; }
+.gb-empty { color: #7f8c8d; font-size: 12px; }
+#gameBoard .cell.gb-placeable { background: rgba(46, 204, 113, 0.32) !important; box-shadow: inset 0 0 0 2px rgba(46,204,113,.75); }
+.gb-toast {
+    position: fixed; left: 50%; top: 12%; transform: translateX(-50%);
+    background: rgba(0,0,0,.84); color: #fff; padding: 8px 16px; border-radius: 16px;
+    font-size: 13px; z-index: 99999; pointer-events: none; transition: opacity .4s;
+}
+.gb-toast.out { opacity: 0; }
+#gbPanel.gb-combat .gb-shop-card,
+#gbPanel.gb-combat .gb-bench-card { pointer-events: none; filter: grayscale(.4); }
+
+
+/* ===== 伪 3D:卡牌与单位立体化 ===== */
+.card-grid { perspective: 1000px; }
+.deck-list { perspective: 1000px; }
+.card-item {
+    transform-style: preserve-3d;
+    will-change: transform;
+    backface-visibility: hidden;
+}
+.card-item:hover {
+    transform: translateY(-12px) scale(1.03);
+    box-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.14),
+        0 8px 0 -3px rgba(0, 0, 0, 0.10),
+        0 22px 30px rgba(0, 0, 0, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    border-color: #3498db;
+}
+.card-item:active {
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: 0 2px 0 rgba(0,0,0,.18), 0 8px 14px rgba(0,0,0,.24);
+}
+.card-item .card-artwork {
+    box-shadow: inset 0 -6px 10px rgba(0, 0, 0, 0.22), inset 0 5px 8px rgba(255, 255, 255, 0.35);
+}
+/* 棋盘单位:圆片做凸起的棋子质感 */
+.unit {
+    box-shadow:
+        inset 0 -2px 3px rgba(0, 0, 0, 0.40),
+        inset 0 2px 2px rgba(255, 255, 255, 0.32),
+        0 2px 0 rgba(0, 0, 0, 0.45),
+        0 4px 6px rgba(0, 0, 0, 0.35);
+}
+/* 大本营/英雄单位更明显的立体感 */
+.unit.hero-in-base,
+.unit.hero-unit {
+    box-shadow:
+        inset 0 -3px 5px rgba(0, 0, 0, 0.45),
+        inset 0 3px 4px rgba(255, 255, 255, 0.40),
+        0 3px 0 rgba(0, 0, 0, 0.5),
+        0 6px 10px rgba(0, 0, 0, 0.45);
+}
+
+
+/* ===== 金铲铲:右侧栏布局 ===== */
+#gbPanel {
+    position: fixed;
+    z-index: 80;
+    box-sizing: border-box;
+    background: rgba(18, 22, 28, 0.96);
+    border: 1px solid #2f4358;
+    color: #ecf0f1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    font-size: 13px;
+    border-radius: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+#gbPanel.hidden { display: none !important; }
+/* 宽屏:贴右侧通高 */
+#gbPanel.gb-side {
+    right: 0;
+    top: 0;
+    bottom: 0;
+    left: auto;
+    width: 340px;
+    border-top: none;
+    border-right: none;
+    border-bottom: none;
+    padding: 10px 10px 18px;
+}
+#gbPanel.gb-side .gb-top { flex-direction: column; align-items: flex-start; gap: 4px; }
+#gbPanel.gb-side .gb-top #gbPhase { margin-left: 0; }
+#gbPanel.gb-side .gb-exit { margin-left: 0; }
+/* 窄屏:底部通栏 */
+#gbPanel:not(.gb-side) {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    width: auto;
+    max-height: 40vh;
+    border-radius: 12px 12px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+}
+
+/* ===== 金铲铲:棋盘适配修正 ===== */
+#gameScreen.gb-mode {
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    justify-content: flex-start !important;
+}
+
+
+/* ===== 金铲铲:棋盘与横向卡片区 ===== */
+#gameBoard.gb-board {
+    grid-template-columns: repeat(15, 1fr) !important;
+    grid-template-rows: repeat(15, 1fr) !important;
+    width: 720px !important;
+    height: 720px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    background: #fff !important;
+}
+/* ===== 金铲铲:国际象棋风格棋盘装饰 ===== */
+#gameScreen.gb-mode #gameBoard.gb-board {
+    border: 3px solid #2a2318;
+    box-shadow:
+        0 0 0 8px #4b5340,
+        0 0 0 10px #20261a,
+        0 0 0 12px #5d6551,
+        0 18px 30px rgba(0, 0, 0, .55),
+        inset 0 0 0 2px rgba(0, 0, 0, .35);
+    position: relative;
+    z-index: 1;
+}
+#gameScreen.gb-mode #gameBoard.gb-board::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 26px rgba(58, 38, 18, .14);
+    z-index: 0;
+}
+.gb-chess-deco { display: none; }
+#gameScreen.gb-mode .gb-chess-deco {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 788px;
+    height: 788px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 0;
+    border-radius: 14px;
+    background:
+        repeating-linear-gradient(102deg, rgba(255, 255, 255, .028) 0 2px, rgba(0, 0, 0, .055) 2px 6px),
+        linear-gradient(158deg, #7a5535 0%, #5a3d24 32%, #402a17 66%, #2b1a0e 100%);
+    box-shadow:
+        inset 0 0 0 2px rgba(232, 205, 155, .40),
+        inset 0 0 0 9px rgba(0, 0, 0, .20),
+        inset 0 0 30px rgba(0, 0, 0, .55),
+        0 18px 44px rgba(0, 0, 0, .60);
+}
+#gameScreen.gb-mode .gb-chess-deco::before {
+    content: '';
+    position: absolute;
+    inset: 26px;
+    border: 1px solid rgba(232, 205, 155, .32);
+    border-radius: 4px;
+}
+.gb-chess-deco .gb-piece {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    line-height: 1;
+    font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols2", "DejaVu Sans", serif;
+    user-select: none;
+}
+.gb-chess-deco .gb-piece::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -2px;
+    width: 78%;
+    height: 9px;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0) 70%);
+    z-index: -1;
+}
+.gb-chess-deco .gb-piece.dark { color: rgba(20, 13, 7, .70); text-shadow: 0 1px 0 rgba(255, 255, 255, .10), 0 3px 8px rgba(0, 0, 0, .55); }
+.gb-chess-deco .gb-piece.light { color: rgba(245, 234, 214, .58); text-shadow: 0 2px 8px rgba(0, 0, 0, .55), 0 0 12px rgba(255, 240, 210, .18); }
+.gb-chess-deco .gb-files,
+.gb-chess-deco .gb-ranks {
+    position: absolute;
+    display: flex;
+    color: rgba(236, 217, 180, .72);
+    font: 600 12px/1 "Segoe UI", ui-monospace, monospace;
+    letter-spacing: .06em;
+}
+.gb-chess-deco .gb-files { left: 37px; right: 37px; height: 34px; align-items: center; }
+.gb-chess-deco .gb-files.top { top: 0; }
+.gb-chess-deco .gb-files.bottom { bottom: 0; }
+.gb-chess-deco .gb-files span { flex: 1 1 0; text-align: center; }
+.gb-chess-deco .gb-ranks { top: 37px; bottom: 37px; width: 34px; flex-direction: column; }
+.gb-chess-deco .gb-ranks.left { left: 0; }
+.gb-chess-deco .gb-ranks.right { right: 0; }
+.gb-chess-deco .gb-ranks span { flex: 1 1 0; display: flex; align-items: center; justify-content: center; }
+
+/* 金铲铲:疯狂大炮轰英雄的炮弹与爆点 */
+.gb-cannon-shell {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff6c9, #f39c12 45%, #c0392b 82%);
+    box-shadow: 0 0 8px 3px rgba(231, 76, 60, .75), 0 0 18px 7px rgba(243, 156, 18, .40);
+    z-index: 60;
+    pointer-events: none;
+    transition: left .4s cubic-bezier(.45,.05,.55,.95), top .4s cubic-bezier(.45,.05,.55,.95);
+}
+.gb-cannon-shell::before {
+    content: '';
+    position: absolute;
+    left: -3px;
+    top: -3px;
+    right: -3px;
+    bottom: -3px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 220, 120, .85), rgba(231, 76, 60, .35) 55%, transparent 72%);
+}
+.gb-cannon-burst {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border-radius: 50%;
+    z-index: 61;
+    pointer-events: none;
+    background: radial-gradient(circle, #fff2b0 0%, #f39c12 35%, rgba(231, 76, 60, .75) 60%, transparent 75%);
+    animation: gbCannonBurst .42s ease-out forwards;
+}
+@keyframes gbCannonBurst {
+    0% { transform: scale(.5); opacity: 1; }
+    60% { transform: scale(3.2); opacity: .85; }
+    100% { transform: scale(4.6); opacity: 0; }
+}
+#gameBoard.gb-board .cell {
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 0;
+    box-sizing: border-box;
+}
+#gameBoard .cell.gb-placeable { background: rgba(46, 204, 113, 0.30) !important; box-shadow: inset 0 0 0 2px rgba(46,204,113,.75); }
+#gameBoard .cell.gb-hero-move { background: rgba(241, 196, 15, 0.26) !important; box-shadow: inset 0 0 0 2px rgba(241,196,15,.8); }
+
+/* 面板:底部通栏,商店与上阵台各一行横向滚动 */
+#gbPanel:not(.gb-side) {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    top: auto !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: 40vh;
+    overflow-y: auto;
+    border-radius: 12px 12px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    padding: 8px 10px 10px;
+}
+#gbPanel .gb-pane { gap: 6px; }
+#gbPanel .gb-pane-top { border-bottom: none; padding-bottom: 0; }
+#gbPanel .gb-pane-bottom { border-top: 1px solid #2f4358; padding-top: 6px; }
+.gb-pane-title { font-size: 12px; color: #95a5a6; display: flex; align-items: baseline; gap: 6px; }
+.gb-pane-hint { font-size: 11px; color: #5d7285; }
+
+/* 宽屏:商店在右侧栏内换行排布(不需拖动) */
+#gbPanel.gb-side .gb-shop {
+    position: static !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    height: auto;
+    padding: 2px 0 4px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 8px !important;
+    overflow: visible !important;
+    background: transparent;
+    border-top: none;
+    z-index: auto;
+}
+/* 宽屏:上阵台固定在底部通栏(棋盘下方) */
+#gbPanel.gb-side .gb-pane-bottom { border-top: none; padding-top: 0; }
+#gbPanel.gb-side .gb-pane-bottom .gb-pane-title { display: none; }
+#gbPanel.gb-side .gb-bench {
+    position: fixed !important;
+    left: 0 !important;
+    right: 340px !important;
+    bottom: 0 !important;
+    top: auto !important;
+    height: auto;
+    box-sizing: border-box;
+    padding: 9px 12px !important;
+    margin: 0 !important;
+    display: grid !important;
+    grid-template-columns: repeat(9, minmax(84px, 1fr));
+    grid-auto-rows: auto;
+    align-content: center;
+    gap: 8px !important;
+    overflow-x: auto;
+    overflow-y: auto;
+    background: rgba(18, 22, 28, 0.96);
+    border-top: 1px solid #2f4358;
+    z-index: 81;
+}
+
+/* 商店:横向一行,竖版卡牌 */
+#gbPanel .gb-shop {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 4px 2px 6px;
+    align-items: flex-start;
+}
+#gbPanel .gb-shop-card.card-item {
+    flex: 0 0 auto;
+    width: 96px;
+    min-width: 96px;
+    max-width: 96px;
+    height: 92px;
+    padding: 8px 6px !important;
+    border-radius: 12px !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 2px;
+}
+#gbPanel .gb-shop-card .card-artwork {
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px;
+    flex: 0 0 auto;
+    margin: 0 auto 3px !important;
+    border-radius: 50% !important;
+}
+#gbPanel .gb-shop-card h4 { font-size: 11px !important; margin: 0 !important; text-align: center; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* 上阵台:同样横向一行,竖版卡牌 */
+#gbPanel .gb-bench {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    min-height: 0;
+    align-items: stretch;
+    padding: 4px 2px 6px;
+}
+#gbPanel .gb-bench-card.card-item {
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    height: auto;
+    aspect-ratio: 1.45 / 1;
+    min-height: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+    padding: 6px 7px !important;
+    border-radius: 12px !important;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 7px;
+    background: linear-gradient(145deg, #ffffff, #f4f6f8) !important;
+    border: 1px solid #dfe4e8 !important;
+    color: #2c3e50;
+}
+#gbPanel .gb-bench-card .card-artwork {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px;
+    flex: 0 0 40px;
+    margin: 0 !important;
+    border-radius: 50% !important;
+}
+#gbPanel .gb-bench-info { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; min-width: 0; flex: 1 1 auto; }
+#gbPanel .gb-bench-card h4 { font-size: 11px !important; text-align: left; margin: 0 !important; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#gbPanel .gb-bench-card .gb-bench-stars { font-size: 9px; }
+#gbPanel .gb-bench-card .gb-bench-stats { font-size: 9px; }
+.gb-bench-slot.empty {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.45 / 1;
+    box-sizing: border-box;
+    border: 1px dashed rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+}
+/* 石柱做台座后,空位不再画虚线盒子 */
+#gbPanel .gb-bench-pod.gb-bench-slot.empty {
+    aspect-ratio: 1 / 1.2;
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+#gbPanel .gb-bench-card h4 { font-size: 10px !important; margin: 2px 0 0 !important; color: #2c3e50 !important; text-align: center; line-height: 1.2; }
+#gbPanel .gb-bench-card .gb-bench-stars { font-size: 9px; color: #f39c12; text-align: center; letter-spacing: 0; }
+#gbPanel .gb-bench-card .gb-bench-stats { font-size: 9px; color: #7f8c8d; text-align: center; }
+#gbPanel .gb-bench-card.selected { outline: 2px solid #f1c40f; }
+#gbPanel .gb-bench-card.used { opacity: .4; }
+
+/* ===== 技能冷却角标(普通模式实时冷却) ===== */
+.skill-cd-badge {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    background: rgba(28, 30, 36, 0.9);
+    color: #fff;
+    font-size: 9px;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 5px;
+    font-weight: 700;
+    letter-spacing: 0;
+    pointer-events: none;
+    z-index: 6;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.35);
+}
+
+/* ===== 金铲铲:垃圾桶(拖拽删除场上单位) ===== */
+.gb-trash {
+    position: fixed;
+    right: 352px;
+    bottom: 14px;
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    border: 2px dashed rgba(255, 255, 255, 0.35);
+    background: rgba(24, 28, 36, 0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    line-height: 1;
+    z-index: 90;
+    cursor: pointer;
+    transition: transform .12s, border-color .12s, background .12s, box-shadow .12s;
+    user-select: none;
+}
+.gb-trash.hidden { display: none !important; }
+.gb-trash.over {
+    border-color: #e74c3c;
+    background: rgba(231, 76, 60, 0.24);
+    transform: scale(1.12);
+    box-shadow: 0 0 18px rgba(231, 76, 60, 0.55);
+}
+.gb-drag-ghost {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0.85;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+}
+@media (max-width: 899px) {
+    .gb-trash { right: 12px; bottom: 12px; }
+}
+
+/* 金铲铲:上下留 34px 给国际象棋木框(左右仍贴边) */
+#gameScreen.gb-mode .game-board-container { padding: 34px 10px !important; }
+
+/* 拖回上阵台时的高亮 */
+#gbBench.drop-target {
+    outline: 2px dashed #2ecc71;
+    outline-offset: -3px;
+}
+
+/* 拖拽单位时的目标格高亮 */
+#gameBoard .cell.gb-drop-hover {
+    background: rgba(46, 204, 113, 0.35) !important;
+    box-shadow: inset 0 0 0 2px rgba(46, 204, 113, 0.9);
+}
+
+/* ===== 修复:金铲铲拖拽被浏览器原生拖拽/滑动导航接管 ===== */
+#gameScreen.gb-mode #gameBoard,
+#gameScreen.gb-mode #gameBoard *,
+#gbPanel,
+#gbPanel * {
+    -webkit-user-drag: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+#gameScreen.gb-mode #gameBoard { touch-action: none; overscroll-behavior: none; }
+#gbPanel { overscroll-behavior: contain; }
+#gameScreen.gb-mode img { -webkit-user-drag: none; pointer-events: none; }
+
+/* 金铲铲:单位图标放大填满格子(整体缩放,不改变内部布局) */
+#gameBoard.gb-board .unit {
+    transform: translate(-50%, -50%) scale(2.0) !important;
+    box-shadow:
+        inset 0 -2px 3px rgba(0, 0, 0, 0.35),
+        inset 0 2px 2px rgba(255, 255, 255, 0.30),
+        0 1px 2px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* 金铲铲:整体被放大 2 倍,血条单独收窄变细,贴回图标下沿 */
+#gameBoard.gb-board .unit-hp-bar {
+    width: 22px;
+    height: 2px;
+    bottom: -6px;
+    border-radius: 1px;
+}
+#gameBoard.gb-board .unit.hp-bar-top .unit-hp-bar {
+    top: -4px;
+    bottom: auto;
+}
+#gameBoard.gb-board .unit.hero-unit,
+#gameBoard.gb-board .unit.hero-in-base {
+    box-shadow:
+        inset 0 -2px 4px rgba(0, 0, 0, 0.40),
+        inset 0 2px 3px rgba(255, 255, 255, 0.35),
+        0 1px 3px rgba(0, 0, 0, 0.40) !important;
+}
+
+/* ===== 喷火特效 ===== */
+.flame-jet {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform-origin: 0 50%;
+    mix-blend-mode: screen;
+}
+.flame-jet .fj-core {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 100%;
+    height: 46%;
+    transform: translateY(-50%);
+    border-radius: 50% / 55%;
+    background: radial-gradient(ellipse at 0% 50%,
+        rgba(255, 255, 224, 0.98) 0%,
+        rgba(255, 236, 140, 0.95) 10%,
+        rgba(255, 178, 52, 0.9) 28%,
+        rgba(255, 104, 18, 0.75) 52%,
+        rgba(198, 38, 0, 0.35) 76%,
+        rgba(90, 12, 0, 0) 100%);
+    filter: blur(3px);
+    animation: fjFlicker 170ms ease-in-out infinite alternate;
+}
+.flame-jet .fj-glow {
+    position: absolute;
+    left: -4%;
+    top: 50%;
+    width: 108%;
+    height: 120%;
+    transform: translateY(-50%);
+    background: radial-gradient(ellipse at 12% 50%,
+        rgba(255, 170, 60, 0.55) 0%,
+        rgba(255, 110, 20, 0.32) 40%,
+        rgba(150, 30, 0, 0.12) 70%,
+        rgba(0, 0, 0, 0) 100%);
+    filter: blur(9px);
+    animation: fjGlow 260ms ease-in-out infinite alternate;
+}
+.flame-jet .fj-muzzle {
+    position: absolute;
+    left: -10%;
+    top: 50%;
+    width: 42%;
+    height: 190%;
+    transform: translateY(-50%) scale(0.7);
+    background: radial-gradient(circle at 25% 50%,
+        rgba(255, 245, 190, 0.95) 0%,
+        rgba(255, 160, 40, 0.6) 40%,
+        rgba(255, 80, 0, 0.18) 70%,
+        rgba(0, 0, 0, 0) 100%);
+    filter: blur(6px);
+    animation: fjMuzzle 240ms ease-out forwards;
+}
+.flame-jet .fj-p {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 34%,
+        #fffbe0 0%,
+        #ffd166 32%,
+        #ff8a1f 60%,
+        #e23c00 84%,
+        rgba(120, 20, 0, 0.15) 100%);
+    filter: blur(1.2px);
+    will-change: transform, opacity;
+}
+.fj-hit {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9997;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle,
+        rgba(255, 250, 210, 0.95) 0%,
+        rgba(255, 170, 50, 0.7) 35%,
+        rgba(220, 60, 0, 0.35) 62%,
+        rgba(0, 0, 0, 0) 100%);
+    filter: blur(3px);
+    animation: fjHit 460ms ease-out forwards;
+}
+@keyframes fjFlicker {
+    from { opacity: 0.82; transform: translateY(-50%) scaleY(0.9) scaleX(0.97); }
+    to   { opacity: 1;    transform: translateY(-50%) scaleY(1.1) scaleX(1.02); }
+}
+@keyframes fjGlow {
+    from { opacity: 0.6; }
+    to   { opacity: 0.95; }
+}
+@keyframes fjMuzzle {
+    0%   { opacity: 1;   transform: translateY(-50%) scale(0.6); }
+    60%  { opacity: 0.9; transform: translateY(-50%) scale(1.25); }
+    100% { opacity: 0;   transform: translateY(-50%) scale(1.6); }
+}
+@keyframes fjHit {
+    0%   { opacity: 0.95; transform: translate(-50%, -50%) scale(0.5); }
+    45%  { opacity: 0.9;  transform: translate(-50%, -50%) scale(1.15); }
+    100% { opacity: 0;    transform: translate(-50%, -50%) scale(1.5); }
+}
+
+/* ===== 金铲铲:羁绊条 ===== */
+#gbPanel .gb-traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 4px;
+    min-height: 22px;
+}
+#gbPanel .gb-trait-chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    line-height: 1.2;
+    color: #7f8c8d;
+    background: rgba(0, 0, 0, 0.30);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    white-space: nowrap;
+}
+#gbPanel .gb-trait-chip b {
+    font-weight: 900;
+    color: #bdc3c7;
+}
+#gbPanel .gb-trait-chip span {
+    font-size: 11px;
+    opacity: 0.85;
+}
+#gbPanel .gb-trait-chip.active {
+    color: #fff;
+    background: linear-gradient(180deg, rgba(230, 126, 34, .38), rgba(230, 126, 34, .18));
+    border-color: var(--trait-color, #e67e22);
+    box-shadow: 0 0 8px rgba(230, 126, 34, .45);
+}
+#gbPanel .gb-trait-chip.active b {
+    color: #fff;
+}
+/* 金铲铲:羁绊档位阶梯(2 · 4 · 6) */
+#gbPanel .gb-trait-chip .gb-trait-n {
+    font-size: 12px;
+    font-weight: 900;
+    opacity: 1;
+    min-width: 8px;
+    text-align: center;
+}
+#gbPanel .gb-trait-tiers {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    opacity: 1;
+    margin-left: 1px;
+}
+#gbPanel .gb-trait-tiers i {
+    font-style: normal;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+}
+#gbPanel .gb-trait-tiers i.on {
+    background: var(--trait-color, #e67e22);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.55);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, .35);
+}
+/* 金铲铲:气球兵扔炸弹 + 地面炸弹引信 */
+.bullet-bomb {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: 18px;
+    line-height: 1;
+    z-index: 58;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 5px rgba(0,0,0,.45));
+}
+.gb-bomb-burst {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border-radius: 50%;
+    z-index: 61;
+    pointer-events: none;
+    background: radial-gradient(circle, #fff8d0 0%, #ffb347 30%, rgba(230,80,20,.85) 58%, transparent 76%);
+    animation: gbBombBurst .46s ease-out forwards;
+}
+@keyframes gbBombBurst {
+    0% { transform: scale(.4); opacity: 1; }
+    55% { transform: scale(3.4); opacity: .9; }
+    100% { transform: scale(5); opacity: 0; }
+}
+.sk-bomb.gb-fuse {
+    font-size: 17px;
+    filter: drop-shadow(0 0 6px rgba(255,90,0,.95));
+    animation: gbFusePulse .5s ease-in-out infinite;
+}
+@keyframes gbFusePulse {
+    0%, 100% { transform: translate(-50%,-50%) scale(.9); }
+    50% { transform: translate(-50%,-50%) scale(1.22); }
+}
+
+/* ===== 海克斯强化(三选一) ===== */
+.gb-hex-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 130;
+    background: rgba(6, 10, 16, .80);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.gb-hex-modal.hidden { display: none !important; }
+.gb-hex-box {
+    width: min(920px, 96vw);
+    background: linear-gradient(180deg, #1b2430, #101720);
+    border: 1px solid #33475c;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .6);
+}
+.gb-hex-slot {
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: .22em;
+    color: #7f8c8d;
+    margin-bottom: 4px;
+}
+.gb-hex-sub {
+    text-align: center;
+    font-size: 12px;
+    color: #95a5a6;
+    margin: -8px 0 14px;
+}
+.gb-hex-title {
+    color: #f1c40f;
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 14px;
+    text-align: center;
+    letter-spacing: .08em;
+}
+.gb-pick-timer {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    color: #f1c40f;
+    margin: -6px 0 12px;
+    font-variant-numeric: tabular-nums;
+}
+.gb-pick-timer.warn {
+    color: #e74c3c;
+    animation: gbPickPulse .8s ease-in-out infinite;
+}
+@keyframes gbPickPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .45; }
+}
+.gb-hex-cards { display: flex; gap: 14px; }
+.gb-hex-card {
+    flex: 1 1 0;
+    min-width: 0;
+    border-radius: 12px;
+    padding: 16px 14px;
+    cursor: pointer;
+    border: 1px solid #3f5872;
+    background: linear-gradient(180deg, #2a3542, #1a232e);
+    transition: transform .12s, box-shadow .12s, border-color .12s;
+}
+.gb-hex-card:hover { transform: translateY(-4px); border-color: #f1c40f; box-shadow: 0 10px 26px rgba(0, 0, 0, .45); }
+.gb-hex-card.tier-silver { border-top: 3px solid #b8c4cc; }
+.gb-hex-card.tier-gold { border-top: 3px solid #f1c40f; }
+.gb-hex-card.tier-prism { border-top: 3px solid #9b59b6; box-shadow: inset 0 0 26px rgba(155, 89, 182, .22); }
+.gb-hex-tier { font-size: 11px; letter-spacing: .14em; color: #95a5a6; margin-bottom: 6px; }
+.gb-hex-name { font-size: 16px; font-weight: 700; color: #ecf0f1; margin-bottom: 8px; }
+.gb-hex-desc { font-size: 12px; line-height: 1.55; color: #bdc3c7; }
+.gb-hex-chip.tier-silver { --trait-color: #b8c4cc !important; }
+.gb-hex-chip.tier-gold { --trait-color: #f1c40f !important; }
+.gb-hex-chip.tier-prism { --trait-color: #9b59b6 !important; }
+@media (max-width: 640px) {
+    .gb-hex-cards { flex-direction: column; }
+    .gb-hex-card { padding: 12px; }
+}
+
+/* ===== 金铲铲 8 人军争:玩家表 ===== */
+.gb-players { display: flex; flex-direction: column; gap: 4px; }
+.gb-players.hidden { display: none !important; }
+.gb-players-head { font-size: 11px; color: #95a5a6; letter-spacing: .06em; }
+.gb-players-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 10px;
+}
+.gb-player-hex { display: inline-flex; gap: 2px; align-items: center; }
+.gb-player-hex i {
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    display: block;
+}
+.gb-player-hex i.tier-silver { background: #b8c4cc; }
+.gb-player-hex i.tier-gold { background: #f1c40f; }
+.gb-player-hex i.tier-prism { background: #9b59b6; box-shadow: 0 0 4px rgba(155, 89, 182, .8); }
+.gb-player-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: #bdc3c7;
+    padding: 2px 4px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+}
+.gb-player-row.me { color: #2ecc71; border-color: rgba(46, 204, 113, .35); }
+.gb-player-row.vs { border-color: rgba(241, 196, 15, .7); background: rgba(241, 196, 15, .10); }
+.gb-player-row.out { opacity: .38; text-decoration: line-through; }
+.gb-player-name { flex: 0 1 auto; max-width: 58px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gb-player-bar {
+    flex: 1 1 auto;
+    height: 5px;
+    min-width: 24px;
+    background: #2b3742;
+    border-radius: 3px;
+    overflow: hidden;
+}
+.gb-player-bar i { display: block; height: 100%; background: #e74c3c; transition: width .25s; }
+.gb-player-hp { flex: 0 0 auto; min-width: 26px; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) {
+    .gb-players-list { grid-template-columns: 1fr; }
+}
+
+.gb-player-army {
+    flex: 0 0 auto;
+    font-size: 10px;
+    color: #7f8c8d;
+    min-width: 12px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.gb-player-army { margin-left: 3px; font-size: 10px; }
+
+/* ===== 金铲铲 装备 ===== */
+.gb-items-wrap { margin: 6px 0 4px; }
+.gb-items-title { margin-bottom: 4px; }
+.gb-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.gb-item-slot {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    flex: 0 0 auto;
+    border-radius: 6px;
+    border: 1px dashed #33475c;
+    background: rgba(255, 255, 255, .02);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.gb-item-slot.filled {
+    border-style: solid;
+    border-color: var(--ic, #7f8c8d);
+    background: rgba(255, 255, 255, .06);
+    cursor: grab;
+}
+.gb-item-ic {
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.16), rgba(0,0,0,.55));
+    border: 1px solid var(--ic, #7f8c8d);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .55), inset 0 0 6px rgba(0,0,0,.5);
+    pointer-events: none;
+}
+.gb-item-badges {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    z-index: 14;
+    pointer-events: auto;
+}
+.gb-item-badge {
+    font-style: normal;
+    position: relative;
+    z-index: 1;
+    width: 11px;
+    height: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.18), rgba(0,0,0,.68));
+    border: 1px solid var(--ic, #7f8c8d);
+    box-shadow: 0 0 3px rgba(0, 0, 0, .9);
+    cursor: grab;
+    flex: 0 0 auto;
+}
+.gb-item-badge:active { cursor: grabbing; }
+.cell.gb-item-hover { outline: 2px solid #f1c40f !important; outline-offset: -2px; }
+.gb-carousel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+}
+.gb-car-item {
+    width: 120px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #3f5872;
+    background: linear-gradient(180deg, #2a3542, #1a232e);
+    cursor: pointer;
+    text-align: center;
+    transition: transform .12s, border-color .12s;
+}
+.gb-car-item:hover { transform: translateY(-3px); border-color: #f1c40f; }
+.gb-car-item.combo { border-color: #f39c12; box-shadow: inset 0 0 18px rgba(243, 156, 18, .18); }
+.gb-car-ic {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.16), rgba(0,0,0,.55));
+    border: 1px solid var(--ic, #7f8c8d);
+    margin-bottom: 6px;
+}
+.gb-car-item b { display: block; font-size: 13px; color: #ecf0f1; }
+.gb-car-item p { margin: 4px 0 0; font-size: 11px; line-height: 1.45; color: #bdc3c7; }
+
+.gb-item-badge { transition: transform .12s; }
+.gb-item-badge:hover { transform: scale(1.3); }
+.gb-item-badge::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+}
+.gb-item-hover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px solid #f1c40f;
+    border-radius: 4px;
+    animation: gbItemPulse .6s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+@keyframes gbItemPulse {
+    from { box-shadow: 0 0 0 rgba(241, 196, 15, .2); }
+    to { box-shadow: 0 0 10px rgba(241, 196, 15, .85); }
+}
+
+/* ===== 装备护盾(血手) ===== */
+.unit.gb-shielded::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    border: 2px solid rgba(231, 76, 60, .9);
+    box-shadow: 0 0 8px rgba(231, 76, 60, .8), inset 0 0 8px rgba(231, 76, 60, .45);
+    pointer-events: none;
+    animation: gbShieldPulse 1.1s ease-in-out infinite alternate;
+    z-index: 5;
+}
+@keyframes gbShieldPulse {
+    from { opacity: .55; transform: scale(.97); }
+    to { opacity: 1; transform: scale(1.03); }
+}
+
+.gb-items.drop-target {
+    outline: 2px dashed #f1c40f;
+    outline-offset: 2px;
+    background: rgba(241, 196, 15, .08);
+}
+
+
+/* ===== 金铲铲:写实石砌竞技场背景 ===== */
+.gb-arena-deco { display: none; }
+#gameScreen.gb-mode .gb-arena-deco {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1040px;
+    height: 1040px;
+    margin-left: -520px;
+    margin-top: -520px;
+    z-index: 0;
+    pointer-events: none;
+}
+#gameScreen.gb-mode .gb-arena-deco svg { display: block; width: 100%; height: 100%; }
+#gameScreen.gb-mode .gb-chess-deco { display: none !important; }
+/* 场地即棋盘:草地透上来,格子线要看得清 */
+#gameScreen.gb-mode #gameBoard.gb-board {
+    background-color: transparent !important;
+    background-image:
+        radial-gradient(120% 90% at 50% 40%, rgba(12, 24, 14, 0) 40%, rgba(6, 14, 9, .30) 100%),
+        linear-gradient(180deg, rgba(10, 22, 12, .12), rgba(6, 16, 10, .26)) !important;
+    border: 0 !important;
+    border-radius: 10px !important;
+    overflow: hidden;
+}
+#gameScreen.gb-mode #gameBoard.gb-board .cell {
+    background: rgba(255, 255, 255, 0.045) !important;
+    border: 1px solid rgba(255, 255, 255, 0.13) !important;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .16);
+}
+#gameScreen.gb-mode #gameBoard.gb-board .cell.light {
+    background: rgba(255, 255, 255, 0.095) !important;
+}
+#gameScreen.gb-mode #gameBoard.gb-board .cell.gb-placeable,
+#gameScreen.gb-mode #gameBoard.gb-board .cell.gb-hero-move { border-color: transparent !important; }
+#gameScreen.gb-mode #gameBoard.gb-board::after {
+    box-shadow: inset 0 0 40px rgba(12, 24, 8, 0.30) !important;
+}
+
+
+/* ===== 金铲铲:整体场景背景(最底层,填满所有缝隙) ===== */
+.gb-scene-bg { display: none; }
+body.gb-scene-on .gb-scene-bg {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-color: #16323a;
+    background-image:
+        /* 压暗四周,保证棋子和名字看得清 */
+        radial-gradient(130% 105% at 50% 46%, rgba(0, 0, 0, 0) 42%, rgba(0, 0, 0, .34) 74%, rgba(0, 0, 0, .62) 100%),
+        linear-gradient(180deg, rgba(6, 12, 8, .34) 0%, rgba(6, 12, 8, 0) 22%, rgba(6, 12, 8, 0) 74%, rgba(4, 9, 6, .46) 100%),
+        linear-gradient(180deg, #12232a 0%, #1a3d46 58%, #23596a 100%);
+    background-size: auto, auto, auto;
+    background-position: center, center, center;
+    background-repeat: no-repeat, no-repeat, no-repeat;
+}
+/* 背景图片:由 gbFitScene() 用 matrix 精确对齐到棋盘的投影梯形 */
+/* 底衬:同一张图放大模糊,铺满整屏,补上棋盘以外的空隙 */
+.gb-scene-fill {
+    position: absolute;
+    inset: -8%;
+    display: none;
+    background-image: url("images/gb-arena-bg.png");
+    background-size: cover;
+    background-position: center;
+    filter: blur(16px) brightness(.58) saturate(.9);
+    pointer-events: none;
+}
+body.gb-scene-on .gb-scene-fill { display: block; }
+
+.gb-scene-img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 622px;
+    height: 417px;
+    max-width: none;
+    max-height: none;
+    transform-origin: 0 0;
+    pointer-events: none;
+    user-select: none;
+    display: none;
+    /* 图片下沿淡出到场景底色,避免出现一条硬边 */
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 3.5%, #000 87%, rgba(0, 0, 0, .55) 94%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 3.5%, #000 87%, rgba(0, 0, 0, .55) 94%, transparent 100%);
+}
+body.gb-scene-on .gb-scene-img { display: block; }
+}
+/* 这张背景图自带完整竞技场,程序化生成的远景和场地装饰全部让位 */
+body.gb-scene-on #gbArenaBack,
+body.gb-scene-on #gameScreen.gb-mode .gb-arena-deco,
+body.gb-scene-on #gameScreen.gb-mode .gb-ground-glow { display: none !important; }
+/* 旧的渐变底色规则会盖住图片,这里整段停用 */
+body.gb-scene-on .gb-scene-bg::before { display: none; }
+body.gb-scene-on .gb-scene-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(0deg, rgba(0, 0, 0, .30) 0%, rgba(0, 0, 0, 0) 26%),
+        radial-gradient(140% 120% at 50% 44%, transparent 52%, rgba(2, 6, 4, .46) 100%);
+}
+
+/* 右侧面板:半透明浮在场景上 */
+body.gb-scene-on #gbPanel.gb-side {
+    background: linear-gradient(180deg, rgba(20, 30, 25, .86), rgba(9, 15, 12, .93));
+    border-left: 1px solid rgba(178, 208, 148, .16);
+    box-shadow: -20px 0 46px rgba(0, 0, 0, .46), inset 1px 0 0 rgba(255, 255, 255, .04);
+}
+/* 底部上阵台:同样是浮起来的玻璃条 */
+body.gb-scene-on #gbPanel.gb-side .gb-bench {
+    background:
+        radial-gradient(60% 90% at 50% 0%, rgba(255, 246, 214, .10), transparent 70%),
+        linear-gradient(180deg, #6c7559 0%, #59624a 8%, #3c4433 30%, #232a1d 62%, #12170f 100%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-top: 2px solid rgba(214, 222, 190, .26);
+    box-shadow:
+        0 -16px 38px rgba(0, 0, 0, .55),
+        inset 0 8px 16px rgba(0, 0, 0, .45),
+        inset 0 2px 0 rgba(255, 255, 255, .12);
+}
+
+/* 上阵台:每一格都是石台座 */
+#gbPanel .gb-bench { grid-template-columns: repeat(9, minmax(46px, 52px)) !important; gap: 18px !important; justify-content: center; align-items: end; }
+#gbPanel.gb-side .gb-bench { padding-bottom: 24px !important; }
+
+/* 圆柱石柱:柱头盘 + 收分柱身 + 柱础 */
+#gbPanel .gb-bench-pod {
+    position: relative;
+    margin: 0 3%;
+    aspect-ratio: 1 / 1.2;
+    min-width: 0;
+    background: none;
+    filter: drop-shadow(0 7px 8px rgba(0, 0, 0, .55));
+}
+/* 柱身:上窄下宽的收分 + 竖向凹槽 + 石块接缝 */
+#gbPanel .gb-bench-shaft {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    top: 9%;
+    bottom: 9%;
+    display: block;
+    clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%);
+    background:
+        /* 竖向凹槽 */
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, .20) 0 1px, rgba(255, 255, 255, .10) 1px 2.4px, rgba(0, 0, 0, 0) 2.4px 10px),
+        /* 石块接缝 */
+        linear-gradient(180deg, transparent 0 32%, rgba(0, 0, 0, .34) 32% 33.4%, transparent 33.4% 65%, rgba(0, 0, 0, .30) 65% 66.4%, transparent 66.4%),
+        /* 雕刻面:硬转折的多个切面 */
+        linear-gradient(90deg,
+            #0a0d07 0%, #232819 8%, #4a5039 19%, #7b8367 30%, #8d957a 38%,
+            #6b7356 48%, #545b41 58%, #737b5f 66%, #5a6146 78%, #2f3524 90%, #141810 99%);
+}
+/* 柱头顶盘:外扩的椭圆石面 */
+#gbPanel .gb-bench-pod::before {
+    content: '';
+    position: absolute;
+    left: -9%;
+    right: -9%;
+    top: -1%;
+    height: 13%;
+    border-radius: 3px 3px 7px 7px;
+    background:
+        linear-gradient(180deg, #d2cfb2 0%, #b9b697 34%, #9b9980 72%, #86856c 100%);
+    box-shadow:
+        inset 0 -2px 0 rgba(0, 0, 0, .35),
+        inset 0 1px 0 rgba(255, 255, 255, .75),
+        0 3px 0 #6a6a52,
+        0 6px 9px rgba(0, 0, 0, .55);
+    pointer-events: none;
+    z-index: 2;
+}
+/* 柱础底盘:外扩的椭圆 */
+#gbPanel .gb-bench-pod::after {
+    content: '';
+    position: absolute;
+    left: -9%;
+    right: -9%;
+    bottom: 0;
+    height: 12%;
+    border-radius: 5px 5px 3px 3px;
+    background:
+        linear-gradient(180deg, #8a8d72 0%, #6b6f58 26%, #4a4f3b 62%, #2b3023 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, .22),
+        inset 0 -3px 5px rgba(0, 0, 0, .5),
+        0 5px 12px rgba(0, 0, 0, .6);
+    pointer-events: none;
+    z-index: 0;
+}
+/* 空柱:柱头留一圈浅浅的坐槽,柱身压暗 */
+#gbPanel .gb-bench-pod.empty::before {
+    background:
+        radial-gradient(ellipse 44% 50% at 50% 44%, rgba(30, 32, 22, .30), rgba(90, 88, 64, .06) 78%, rgba(0, 0, 0, 0) 100%),
+        linear-gradient(180deg, #cfcaab 0%, #b3af8f 52%, #92906f 100%);
+}
+#gbPanel .gb-bench-pod.empty .gb-bench-shaft { filter: brightness(.82) saturate(.9); }
+/* 台面上的单位:图标立在柱头上,文字刻在柱身 */
+#gbPanel .gb-bench-pod .gb-bench-card.card-item {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    height: auto;
+    aspect-ratio: auto;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    display: block;
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    overflow: visible;
+    z-index: 4;
+}
+#gbPanel .gb-bench-pod .gb-bench-card.card-item:hover {
+    transform: translateY(-3px) scale(1.04);
+}
+#gbPanel .gb-bench-pod .gb-bench-card.card-item.selected { outline: none; }
+#gbPanel .gb-bench-pod .gb-bench-card .card-artwork {
+    position: absolute;
+    left: 50%;
+    top: -9px;
+    transform: translateX(-50%);
+    width: 29px !important;
+    height: 29px !important;
+    min-width: 29px;
+    margin: 0;
+    z-index: 3;
+    border-radius: 50% !important;
+    box-shadow:
+        0 5px 7px rgba(0, 0, 0, .62),
+        0 0 0 1px rgba(0, 0, 0, .45),
+        0 0 0 2px rgba(216, 228, 192, .16),
+        inset 0 1px 0 rgba(255, 255, 255, .38);
+}
+#gbPanel .gb-bench-pod .gb-bench-info {
+    position: absolute;
+    left: 1px;
+    right: 1px;
+    top: 34%;
+    bottom: 10%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 2px;
+    min-width: 0;
+}
+#gbPanel .gb-bench-pod .gb-bench-card h4 {
+    flex: 0 0 auto;
+    text-align: center;
+    font-size: 8.5px !important;
+    letter-spacing: -.1px;
+    line-height: 1.15 !important;
+    margin: 0 !important;
+    color: #f3f8ea !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .85);
+}
+#gbPanel .gb-bench-pod .gb-bench-stars {
+    font-size: 8px;
+    line-height: 1;
+    color: #f7c948 !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .8);
+}
+#gbPanel .gb-bench-pod .gb-bench-stats {
+    font-size: 8px;
+    line-height: 1;
+    color: #cfdcc2 !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .8);
+}
+#gbPanel .gb-bench-pod:has(.gb-bench-card.selected) {
+    box-shadow:
+        0 0 0 2px rgba(241, 196, 15, .85),
+        0 7px 14px rgba(0, 0, 0, .52),
+        0 0 22px rgba(241, 196, 15, .50);
+}
+
+/* 垃圾桶挪到上阵台上方,不再压住最后一个台子 */
+.gb-trash { right: 352px; bottom: 96px; }
+
+#gbPanel.gb-side .gb-bench { scrollbar-width: none; }
+#gbPanel.gb-side .gb-bench::-webkit-scrollbar { height: 0; display: none; }
+
+/* 棋盘在可用区域里居中(避免偏左) */
+#gameScreen.gb-mode .game-board-container { width: 100%; }
+
+/* ===== 金铲铲:远景背景(城墙/石柱/旗幔/火盆),不随棋盘倾斜 ===== */
+.gb-arena-back { display: none; }
+#gameScreen.gb-mode .gb-arena-back {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+.gb-arena-back .gb-ab-sky {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(560px 300px at 50% 6%, rgba(255, 216, 140, .16), transparent 70%),
+        radial-gradient(360px 220px at 16% 34%, rgba(120, 200, 150, .08), transparent 72%),
+        radial-gradient(420px 260px at 88% 30%, rgba(120, 200, 150, .07), transparent 72%),
+        linear-gradient(180deg, #0a1410 0%, #112019 34%, #16291e 58%, #0d1812 100%);
+}
+.gb-arena-back .gb-ab-glow {
+    position: absolute;
+    left: 50%;
+    top: 4%;
+    width: 620px;
+    height: 300px;
+    margin-left: -310px;
+    background: radial-gradient(ellipse at 50% 40%, rgba(255, 214, 140, .18), rgba(255, 190, 110, .06) 46%, transparent 74%);
+    filter: blur(2px);
+}
+/* 远处城墙 */
+.gb-arena-back .gb-ab-wall {
+    position: absolute;
+    left: -2%;
+    right: -2%;
+    top: -6px;
+    height: 186px;
+    background:
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, .30) 0 1px, rgba(255, 255, 255, .05) 1px 2px, rgba(0, 0, 0, 0) 2px 52px) 0 0/100% 34px,
+        repeating-linear-gradient(180deg, rgba(0, 0, 0, .26) 0 1px, rgba(255, 255, 255, .04) 1px 2px, rgba(0, 0, 0, 0) 2px 34px),
+        linear-gradient(180deg, #2c352a 0%, #3f4a39 26%, #2a3325 62%, #131a12 100%);
+    box-shadow:
+        inset 0 -22px 34px rgba(0, 0, 0, .55),
+        inset 0 2px 0 rgba(255, 255, 255, .07),
+        0 16px 30px rgba(0, 0, 0, .55);
+}
+/* 城墙上的拱门(发光门洞) */
+.gb-arena-back .gb-ab-arch {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 30px;
+    height: 132px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 54px;
+}
+.gb-arena-back .gb-ab-arch i {
+    display: block;
+    width: 74px;
+    height: 118px;
+    border-radius: 50% 50% 4px 4px / 42% 42% 4px 4px;
+    background:
+        radial-gradient(ellipse at 50% 96%, rgba(255, 206, 136, .42), rgba(120, 90, 50, .12) 46%, rgba(0, 0, 0, 0) 72%),
+        linear-gradient(180deg, #0b120e 0%, #101a13 60%, #0a0f0b 100%);
+    box-shadow:
+        inset 0 0 0 2px rgba(198, 164, 104, .22),
+        inset 0 -8px 16px rgba(0, 0, 0, .7),
+        0 0 22px rgba(255, 190, 110, .10);
+}
+/* 悬挂旗幔 */
+.gb-arena-back .gb-ab-banner {
+    position: absolute;
+    top: 0;
+    width: 58px;
+    height: 156px;
+    background: linear-gradient(180deg, #1f4a35 0%, #17382a 46%, #102418 100%);
+    clip-path: polygon(0 0, 100% 0, 100% 84%, 50% 100%, 0 84%);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, .55);
+}
+.gb-arena-back .gb-ab-banner b {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 12px;
+    bottom: 18px;
+    border: 1px solid rgba(226, 196, 120, .40);
+    background: radial-gradient(circle at 50% 34%, rgba(226, 196, 120, .22), rgba(0, 0, 0, 0) 62%);
+}
+.gb-arena-back .gb-ab-banner.b1 { left: 13%; }
+.gb-arena-back .gb-ab-banner.b2 { right: 13%; }
+/* 两侧石柱 */
+.gb-arena-back .gb-ab-pillar {
+    position: absolute;
+    top: -30px;
+    width: 88px;
+    height: 300px;
+    background:
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, .16) 0 1px, rgba(255, 255, 255, .05) 1px 3px, rgba(0, 0, 0, 0) 3px 15px),
+        linear-gradient(90deg, #0b0f09 0%, #232a1e 10%, #454d3c 28%, #656e58 42%, #6f7861 50%, #5a624c 64%, #3a4130 82%, #171c12 100%);
+    box-shadow: 0 18px 34px rgba(0, 0, 0, .6), inset 0 2px 0 rgba(255, 255, 255, .10);
+}
+.gb-arena-back .gb-ab-pillar i {
+    position: absolute;
+    left: -12px;
+    right: -12px;
+    top: -14px;
+    height: 34px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #7d8671 0%, #58604c 46%, #333a2a 100%);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+.gb-arena-back .gb-ab-pillar.left { left: -26px; }
+.gb-arena-back .gb-ab-pillar.right { right: -26px; }
+/* 火盆 */
+.gb-arena-back .gb-ab-brazier {
+    position: absolute;
+    top: 150px;
+    width: 46px;
+    height: 24px;
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+    background: linear-gradient(180deg, #4c4230 0%, #2a2418 60%, #14110a 100%);
+    box-shadow: 0 0 26px 10px rgba(255, 158, 62, .30), 0 6px 10px rgba(0, 0, 0, .6);
+}
+.gb-arena-back .gb-ab-brazier::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 16px;
+    width: 30px;
+    height: 42px;
+    margin-left: -15px;
+    border-radius: 50% 50% 42% 42%;
+    background: radial-gradient(ellipse at 50% 76%, rgba(255, 246, 202, .95), rgba(255, 176, 70, .75) 42%, rgba(231, 96, 24, .22) 70%, transparent 82%);
+    filter: blur(1.5px);
+    animation: gbFlame 1.9s ease-in-out infinite alternate;
+}
+.gb-arena-back .gb-ab-brazier.left { left: 10%; }
+.gb-arena-back .gb-ab-brazier.right { right: 10%; }
+@keyframes gbFlame {
+    0% { transform: scale(.9, 1) translateY(1px); opacity: .85; }
+    100% { transform: scale(1.08, 1.14) translateY(-2px); opacity: 1; }
+}
+/* 地面雾气 */
+.gb-arena-back .gb-ab-fog {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    top: 150px;
+    height: 220px;
+    background:
+        radial-gradient(ellipse 46% 58% at 22% 40%, rgba(168, 196, 176, .10), transparent 72%),
+        radial-gradient(ellipse 42% 54% at 76% 46%, rgba(168, 196, 176, .08), transparent 74%),
+        linear-gradient(180deg, rgba(10, 18, 13, 0) 0%, rgba(10, 18, 13, .55) 100%);
+}
+
+
+/* ===== 金铲铲:俯视视角下压(像云顶之弈那样前倾) =====
+   --gb-tilt 棋盘倾角; --gb-sx/--gb-sy 棋子的横/纵缩放。
+   棋子纵向要补 1/cos²(tilt)(棋盘压一次、棋子反向旋转被拍平时又压一次),
+   否则会被拉成长方形。调参数改这三个变量即可。 */
+body.gb-scene-on {
+    --gb-tilt: 0deg;
+    --gb-ux: 3;
+    --gb-uy: 3;
+}
+/* 平面俯视:不做任何斜切,棋盘就是一个正的长方形(宽高比对齐背景图里的草地) */
+body.gb-scene-on #gameScreen.gb-mode .game-board-container {
+    perspective: none;
+    transform: none;
+    transform-origin: 0 0;
+    padding: 0 !important;
+    overflow: visible !important;
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+body.gb-scene-on #gameScreen.gb-mode #gameBoard.gb-board {
+    width: min(684px, 86%) !important;
+    height: auto !important;
+    aspect-ratio: 1.6 / 1;
+    max-height: calc(100vh - 210px);
+}
+/* 场地:直接踩在背景图画的草地上,只留极细的格线,不要再有半透明的方块底 */
+body.gb-scene-on #gameScreen.gb-mode #gameBoard.gb-board {
+    background-image: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+body.gb-scene-on #gameScreen.gb-mode #gameBoard.gb-board .cell,
+body.gb-scene-on #gameScreen.gb-mode #gameBoard.gb-board .cell.light {
+    background: rgba(255, 255, 255, 0.016) !important;
+    border: 1px solid rgba(226, 250, 190, 0.20) !important;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+}
+body.gb-scene-on #gameScreen.gb-mode #gameBoard.gb-board::after {
+    box-shadow: none !important;
+}
+/* 棋子:站在格子中央,不再需要反向补角(没有斜切了) */
+body.gb-scene-on #gameBoard.gb-board .unit-hp-bar {
+    width: 13px !important;
+    height: 1.5px !important;
+    bottom: -3px !important;
+}
+body.gb-scene-on #gameBoard.gb-board .unit.hp-bar-top .unit-hp-bar {
+    top: -3px !important;
+    bottom: auto !important;
+}
+body.gb-scene-on #gameBoard.gb-board .unit {
+    transform: translate(-50%, -50%) scale(var(--gb-ux), var(--gb-uy)) !important;
+    transform-origin: 50% 50%;
+    /* 只留一层贴地软阴影。硬边 offset 阴影会被 scale 放大成一块黑方块,
+       看起来像把棋子拉成了长方形,所以去掉。 */
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .40));
+}
+/* 落地阴影:画在格子里 → 跟着棋盘一起倾斜,看起来是铺在地面上的。
+   ::before = 脚下一圈接触阴影(前侧露在棋子外面), ::after = 身后的环境阴影 */
+body.gb-scene-on #gameBoard.gb-board .cell:has(.unit)::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    width: 74%;
+    height: 22%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 2;
+    background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, .70), rgba(0, 0, 0, .38) 54%, rgba(0, 0, 0, 0) 88%);
+    filter: blur(.8px);
+}
+body.gb-scene-on #gameBoard.gb-board .cell:has(.unit)::after {
+    content: '';
+    position: absolute;
+    left: 58%;
+    top: 58%;
+    width: 142%;
+    height: 48%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 2;
+    background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, .30), rgba(0, 0, 0, 0) 78%);
+    filter: blur(2.2px);
+}
+/* 场地上的火把光晕(随棋盘一起倾斜,铺在地面上) */
+body.gb-scene-on #gameScreen.gb-mode .game-board-container::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+        radial-gradient(150px 110px at 9% 62%, rgba(255, 176, 86, .22), rgba(255, 150, 60, .06) 52%, transparent 74%),
+        radial-gradient(150px 110px at 91% 62%, rgba(255, 176, 86, .20), rgba(255, 150, 60, .05) 52%, transparent 74%),
+        radial-gradient(260px 150px at 50% 100%, rgba(255, 196, 120, .10), transparent 76%);
+}
+/* 竞技场外圈投一层环境阴影,和地面分离 */
+#gameScreen.gb-mode .gb-arena-deco { filter: drop-shadow(0 24px 46px rgba(0, 0, 0, .55)); }
+/* 面板再透一点,让场景隐约透出来 */
+body.gb-scene-on #gbPanel.gb-side { background: linear-gradient(180deg, rgba(20, 30, 25, .82), rgba(9, 15, 12, .90)); }
+body.gb-scene-on #gbPanel.gb-side .gb-bench { background: linear-gradient(180deg, rgba(24, 34, 27, .84), rgba(8, 14, 11, .92)); }
+
+/* 拖拽上阵台卡牌时的浮层 */
+.gb-drag-ghost.gb-bench-card {
+    background: rgba(16, 24, 20, .92) !important;
+    border-radius: 10px;
+    box-shadow: 0 14px 28px rgba(0, 0, 0, .62);
+}
+
+/* 石柱上阵台:最终覆盖(压过上面的 !important 规则) */
+#gbPanel.gb-side .gb-bench {
+    grid-template-columns: repeat(9, minmax(46px, 54px)) !important;
+    gap: 16px !important;
+    justify-content: center !important;
+    align-items: end !important;
+    padding: 6px 12px 22px !important;
+}
+
+/* 场地火把光晕(随棋盘一起倾斜,铺在地上) */
+#gameScreen.gb-mode .gb-arena-deco .gb-ground-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(9% 8% at 13% 40%, rgba(255, 176, 86, .30), rgba(255, 150, 60, .08) 46%, transparent 72%),
+        radial-gradient(9% 8% at 87% 40%, rgba(255, 176, 86, .28), rgba(255, 150, 60, .07) 46%, transparent 72%),
+        radial-gradient(10% 9% at 13% 74%, rgba(255, 176, 86, .16), transparent 70%),
+        radial-gradient(10% 9% at 87% 74%, rgba(255, 176, 86, .15), transparent 70%);
+    mix-blend-mode: screen;
+    opacity: .85;
+}
+
+/* ===== 金铲铲:用了自带背景图之后,程序化的场景装饰全部禁用 ===== */
+body.gb-scene-on #gbArenaDeco,
+body.gb-scene-on #gbArenaBack,
+body.gb-scene-on #gbChessDeco,
+body.gb-scene-on #gameScreen.gb-mode .gb-ground-glow { display: none !important; }
+
+/* ===== 金铲铲:上阵台搬到背景图的石阶上(9 格) ===== */
+#gbBenchScene { position: fixed; z-index: 60; pointer-events: none; }
+#gbBenchScene .gb-bench {
+    display: grid !important;
+    grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
+    grid-template-rows: 1fr !important;
+    gap: 0 !important;
+    width: 100%;
+    height: 100%;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+}
+#gbBenchScene .gb-bench-pod {
+    position: relative;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    background: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: none !important;
+}
+#gbBenchScene .gb-bench-shaft,
+#gbBenchScene .gb-bench-pod::before { display: none !important; }
+#gbBenchScene .gb-bench-pod::after { display: none !important; }
+#gbBenchScene .gb-bench-pod.empty::after {
+    content: '' !important;
+    display: block !important;
+    position: absolute;
+    left: 14%; right: 14%; top: 16%; bottom: 16%;
+    border: 1px dashed rgba(255, 255, 255, .30);
+    border-radius: 5px;
+    background: radial-gradient(ellipse at 50% 60%, rgba(0, 0, 0, .22), transparent 70%);
+}
+#gbBenchScene .gb-bench-card {
+    position: relative;
+    width: 82%;
+    height: 82%;
+    padding: 0 !important;
+    border-radius: 6px;
+    overflow: hidden;
+    pointer-events: auto;
+    cursor: grab;
+    border: 1px solid rgba(255, 240, 200, .55);
+    background: rgba(8, 14, 10, .55);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .55);
+    transform: none !important;
+}
+#gbBenchScene .gb-bench-card .card-artwork {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: 50% 30%;
+    border-radius: 5px;
+}
+#gbBenchScene .gb-bench-card .gb-bench-info {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 1px 2px;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, .72));
+    text-align: center;
+    line-height: 1;
+}
+#gbBenchScene .gb-bench-card .gb-bench-info h4,
+#gbBenchScene .gb-bench-card .gb-bench-stats { display: none !important; }
+#gbBenchScene .gb-bench-card .gb-bench-stars { font-size: 7px; color: #ffd76a; letter-spacing: -1px; }
+#gbBenchScene .gb-bench-card.used { opacity: .3; }
+#gbBenchScene .gb-bench-card.selected { outline: 2px solid #f1c40f; outline-offset: -2px; }
+#gbBenchScene .gb-bench-card:hover { border-color: #ffe9a8; }
+
+/* 上阵台已经搬到棋盘石阶上,面板里那一栏不再需要 */
+body.gb-scene-on #gbPanel .gb-pane-bottom { display: none !important; }
+
+/* 金铲铲·轻型坦克 黑色炮弹 */
+.bullet-blackshell {
+    width: 12px; height: 12px;
+    background: radial-gradient(circle at 34% 30%, #9aa4ad 0%, #4a525a 32%, #16191c 72%, #000 100%);
+    box-shadow: 0 0 5px rgba(0,0,0,.85), inset -2px -2px 3px rgba(255,255,255,.10);
+}
+
+/* 金铲铲·艾琳 黄色圆形子弹 */
+.bullet-yellow {
+    width: 11px; height: 11px;
+    background: radial-gradient(circle at 35% 32%, #fffbe0 0%, #ffe14d 42%, #f5b300 78%, #a86f00 100%);
+    box-shadow: 0 0 10px rgba(255,214,0,.95), 0 0 20px rgba(255,190,0,.45);
+}
+/* 渡鸦处决:飞过去的图标 / 斩击痕 */
+.gb-raven-dive {
+    position: absolute !important;
+    z-index: 70;
+    pointer-events: none;
+    transition: left .22s cubic-bezier(.35,.05,.4,1), top .22s cubic-bezier(.35,.05,.4,1);
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,.55));
+}
+.gb-raven-slash {
+    position: absolute;
+    width: 40px; height: 40px;
+    margin: -20px 0 0 -20px;
+    z-index: 71;
+    pointer-events: none;
+    background:
+        linear-gradient(48deg, transparent 44%, #fff 48%, #ff3b3b 52%, transparent 56%),
+        linear-gradient(-48deg, transparent 44%, #ffd7d7 48%, #7a0000 52%, transparent 56%);
+    animation: gbRavenSlash .38s ease-out forwards;
+}
+@keyframes gbRavenSlash {
+    0% { opacity: 0; transform: scale(.35) rotate(-12deg); }
+    35% { opacity: 1; transform: scale(1.15) rotate(4deg); }
+    100% { opacity: 0; transform: scale(1.35) rotate(10deg); }
+}
+
+/* ===== 卡包:金铲铲卡池 ===== */
+#cardGrid .gb-pool-stats {
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #1a1a1a;
+    letter-spacing: .3px;
+}
+#cardGrid .gb-pool-stats + .card-actions { margin-top: 6px; }
+
+/* ===== 卡包:金铲铲卡池子页签 ===== */
+#gbPoolTabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 12px 0;
+}
+#gbPoolTabs.hidden { display: none; }
+.gb-pool-tab {
+    padding: 5px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #34495e;
+    background: #ecf0f1;
+    border: 1px solid #cfd8dc;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all .15s;
+}
+.gb-pool-tab:hover { background: #dfe6e9; }
+.gb-pool-tab.active {
+    color: #fff;
+    background: #e67e22;
+    border-color: #d35400;
+    box-shadow: 0 2px 6px rgba(230, 126, 34, .35);
+}
+
+/* 星级标签 */
+.gb-star-tag {
+    display: inline-block;
+    margin-left: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #6d4c00;
+    vertical-align: middle;
+}
+
+/* ===== 装备卡 ===== */
+.gb-item-card {
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: linear-gradient(180deg, #fdfefe 0%, #f4f7f9 100%);
+    border: 1px solid #d6dde3;
+    border-radius: 12px;
+    cursor: default;
+}
+.gb-item-combo { border-color: #c8a24a; background: linear-gradient(180deg, #fffdf5 0%, #fbf3dd 100%); }
+.gb-item-head { display: flex; align-items: center; gap: 8px; }
+.gb-item-icon {
+    /* 深色底盘,装备线稿用装备自身配色画,和局内装备栏一致 */
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .16), rgba(0, 0, 0, .55)), #2b3138;
+    border: 1px solid var(--ic, #7f8c8d);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .35), inset 0 0 6px rgba(0, 0, 0, .45);
+}
+.gb-item-icon svg { display: block; }
+.gb-item-title { font-size: 14px; font-weight: 800; color: #2c3e50; }
+.gb-item-desc { font-size: 12px; line-height: 1.45; color: #4a5a68; }
+.gb-item-recipe {
+    margin-top: auto;
+    padding-top: 5px;
+    border-top: 1px dashed #cfd8dc;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #b9770e;
+}
+.gb-item-base .gb-item-recipe, .gb-item-recipe.gb-item-base { color: #7f8c8d; font-weight: 600; }
+
+/* ===== 海克斯卡 ===== */
+.gb-hex-tier {
+    grid-column: 1 / -1;
+    margin: 6px 0 2px;
+    padding: 4px 10px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    border-radius: 8px;
+}
+.gb-hex-tier.gb-hex-silver { color: #5d6d7e; background: #e8edf2; }
+.gb-hex-tier.gb-hex-gold { color: #8a6d1a; background: #fbf0cf; }
+.gb-hex-tier.gb-hex-prism { color: #6c3483; background: #efe2f7; }
+.gb-hex-card {
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    border-radius: 12px;
+    cursor: default;
+    border: 1px solid #d6dde3;
+    background: linear-gradient(180deg, #fdfefe 0%, #f4f7f9 100%);
+}
+.gb-hex-card.gb-hex-silver { border-left: 4px solid #95a5a6; }
+.gb-hex-card.gb-hex-gold { border-left: 4px solid #e2b53c; }
+.gb-hex-card.gb-hex-prism { border-left: 4px solid #a569bd; }
+.gb-hex-name { font-size: 14px; font-weight: 800; color: #2c3e50; }
+.gb-hex-desc { font-size: 12px; line-height: 1.45; color: #4a5a68; }
+
+
+/* 金铲铲卡池:卡片所属羁绊 */
+#cardGrid .gb-card-traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin: 3px 0 4px;
+    min-height: 16px;
+}
+#cardGrid .gb-card-trait {
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.1;
+    padding: 2px 6px;
+    border-radius: 8px;
+    color: #fff;
+    background: var(--tc, #7f8c8d);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .18);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, .25);
+}
+#cardGrid .gb-card-trait.more {
+    background: #6b7278;
+}
+#cardGrid .gb-card-trait.none {
+    background: rgba(0, 0, 0, .10);
+    color: #7b8288;
+    text-shadow: none;
+    box-shadow: none;
+    font-weight: 600;
+}
+
+
+/* 金铲铲:天鹰火炮 5×5 爆炸 */
+.gb-eagle-blast {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 59;
+    background: radial-gradient(circle, rgba(255, 240, 180, .95) 0%, rgba(243, 156, 18, .75) 22%, rgba(231, 76, 60, .45) 48%, rgba(120, 30, 20, .12) 70%, transparent 82%);
+    animation: gbEagleBlast .72s ease-out forwards;
+}
+@keyframes gbEagleBlast {
+    0% { opacity: .95; filter: brightness(1.6); transform: translate(-50%, -50%) scale(.55); }
+    55% { opacity: .8; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.12); }
+}

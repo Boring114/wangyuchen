@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>棋盘游戏</title>
-    <link rel="stylesheet" href="styles.css?v=207">
+    <link rel="stylesheet" href="styles.css?v=359">
 </head>
 <body>
+<div id="gbSceneBg" class="gb-scene-bg" aria-hidden="true"></div>
 <div id="audioHint" style="display:none;position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;background:rgba(0,0,0,0.78);color:#fff;padding:8px 14px;border-radius:18px;font-size:13px;pointer-events:none;">轻触屏幕以启用声音</div>
     <!-- 初始界面 -->
     <div id="startScreen" class="screen">
@@ -31,8 +32,45 @@
             <button id="trainingBtn">训练营</button>
             <button id="aiBattleBtn">人机对战</button>
             <button id="onlineBtn">联机对战</button>
+            <button id="gbBtn">金铲铲</button>
                     </div>
         <button id="modeBackBtn" class="back-btn-mode">返回</button>
+    </div>
+
+    <!-- 金铲铲模式入口 -->
+    <div id="gbModeScreen" class="screen hidden">
+        <h1>金铲铲</h1>
+        <p style="color:#bdc3c7;font-size:14px;margin:-6px 0 14px;">双方同时布阵 · 三合一升星 · 英雄阵亡即败</p>
+        <div class="buttons">
+            <button id="gbPveBtn">人机模式</button>
+            <button id="gbPvpBtn">联机模式</button>
+        </div>
+        <button id="gbModeBackBtn" class="back-btn-mode">返回</button>
+    </div>
+
+    <!-- 人机子模式:单挑 / 8人军争 -->
+    <div id="gbSubMode" class="modal hidden">
+        <div class="modal-content" style="max-width:440px;text-align:center;">
+            <h3>人机模式</h3>
+            <p style="font-size:13px;color:#7f8c8d;margin:6px 0 14px;">选择对局规模</p>
+            <button id="gbSoloBtn" style="margin-right:10px;">单挑</button>
+            <button id="gbEightBtn">8人军争</button>
+            <div style="margin-top:12px;">
+                <button id="gbSubClose" style="background:#7f8c8d;">返回</button>
+            </div>
+            <p style="font-size:12px;color:#95a5a6;margin-top:10px;line-height:1.6;">8人军争:你 + 7 个 AI,每回合两两对决,英雄血量 100,最后存活的赢。</p>
+        </div>
+    </div>
+
+    <!-- 联机暂未开放提示 -->
+    <div id="gbPvpTip" class="modal hidden">
+        <div class="modal-content" style="max-width:420px;">
+            <h3>联机版金铲铲</h3>
+            <p style="font-size:14px;line-height:1.7;color:#2c3e50;">联机需要服务器同步双方布阵与战斗判定,当前版本先开放人机模式。</p>
+            <p style="font-size:13px;color:#7f8c8d;">可以先体验一次完整的金铲铲对局。</p>
+            <button id="gbPvpGoBtn" style="margin-right:8px;">先进人机试玩</button>
+            <button id="gbPvpTipClose">知道了</button>
+        </div>
     </div>
 
     <!-- 玩法介绍 -->
@@ -149,7 +187,15 @@
             <div class="sort-bar">
                 <button id="sortByCostBtn" class="sort-btn active">按费用</button>
                 <button id="sortByRarityBtn" class="sort-btn">按稀有度</button>
+                <button id="sortByGbBtn" class="sort-btn">金铲铲卡池</button>
                 <span id="totalCardCount" class="total-card-count">总卡数：0</span>
+            </div>
+            <div class="gb-pool-tabs hidden" id="gbPoolTabs">
+                <button class="gb-pool-tab active" data-pool="star1">一星</button>
+                <button class="gb-pool-tab" data-pool="star2">二星</button>
+                <button class="gb-pool-tab" data-pool="star3">三星</button>
+                <button class="gb-pool-tab" data-pool="items">装备</button>
+                <button class="gb-pool-tab" data-pool="hexes">海克斯</button>
             </div>
             <div class="card-grid" id="cardGrid">
                 <!-- 卡牌将动态生成 -->
@@ -263,6 +309,57 @@
             <button id="skipBtn" class="skip-btn">跳过回合</button>
         </div>
     </div>
+
+    <!-- 金币图标(可复用) -->
+    <svg width="0" height="0" style="position:absolute;left:-9999px;" aria-hidden="true">
+        <symbol id="gbCoinIcon" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" fill="#f5c542" stroke="#8a5a12" stroke-width="1.7"/>
+            <circle cx="12" cy="12" r="10" fill="none" stroke="#ffe9a3" stroke-width="1" opacity="0.55"/>
+            <circle cx="12" cy="12" r="6.9" fill="none" stroke="#c8912a" stroke-width="1.15" opacity="0.9"/>
+            <path d="M12 8.4v7.2M9.4 10.4h5.2M9.4 13.6h5.2" stroke="#a9701a" stroke-width="1.35" stroke-linecap="round" opacity="0.75"/>
+            <path d="M6.2 7.4a7.2 7.2 0 0 1 4.6-3.1" stroke="#fffbe8" stroke-width="1.7" stroke-linecap="round" opacity="0.85"/>
+        </symbol>
+    </svg>
+
+    <!-- 金铲铲面板 -->
+    <div id="gbPanel" class="hidden">
+        <div class="gb-pane gb-pane-top">
+            <div class="gb-top">
+                <span id="gbTimer">准备 30s</span>
+                <span id="gbRound">第 1 回合</span>
+                <span id="gbGold"><svg class="gb-coin" viewBox="0 0 24 24" aria-hidden="true"><use href="#gbCoinIcon"/></svg><b>10</b></span>
+                <span id="gbHp">英雄 50</span>
+                <span id="gbAiHp">对手 50</span>
+                <span id="gbPhase">布阵阶段</span>
+                <button id="gbExitBtn" class="gb-exit">退出</button>
+            </div>
+            <div class="gb-traits" id="gbTraits"></div>
+            <div class="gb-items-wrap">
+                <div class="gb-pane-title gb-items-title">装备台 <span class="gb-pane-hint">拖到棋子身上装备</span></div>
+                <div class="gb-items" id="gbItems"></div>
+            </div>
+            <div class="gb-shop" id="gbShop"></div>
+            <div class="gb-actions">
+                <button id="gbRefreshBtn">刷新 <svg class="gb-coin" viewBox="0 0 24 24" aria-hidden="true"><use href="#gbCoinIcon"/></svg>1</button>
+                <button id="gbReadyBtn">开始战斗</button>
+            </div>
+        </div>
+        <div class="gb-pane gb-pane-bottom">
+            <div class="gb-pane-title">上阵台 <span class="gb-pane-hint">点卡牌 → 点棋盘放置</span></div>
+            <div class="gb-bench" id="gbBench"></div>
+        </div>
+    </div>
+
+    <!-- 金铲铲结算 -->
+    <div id="gbResult" class="modal hidden">
+        <div class="modal-content" style="max-width:360px;text-align:center;">
+            <h2 id="gbResultTitle">胜利!</h2>
+            <p id="gbResultSub" style="color:#7f8c8d;"></p>
+            <button id="gbAgainBtn" style="margin-right:8px;">再来一局</button>
+            <button id="gbHomeBtn">返回主界面</button>
+        </div>
+    </div>
+
 
     <!-- 棋盘单位卡牌信息面板 -->
     <div id="boardUnitModal" class="board-unit-modal hidden">
@@ -546,7 +643,8 @@
             <button id="shadowToggleBtn" class="mirror-toggle-btn shadow-toggle-btn hidden">切换到现实世界</button>
             <button id="haiyueToggleBtn" class="mirror-toggle-btn haiyue-toggle-btn hidden">隐藏幻境</button>
         </div>
-<script src="game.js?v=462"></script>
+<script src="game.js?v=587"></script>
+    <script src="gb.js?v=242"></script>
     <script src="online.js?v=35"></script>
     <script src="music.js?v=8"></script>
     <script src="sfx.js?v=52"></script>
