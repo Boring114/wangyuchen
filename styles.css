@@ -620,6 +620,81 @@ h1 {
     background: radial-gradient(circle, rgba(150,80,200,0.42), rgba(70,25,105,0.26));
 }
 @keyframes blackFlameFlicker { 0%, 100% { opacity: 0.8; } 50% { opacity: 1; } }
+
+/* 金铲铲:佐助黑炎——同样的分层火焰结构(黑紫底色 + 翻腾焰尖 + 上升紫火屎)
+   普通模式仍用上面的纯渐变版,不受影响 */
+#gameBoard .black-flame.black-flame-gb {
+    background:
+        radial-gradient(ellipse 135% 62% at 50% 106%, rgba(112,56,166,0.85) 0%, rgba(52,12,84,0.92) 28%, rgba(22,3,34,0.78) 54%, rgba(8,0,12,0) 84%),
+        radial-gradient(ellipse 56% 44% at 20% 100%, rgba(80,26,128,0.60) 0%, rgba(26,3,40,0.46) 60%, rgba(8,0,12,0) 84%),
+        radial-gradient(ellipse 56% 44% at 80% 98%, rgba(70,20,116,0.55) 0%, rgba(22,2,34,0.44) 62%, rgba(8,0,12,0) 86%);
+    box-shadow: inset 0 0 16px rgba(6,0,10,0.82), inset 0 -10px 20px rgba(126,58,198,0.22);
+    border-radius: 3px;
+    animation: gbBlackFlameBase 1.25s ease-in-out infinite alternate;
+    animation-delay: var(--fd, 0s);
+}
+#gameBoard .black-flame.black-flame-gb::before {
+    content: '';
+    position: absolute;
+    left: -6%;
+    right: -6%;
+    bottom: -2%;
+    height: 110%;
+    background:
+        radial-gradient(ellipse 24% 66% at 28% 96%, rgba(44,10,68,0.96) 0%, rgba(126,54,196,0.55) 42%, rgba(10,0,16,0) 78%),
+        radial-gradient(ellipse 20% 58% at 50% 100%, rgba(158,86,230,0.88) 0%, rgba(34,6,52,0.90) 40%, rgba(8,0,12,0) 76%),
+        radial-gradient(ellipse 22% 62% at 72% 94%, rgba(38,8,58,0.94) 0%, rgba(104,40,168,0.52) 46%, rgba(8,0,12,0) 80%),
+        radial-gradient(ellipse 14% 40% at 40% 88%, rgba(186,120,255,0.55) 0%, rgba(60,16,98,0) 70%),
+        radial-gradient(ellipse 14% 36% at 62% 90%, rgba(150,92,224,0.45) 0%, rgba(40,8,64,0) 72%);
+    transform-origin: 50% 100%;
+    animation: gbBlackFlameTongues 0.72s ease-in-out infinite alternate;
+    animation-delay: var(--fd, 0s);
+}
+
+#gameBoard .black-flame.black-flame-gb::after {
+    content: '';
+    position: absolute;
+    left: 4%;
+    right: 4%;
+    bottom: 6%;
+    height: 88%;
+    background:
+        radial-gradient(circle 1.6px at 18% 96%, rgba(206,150,255,0.95) 0%, rgba(206,150,255,0) 100%),
+        radial-gradient(circle 1.2px at 36% 92%, rgba(160,96,232,0.90) 0%, rgba(160,96,232,0) 100%),
+        radial-gradient(circle 1.8px at 54% 98%, rgba(228,190,255,0.95) 0%, rgba(228,190,255,0) 100%),
+        radial-gradient(circle 1.1px at 70% 90%, rgba(132,72,204,0.85) 0%, rgba(132,72,204,0) 100%),
+        radial-gradient(circle 1.4px at 86% 94%, rgba(184,124,246,0.90) 0%, rgba(184,124,246,0) 100%);
+    opacity: 0;
+    animation: gbBlackFlameEmbers 1.7s linear infinite;
+    animation-delay: var(--fe, 0s);
+}
+
+/* 黑炎中心格:底部紫白光更强 */
+#gameBoard .black-flame.black-flame-gb.black-flame-core::before {
+    background:
+        radial-gradient(ellipse 26% 70% at 28% 96%, rgba(52,14,80,0.96) 0%, rgba(146,70,220,0.62) 40%, rgba(10,0,16,0) 78%),
+        radial-gradient(ellipse 22% 64% at 50% 100%, rgba(206,152,255,0.95) 0%, rgba(74,26,116,0.92) 38%, rgba(8,0,12,0) 76%),
+        radial-gradient(ellipse 24% 66% at 72% 94%, rgba(46,10,70,0.94) 0%, rgba(120,50,190,0.58) 44%, rgba(8,0,12,0) 80%);
+}
+
+@keyframes gbBlackFlameBase {
+    0%   { opacity: 0.90; transform: translateY(0.4px) scale(0.995); }
+    50%  { opacity: 0.97; transform: translateY(0) scale(1.01); }
+    100% { opacity: 1;    transform: translateY(-0.5px) scale(1.025); }
+}
+
+@keyframes gbBlackFlameTongues {
+    0%   { transform: scaleY(0.88) scaleX(1.04) skewX(-2.5deg); opacity: 0.80; }
+    50%  { transform: scaleY(1.04) scaleX(0.97) skewX(1.5deg);  opacity: 1; }
+    100% { transform: scaleY(1.18) scaleX(1.06) skewX(-1.2deg); opacity: 0.88; }
+}
+
+@keyframes gbBlackFlameEmbers {
+    0%   { opacity: 0;    transform: translateY(16%) scale(0.75); }
+    18%  { opacity: 0.92; }
+    65%  { opacity: 0.5; }
+    100% { opacity: 0;    transform: translateY(-60%) scale(1.15); }
+}
 /* 须佐能乎·贯:紫色人形须佐 + 箭矢 + 爆炸 */
 .sasuke-ult-target { box-shadow: inset 0 0 0 2px rgba(155,89,182,0.95); cursor: crosshair; }
 .sasuke-humanoid {
@@ -2886,6 +2961,83 @@ h1 {
 .fire-zone.fire-zone-big {
     background: radial-gradient(circle, rgba(255,120,0,0.55), rgba(200,40,0,0.35));
     box-shadow: inset 0 0 12px rgba(255,140,0,0.8);
+}
+
+/* 金铲铲:赛伊德火弩火焰(实时 4 秒的 3×3 燃烧区)
+   分三层:底部炽白火心 + 起伏火舌 + 上升火星,每格随机相位(--fd/--fe)错开,看起来是真在烧 */
+#gameBoard .gb-flame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse 135% 62% at 50% 106%, rgba(255,248,205,0.92) 0%, rgba(255,203,70,0.85) 16%, rgba(255,124,18,0.62) 36%, rgba(205,42,0,0.34) 60%, rgba(120,10,0,0) 82%),
+        radial-gradient(ellipse 58% 44% at 20% 100%, rgba(255,168,40,0.50) 0%, rgba(215,58,0,0.20) 58%, rgba(120,10,0,0) 82%),
+        radial-gradient(ellipse 58% 44% at 80% 98%, rgba(255,150,32,0.46) 0%, rgba(196,48,0,0.18) 58%, rgba(120,10,0,0) 84%);
+    transform-origin: 50% 100%;
+    animation: gbFlameBase 1.05s ease-in-out infinite alternate;
+    animation-delay: var(--fd, 0s);
+}
+
+/* 火舌:五个错位椭圆的焰尖,整体做伸缩/抖动 */
+#gameBoard .gb-flame::before {
+    content: '';
+    position: absolute;
+    left: -6%;
+    right: -6%;
+    bottom: -2%;
+    height: 110%;
+    background:
+        radial-gradient(ellipse 24% 66% at 28% 96%, rgba(255,236,150,0.85) 0%, rgba(255,132,16,0.55) 34%, rgba(226,58,0,0) 74%),
+        radial-gradient(ellipse 20% 58% at 50% 100%, rgba(255,255,225,0.95) 0%, rgba(255,186,44,0.62) 30%, rgba(232,72,0,0) 72%),
+        radial-gradient(ellipse 22% 62% at 72% 94%, rgba(255,206,92,0.80) 0%, rgba(255,116,8,0.48) 36%, rgba(200,44,0,0) 76%),
+        radial-gradient(ellipse 14% 40% at 40% 88%, rgba(255,255,240,0.75) 0%, rgba(255,170,30,0) 70%),
+        radial-gradient(ellipse 14% 36% at 62% 90%, rgba(255,244,190,0.60) 0%, rgba(255,140,20,0) 72%);
+    transform-origin: 50% 100%;
+    animation: gbFlameTongues 0.62s ease-in-out infinite alternate;
+    animation-delay: var(--fd, 0s);
+}
+
+/* 火星:底部亮点上飘 + 渐隐 */
+#gameBoard .gb-flame::after {
+    content: '';
+    position: absolute;
+    left: 4%;
+    right: 4%;
+    bottom: 6%;
+    height: 88%;
+    background:
+        radial-gradient(circle 1.7px at 16% 96%, rgba(255,240,170,0.95) 0%, rgba(255,240,170,0) 100%),
+        radial-gradient(circle 1.3px at 33% 92%, rgba(255,198,90,0.90) 0%, rgba(255,198,90,0) 100%),
+        radial-gradient(circle 1.9px at 52% 98%, rgba(255,250,210,0.95) 0%, rgba(255,250,210,0) 100%),
+        radial-gradient(circle 1.2px at 69% 90%, rgba(255,176,60,0.85) 0%, rgba(255,176,60,0) 100%),
+        radial-gradient(circle 1.5px at 86% 94%, rgba(255,224,140,0.90) 0%, rgba(255,224,140,0) 100%);
+    opacity: 0;
+    animation: gbFlameEmbers 1.5s linear infinite;
+    animation-delay: var(--fe, 0s);
+}
+
+@keyframes gbFlameBase {
+    0%   { opacity: 0.88; transform: scale(1) translateY(0.4px); }
+    50%  { opacity: 0.97; transform: scale(1.015) translateY(0); }
+    100% { opacity: 1;    transform: scale(1.03) translateY(-0.6px); }
+}
+
+@keyframes gbFlameTongues {
+    0%   { transform: scaleY(0.90) scaleX(1.03) skewX(-2deg); opacity: 0.82; }
+    50%  { transform: scaleY(1.05) scaleX(0.98) skewX(1deg);  opacity: 1; }
+    100% { transform: scaleY(1.16) scaleX(1.05) skewX(-1deg); opacity: 0.90; }
+}
+
+@keyframes gbFlameEmbers {
+    0%   { opacity: 0;    transform: translateY(14%) scale(0.8); }
+    15%  { opacity: 0.95; }
+    60%  { opacity: 0.60; }
+    100% { opacity: 0;    transform: translateY(-64%) scale(1.2); }
 }
 
 /* 彩卡文字流光 */
@@ -18945,6 +19097,37 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
     60% { transform: scale(3.2); opacity: .85; }
     100% { transform: scale(4.6); opacity: 0; }
 }
+/* 回合结算:存活单位飞向敌方英雄的金色光球(每颗 1 点伤害) */
+.gb-gold-orb {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border-radius: 50%;
+    z-index: 62;
+    pointer-events: none;
+    background: radial-gradient(circle at 35% 30%, #fffdf0 0%, #ffe27a 38%, #f0b429 70%, #a86b06 100%);
+    box-shadow: 0 0 8px 2px rgba(255, 214, 84, .9), 0 0 18px 6px rgba(255, 176, 32, .45);
+    transition: transform .4s cubic-bezier(.34, .05, .63, 1);
+    will-change: transform;
+}
+.gb-gold-burst {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+    border-radius: 50%;
+    z-index: 63;
+    pointer-events: none;
+    border: 2px solid rgba(255, 214, 84, .95);
+    box-shadow: 0 0 12px 3px rgba(255, 196, 58, .6) inset, 0 0 10px 2px rgba(255, 196, 58, .5);
+    animation: gbGoldBurst .4s ease-out forwards;
+}
+@keyframes gbGoldBurst {
+    0% { transform: scale(.35); opacity: 1; }
+    70% { transform: scale(1.35); opacity: .8; }
+    100% { transform: scale(1.85); opacity: 0; }
+}
 #gameBoard.gb-board .cell {
     width: 100% !important;
     height: 100% !important;
@@ -19036,7 +19219,8 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
     width: 96px;
     min-width: 96px;
     max-width: 96px;
-    height: 92px;
+    height: auto;
+    min-height: 104px;
     padding: 8px 6px !important;
     border-radius: 12px !important;
     display: flex;
@@ -19046,11 +19230,11 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
     gap: 2px;
 }
 #gbPanel .gb-shop-card .card-artwork {
-    width: 42px !important;
-    height: 42px !important;
-    min-width: 42px;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px;
     flex: 0 0 auto;
-    margin: 0 auto 3px !important;
+    margin: 0 auto 2px !important;
     border-radius: 50% !important;
 }
 #gbPanel .gb-shop-card h4 { font-size: 11px !important; margin: 0 !important; text-align: center; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
@@ -19233,6 +19417,26 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
         inset 0 -2px 4px rgba(0, 0, 0, 0.40),
         inset 0 2px 3px rgba(255, 255, 255, 0.35),
         0 1px 3px rgba(0, 0, 0, 0.40) !important;
+}
+
+/* 金铲铲:单位图标左上角的星级标记(随图标缩放,所以字号取很小) */
+#gameBoard.gb-board .gb-unit-stars {
+    position: absolute;
+    left: -4px;
+    top: -9px;
+    font-size: 7px;
+    line-height: 1;
+    letter-spacing: -0.6px;
+    color: #f1c40f;
+    text-shadow: 0 0 2px #000, 0 1px 1px rgba(0, 0, 0, .95);
+    pointer-events: none;
+    z-index: 16;
+    white-space: nowrap;
+}
+#gameBoard.gb-board .gb-unit-stars.star-2 { color: #f9e79f; }
+#gameBoard.gb-board .gb-unit-stars.star-3 {
+    color: #ff7043;
+    text-shadow: 0 0 3px #ff5722, 0 1px 1px #000;
 }
 
 /* ===== 喷火特效 ===== */
@@ -19518,6 +19722,33 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
 .gb-hex-tier { font-size: 11px; letter-spacing: .14em; color: #95a5a6; margin-bottom: 6px; }
 .gb-hex-name { font-size: 16px; font-weight: 700; color: #ecf0f1; margin-bottom: 8px; }
 .gb-hex-desc { font-size: 12px; line-height: 1.55; color: #bdc3c7; }
+/* 单个海克斯的免费刷新按钮(在卡片底下) */
+.gb-hex-reroll {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-family: inherit;
+    color: #f1c40f;
+    background: rgba(241, 196, 15, .10);
+    border: 1px solid rgba(241, 196, 15, .55);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .12s, border-color .12s, color .12s;
+}
+.gb-hex-reroll:hover:not(:disabled) {
+    background: rgba(241, 196, 15, .22);
+    border-color: #f1c40f;
+}
+.gb-hex-reroll:active:not(:disabled) { transform: translateY(1px); }
+.gb-hex-reroll:disabled,
+.gb-hex-reroll.used {
+    color: #7f8c8d;
+    border-color: #3f5872;
+    background: rgba(255, 255, 255, .04);
+    cursor: default;
+}
 .gb-hex-chip.tier-silver { --trait-color: #b8c4cc !important; }
 .gb-hex-chip.tier-gold { --trait-color: #f1c40f !important; }
 .gb-hex-chip.tier-prism { --trait-color: #9b59b6 !important; }
@@ -19609,6 +19840,45 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
     background: rgba(255, 255, 255, .06);
     cursor: grab;
 }
+/* 装备栏内拖动合成:可合成的目标槽高亮 */
+#gbItems .gb-item-slot.gb-merge-target {
+    border-color: #f1c40f;
+    background: rgba(241, 196, 15, .18);
+    box-shadow: inset 0 0 0 1px #f1c40f, 0 0 10px rgba(241, 196, 15, .55);
+}
+/* 合成预览浮层(拖动时跟随鼠标,松手才真正合成) */
+.gb-item-preview {
+    position: fixed;
+    z-index: 10001;
+    width: 190px;
+    padding: 8px 9px;
+    border-radius: 8px;
+    background: rgba(15, 23, 32, .96);
+    border: 1px solid #f1c40f;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .6);
+    pointer-events: none;
+    color: #ecf0f1;
+    font-size: 12px;
+    line-height: 1.45;
+}
+.gb-item-preview-hd {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+}
+.gb-item-preview-hd .gb-item-ic { width: 20px; height: 20px; }
+.gb-item-preview-hd b { font-size: 13px; color: #f1c40f; }
+.gb-item-preview-hd em {
+    font-style: normal;
+    margin-left: auto;
+    font-size: 10px;
+    color: #2ecc71;
+    border: 1px solid rgba(46, 204, 113, .6);
+    border-radius: 4px;
+    padding: 0 4px;
+}
+.gb-item-preview-desc { color: #bdc3c7; font-size: 11.5px; }
 .gb-item-ic {
     width: 20px;
     height: 20px;
@@ -19629,7 +19899,7 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
     display: flex;
     flex-direction: column;
     gap: 1px;
-    z-index: 14;
+    z-index: 22;   /* 必须盖在单位图标(z-index 20)之上,否则徽章点不到 */
     pointer-events: auto;
 }
 .gb-item-badge {
@@ -20588,6 +20858,43 @@ body.gb-scene-on #gbPanel .gb-pane-bottom { display: none !important; }
     box-shadow: none;
     font-weight: 600;
 }
+
+/* 金铲铲对局商店:窄卡面上的羁绊标签(单行,超出折叠) */
+#gbPanel .gb-shop-card .gb-shop-traits {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+    width: 100%;
+    margin: 1px 0 0;
+    overflow: hidden;
+}
+#gbPanel .gb-shop-card .gb-card-trait {
+    flex: 0 0 auto;
+    max-width: 42px;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1.1;
+    padding: 1px 4px;
+    border-radius: 7px;
+    color: #fff;
+    background: var(--tc, #7f8c8d);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, .25);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#gbPanel .gb-shop-card .gb-card-trait.more { background: #6b7278; }
+#gbPanel .gb-shop-card .gb-card-trait.none {
+    background: rgba(0, 0, 0, .14);
+    color: #8b939a;
+    text-shadow: none;
+    box-shadow: none;
+    font-weight: 600;
+}
+#gbPanel .gb-shop-card .gb-shop-stats { font-size: 10px; }
 
 
 /* 金铲铲:天鹰火炮 5×5 爆炸 */

@@ -602,8 +602,20 @@
                 try { if (Array.isArray(gameState[k])) gameState[k] = []; } catch (e) {}
             });
         try { gameState.goblinSquads = {}; } catch (e) {}
+        // 实时持续伤害:火焰区 + 燃烧/中毒/凋零状态
+        try { gbClearFlames(); } catch (e) {}
+        try {
+            gameState.units.forEach(u => {
+                if (!u) return;
+                u._gbDots = null;
+                u._gbFlameNext = 0;
+                u._gbWasInFlame = false;
+                u._gbBurnUntil = 0;
+            });
+        } catch (e) {}
         try { gameState.kiwiStaffs = []; } catch (e) {}
         try { document.querySelectorAll('.gb-kiwi-staff').forEach(e => e.remove()); } catch (e) {}
+        try { document.querySelectorAll('.gb-gold-orb, .gb-gold-burst').forEach(e => e.remove()); } catch (e) {}
         // 掘地矿工:收掉钻地状态与残留特效
         try {
             gameState.units.forEach(u => {
@@ -651,6 +663,7 @@
             '.sk-bomb', '.sk-boom', '.flame-jet', '.fj-p',
             '.bullet', '.bullet-bomb', '.bullet-tesla', '.gb-bomb-burst', '.gb-raven-dive', '.gb-raven-slash',
             '.gb-cannon-shell', '.gb-cannon-burst', '.kiwi-staff', '.kiwi-staff-live', '.kiwi-hit',
+            '.gb-gold-orb', '.gb-gold-burst',
             '.crit-text', '.hero-deploy-text', '.musou-text', '.goblin-flag'
         ];
         kill.forEach(sel => {
@@ -668,6 +681,10 @@
                 u._gbFrozenUntil = 0;
                 u._gbTauntUntil = 0;
                 u._tauntActive = false;
+                // 黑棒 / 树缠 / 定身:倒计时不复位会黁到下一场
+                u._gbBlackRodUntil = 0;
+                u._gbTreeBindUntil = 0;
+                u._gbStunUntil = 0;
                 if (u.frozen) { u.frozen = false; try { updateFrozenVisual(u); } catch (e) {} }
             });
         } catch (e) {}
@@ -680,6 +697,7 @@
         GB.phase = 'prep';
         GB.round = 1;
         GB.gold = 10;
+        GB.aiGold = 10;      // 单挑 AI 的金币(每回合同样吃利息)
         GB.hp = gbHeroMaxHp();
         GB.aiHp = gbHeroMaxHp();
         GB.copies = {};
@@ -704,6 +722,10 @@
         GB.hexSpeedMul = 1;
         GB.heroCard = (typeof gameState !== 'undefined' && gameState.heroCard) ? gameState.heroCard : (heroPool()[0] || null);
         GB.aiHeroCard = pickRandom(heroPool());
+        // 单挑 AI 的持久阵容与装备池:开局先给一套基础阵容,之后每回合自己买
+        GB.aiArmy = [];
+        GB.aiItemBag = [];
+        try { gbAiBuyCopies(GB.aiArmy, 1, Math.min(MAX_BOARD, 3)); } catch (e) {}
 
         gameState.gbMode = true;
         document.body.classList.add('gb-scene-on');
@@ -786,20 +808,62 @@
         'patroller',                               // 巡视者:依赖普通模式咬人机制
         'skull_army',                              // 觉醒骷髅海:15 人军团,金铲铲里强度失控
         'guff',                                    // 古夫:金铲铲里不要
-        'glacier_shroom'                           // 冰川菇:用户要求从铲铲卡池移除
+        'glacier_shroom',                          // 冰川菇:用户要求从铲铲卡池移除
+        'doom_shroom'                              // 毁灭菇:用户要求从铲铲卡池移除
     ]);
 
-    // 金铲铲统一卡池
-    function gbPoolCards() {
+    // 已经三星的卡:从卡池里移除。注意是「每人自己的池子」——
+    // 玩家 3 星只影响玩家商店,AI 3 星只影响那个 AI 自己的买卡
+    function gbCardMaxed(id) {
+        try {
+            const c = GB.copies && GB.copies[id];
+            return !!(c && (c[3] || 0) > 0);
+        } catch (e) { return false; }
+    }
+    // 玩家已 3 星的卡
+    function gbPlayerMaxedSet() {
+        const set = new Set();
+        try {
+            Object.keys(GB.copies || {}).forEach(id => { if ((GB.copies[id][3] || 0) > 0) set.add(id); });
+        } catch (e) {}
+        return set;
+    }
+    // 某个 AI 阵容里已 3 星的卡(只算它自己)
+    function gbArmyMaxedSet(army) {
+        const set = new Set();
+        (army || []).forEach(a => { if (a && (a.star | 0) >= 3) set.add(a.cardId); });
+        return set;
+    }
+    function gbBasePoolCards() {
         return (typeof cardLibrary !== 'undefined' ? cardLibrary : []).filter(c =>
             !c.spell && !c.heroUnit && !c.trainingOnly && (c.hp || 0) >= 1 && !GB_BANNED.has(c.id)
         );
     }
 
+    // 金铲铲统一卡池(maxedSet 默认是玩家自己的三星名单)
+    function gbPoolCards(maxedSet) {
+        const set = maxedSet || gbPlayerMaxedSet();
+        return gbBasePoolCards().filter(c => !set.has(c.id));
+    }
+
+    // 当前商店里还没卖掉的同名卡一并下架(刚升到 3 星时)
+    function gbDropFromShop(id) {
+        if (!id) return;
+        (GB.shop || []).forEach(s => {
+            if (s && !s.sold && s.card && s.card.id === id) s.sold = true;
+        });
+    }
+
     function gbNewShop() {
-        const pool = gbPoolCards();
+        let pool = gbPoolCards();
+        // 极端情况(几乎所有卡都三星了):池子空了就退回“未三星过滤”的池,避免刷出空卡
+        if (!pool.length) pool = gbBasePoolCards();
         GB.shop = [];
-        for (let i = 0; i < 5; i++) GB.shop.push({ card: pickRandom(pool), sold: false });
+        for (let i = 0; i < 5; i++) {
+            const card = pickRandom(pool);
+            if (!card) break;
+            GB.shop.push({ card: card, sold: false });
+        }
     }
 
     function gbRefreshShop() {
@@ -820,6 +884,9 @@
         while (c[2] >= 3) { c[2] -= 3; c[3] += 1; }
         // 铸星者:合出 3 星额外给 1 件随机合成装备
         if (gbHasHex('starsmith') && (c[3] || 0) > _s3) { try { gbGrantCombinedItem(); } catch (e) {} }
+        // 三合一可能吃掉已经上场的低星单位(复制体/复制体大军等不走购卡流程的加卡入口),
+        // 这里统一对账,否则棋盘上会留下一个「白嫖」的一星单位
+        try { gbReconcileDeployed(); } catch (e) {}
     }
 
     function gbBuy(idx) {
@@ -831,13 +898,19 @@
         if (GB.gold < cost) { toast('金币不足'); return; }
         // 上阵台固定 9 格:满了就不能再买(三合一合并的情况除外)
         const cur = GB.copies[item.card.id] || { 1: 0, 2: 0, 3: 0 };
-        const willMerge = (cur[1] || 0) >= 2;
+        // 两张就能合成(1★→2★ / 2★→3★)时,就算上阵台满了也允许买
+        const willMerge = (cur[1] || 0) >= 2 || (cur[2] || 0) >= 2;
         const _cap = gbMaxBench();
         if (!willMerge && gbBenchEntries().filter(e => !GB.used[e.key]).length >= _cap) { toast('上阵台已满 (' + _cap + '/' + _cap + ')'); return; }
         GB.gold -= cost;
         item.sold = true;
         const _before2 = (GB.copies[item.card.id] && GB.copies[item.card.id][2]) || 0;
         gbAddCopies(item.card.id, 1);
+        // 刚好升到 3 星:同名卡立即从商店下架,以后也不再出现
+        if (gbCardMaxed(item.card.id)) {
+            try { gbDropFromShop(item.card.id); } catch (e) {}
+            toast('★ 3 星达成:' + (item.card.name || '') + ',该卡不再出现');
+        }
         if (gbHasHex('triple')) {
             const _after2 = (GB.copies[item.card.id] && GB.copies[item.card.id][2]) || 0;
             if (_after2 > _before2) GB.gold += 3 * (_after2 - _before2);
@@ -977,6 +1050,18 @@
         });
     }
 
+    // 重新布阵时先收掉这张卡上一次召唤出来的部队(亲卫队/战车/骷髅),
+    // 否则中途拖下来再放上去会把亲卫队越召越多;回合切换时棋盘已清空,不会误删。
+    function gbRemoveOwnedSummons(master) {
+        if (!master || !master._gbKey) return;
+        const key = master._gbKey;
+        gameState.units.slice().forEach(u => {
+            if (!u || u === master) return;
+            if (u._gbOwnerKey !== key) return;
+            try { gbDetachUnit(u); } catch (e) {}
+        });
+    }
+
     function gbPlaceUnit(key, r, c, team) {
         const entry = gbBenchEntries().find(e => e.key === key);
         if (!entry) return null;
@@ -987,6 +1072,8 @@
         unit._gbKey = key;
         unit._gbCardId = entry.card.id;
         unit.team = team;
+        // 重新布阵:先收掉旧的一次性召唤物,避免重复叠加
+        try { gbRemoveOwnedSummons(unit); } catch (e) {}
         // 魂之挽歌:阵亡累计的全队攻击加成(跨回合保留)
         const _soul = (GB.soul && GB.soul[team]) || 0;
         if (_soul) unit.attack = Math.round(((unit.attack || 0) + _soul) * 10) / 10;
@@ -1249,6 +1336,11 @@
         gameState.units.forEach(u => {
             if (!u || u._gbHero || u.team !== team || u._removing || u.currentHp <= 0) return;
             if (gbTraitMember(def, gbCardOf(u))) ids.add(u.cardId);
+            // 黑绝附身:本体从棋盘上消失(收进宿主),但仍然在场,羁绊不能因此少一个
+            if (u._possessed && u.zetsu) {
+                const zc = gbCardOf({ cardId: 'black_zetsu' });
+                if (gbTraitMember(def, zc)) ids.add('black_zetsu');
+            }
         });
         return ids.size;
     }
@@ -1354,22 +1446,320 @@
         });
     }
 
+    // ---------- AI 经营:高费优先 / 三合一升星 / 凑羁绊 / 分配装备 ----------
+    const GB_AI_ROSTER_MAX = 16;
+    function gbAiCardById(id) {
+        if (!id || typeof cardLibrary === 'undefined') return null;
+        return cardLibrary.find(c => c.id === id) || null;
+    }
+    function gbAiTierOf(tiers, n) {
+        let t = 0;
+        (tiers || []).forEach(x => { if (n >= x) t = x; });
+        return t;
+    }
+    // 单卡估算战力(用于买卡/淘汰/上场排序)
+    function gbAiCardPower(card, star) {
+        if (!card) return 0;
+        const m = STAR_MULT[star] || 1;
+        const atk = gbAtkBase(card) * m;
+        const hp = (card.hp || 1) * m * GB_HP_MULT;
+        const arm = (card.armor || 0) * 2;
+        // 射程封顶 6:德穆兰这种全图狙不能因射程 99 把分数拉爆
+        const rng = Math.max(0, Math.min(6, (card.attackRange || 1) - 1));
+        return atk * 2.2 + hp * 0.8 + arm * 1.4 + rng * 1.2;
+    }
+    // 阵容里的「不同卡」羁绊数量(和场上判定同一口径)
+    function gbAiTraitCounts(ids) {
+        const uniq = [], seen = {};
+        (ids || []).forEach(id => {
+            if (!id || seen[id]) return;
+            seen[id] = 1;
+            uniq.push(id);
+        });
+        const counts = {};
+        Object.keys(GB_TRAITS).forEach(k => {
+            const def = GB_TRAITS[k];
+            let n = 0;
+            uniq.forEach(id => { if (gbTraitMember(def, gbAiCardById(id))) n++; });
+            counts[k] = n;
+        });
+        return counts;
+    }
+    // 加进这张卡能不能让某条羁绊跨档
+    function gbAiTraitBonus(beforeIds, addId) {
+        const before = gbAiTraitCounts(beforeIds);
+        const after = gbAiTraitCounts((beforeIds || []).concat([addId]));
+        let bonus = 0;
+        Object.keys(GB_TRAITS).forEach(k => {
+            const tiers = GB_TRAITS[k].tiers || [];
+            const tb = gbAiTierOf(tiers, before[k]), ta = gbAiTierOf(tiers, after[k]);
+            if (ta > tb) bonus += 14;                                  // 正好跨档
+            else if (before[k] === 0 && after[k] > 0) bonus += 2;      // 新开一条羁绊
+        });
+        return bonus;
+    }
+    function gbAiAddCard(army, id) {
+        if (!gbAiCardById(id)) return;
+        army.push({ cardId: id, star: 1, items: [] });
+    }
+    // 三张同名同星 → 合成高一星(装备跟着带上去)
+    function gbAiMergeArmy(army) {
+        let changed = true, loop = 0;
+        while (changed && loop++ < 12) {
+            changed = false;
+            for (let star = 1; star <= 2; star++) {
+                const groups = {};
+                army.forEach(a => {
+                    if (!a || (a.star | 0) !== star) return;
+                    (groups[a.cardId] = groups[a.cardId] || []).push(a);
+                });
+                Object.keys(groups).forEach(id => {
+                    const list = groups[id].filter(a => army.indexOf(a) >= 0);
+                    if (list.length < 3) return;
+                    const three = list.slice(0, 3), items = [];
+                    three.forEach(a => {
+                        (a.items || []).forEach(x => items.push(x));
+                        const i = army.indexOf(a);
+                        if (i >= 0) army.splice(i, 1);
+                    });
+                    army.push({ cardId: id, star: star + 1, items: items.slice(0, 3) });
+                    changed = true;
+                });
+            }
+        }
+    }
+    function gbAiPickScore(army, card) {
+        if (!card) return -1e9;
+        const ids = army.map(a => a.cardId);
+        const counts = gbAiTraitCounts(ids);
+        const isNew = ids.indexOf(card.id) < 0;
+        let s = (card.cost || 0) * 1.3 + gbAiCardPower(card, 1) * 0.12;
+        // 合成优先:某个星级已经有两张,再来一张就能合
+        let pairStar = 0;
+        [1, 2].forEach(st => {
+            const cnt = army.filter(a => a.cardId === card.id && (a.star | 0) === st).length;
+            if (cnt >= 2) pairStar = st;
+        });
+        if (pairStar) s += 40;                     // 马上能合成,优先级很高
+        const same = army.filter(a => a.cardId === card.id);
+        if (!pairStar) {
+            if (same.length === 1) s += 6;
+            else if (same.length >= 3) s -= 5;     // 已经够多,别死磕
+        }
+        if (same.some(a => (a.star | 0) >= 2)) s -= 6;   // 已经有了高星版
+        if (isNew) s += 3;                         // 鼓励拓宽阵容
+        Object.keys(GB_TRAITS).forEach(k => {
+            const def = GB_TRAITS[k];
+            if (!gbTraitMember(def, card)) return;
+            const tiers = def.tiers || [];
+            const before = counts[k], after = isNew ? counts[k] + 1 : counts[k];
+            if (gbAiTierOf(tiers, after) > gbAiTierOf(tiers, before)) s += 22;   // 正好跨档
+            else if (isNew) {
+                const next = tiers.find(t => t > before);
+                s += (next && before === next - 1) ? 8 : 2;                       // 差一个就跨档
+            }
+        });
+        return s + Math.random() * 3;
+    }
+    // AI 买 n 张卡:费用上限随回合涨,越贵越优先;并自动三合一
+    // wallet:带 gold 字段的对象(传了就扣金币,不够就买不起)
+    function gbAiBuyCopies(army, round, n, wallet) {
+        if (!Array.isArray(army)) army = [];
+        const rd = round || 1;
+        const cap = Math.min(13, 1 + rd);
+        const _hasWallet = !!(wallet && typeof wallet.gold === 'number');
+        // 留一点本金吃利息(不把金币花到底)
+        const _reserve = _hasWallet ? Math.max(0, wallet.reserve || 0) : 0;
+        // AI 用自己的池子:只排除「它自己」已 3 星的卡,不受玩家三星影响
+        const _aiMaxed = gbArmyMaxedSet(army);
+        const pool = gbPoolCards(_aiMaxed).filter(c => (c.cost || 0) <= cap);
+        if (rd >= 6) {
+            const hasSum = army.some(a => {
+                const c = gbAiCardById(a.cardId);
+                return c && (c.summon || c.leisiSpawn || c.tankSpawn);
+            });
+            // 第 8 回合起保底带一张亲卫队卡,之前低概率
+            if (!hasSum && (rd >= 8 || Math.random() < GB_AI_SUMMON_CHANCE)) {
+                const sp = gbSummonPoolCards(_aiMaxed);
+                if (sp.length) gbAiAddCard(army, pickRandom(sp).id);
+            }
+        }
+        for (let i = 0; i < n; i++) {
+            let best = null, bestScore = -1e9;
+            pool.forEach(c => {
+                if (_hasWallet && gbCostOf(c) > wallet.gold - _reserve) return;   // 买不起或会花光本金
+                const sc = gbAiPickScore(army, c);
+                if (sc > bestScore) { bestScore = sc; best = c; }
+            });
+            if (!best) break;
+            if (_hasWallet) wallet.gold = Math.max(0, wallet.gold - gbCostOf(best));
+            gbAiAddCard(army, best.id);
+            gbAiMergeArmy(army);
+        }
+        // 阵容超员:卖掉最弱的(带装备的加权保留;卖掉的装备回收)
+        while (army.length > GB_AI_ROSTER_MAX) {
+            let wi = -1, wv = Infinity;
+            army.forEach((a, i) => {
+                let v = gbAiCardPower(gbAiCardById(a.cardId), a.star) + (a.items || []).length * 4;
+                // 正在凑三合一的卡不卖
+                const dup = army.filter(b => b.cardId === a.cardId && (b.star | 0) === (a.star | 0)).length;
+                if (dup >= 2) v += 40;
+                if (v < wv) { wv = v; wi = i; }
+            });
+            if (wi < 0) break;
+            const gone = army.splice(wi, 1)[0];
+            if (gone && Array.isArray(gone.items) && gone.items.length) {
+                if (!Array.isArray(GB._aiReclaim)) GB._aiReclaim = [];
+                gone.items.forEach(x => GB._aiReclaim.push(x));
+            }
+        }
+        return army;
+    }
+    // 上场阵容:战力优先 + 能凑羁绊档的优先
+    function gbAiBestLineup(army, count) {
+        const picked = [], rest = (army || []).slice();
+        while (picked.length < count && rest.length) {
+            let bi = -1, bv = -1e9;
+            rest.forEach((a, i) => {
+                const card = gbAiCardById(a.cardId);
+                if (!card) return;
+                let v = gbAiCardPower(card, a.star) * 3 + (a.items || []).length * 2;
+                v += gbAiTraitBonus(picked.map(x => x.cardId), a.cardId) * 8;
+                if (v > bv) { bv = v; bi = i; }
+            });
+            if (bi < 0) break;
+            picked.push(rest.splice(bi, 1)[0]);
+        }
+        return picked;
+    }
+    // 装备给谁:近战堆防御、远程/高攻打输出
+    function gbAiItemScore(id, card, star) {
+        const d = gbItemDef(id);
+        if (!d) return 0;
+        if (!card) return 1;
+        const atk = gbAtkBase(card) * (STAR_MULT[star] || 1);
+        const melee = (card.attackRange || 1) <= 1;
+        let s = 1;
+        s += (d.atk || 0) * (melee ? 0.6 : 1.0);
+        s += (d.atkSpd || 0) * (atk >= 4 ? 14 : 6);
+        s += (d.skillPct || 0) * (card.spell ? 8 : 3);
+        s += (d.hpPct || 0) * 9;
+        s += (d.armor || 0) * (melee ? 1.1 : 0.5);
+        s += (d.range || 0) * ((card.attackRange || 1) >= 4 ? 2.2 : 0.8);
+        s += (d.energy || 0) * 1.2;
+        s += (d.movePct || 0) * (melee ? 4 : 1.5);
+        return s;
+    }
+    function gbAiEquipArmy(army, bag) {
+        if (!Array.isArray(army) || !army.length) return;
+        if (!Array.isArray(bag) || !bag.length) return;
+        while (bag.length) {
+            const id = bag.shift();
+            const def = gbItemDef(id);
+            let target = null, best = -1e9;
+            army.forEach(a => {
+                const list = Array.isArray(a.items) ? a.items : (a.items = []);
+                if (list.length >= 3) return;
+                const card = gbAiCardById(a.cardId);
+                let s = gbAiItemScore(id, card, a.star || 1);
+                if (def && def.base) {
+                    const pi = list.findIndex(x => { const o = gbItemDef(x); return o && o.base; });
+                    if (pi >= 0 && GB_RECIPES[[id, list[pi]].slice().sort().join('+')]) s += 5;  // 能合成成品件
+                }
+                if (s > best) { best = s; target = a; }
+            });
+            if (!target) { bag.unshift(id); break; }
+            const list = target.items;
+            if (def && def.base) {
+                const pi = list.findIndex(x => { const o = gbItemDef(x); return o && o.base; });
+                if (pi >= 0) {
+                    const combo = GB_RECIPES[[id, list[pi]].slice().sort().join('+')];
+                    if (combo) { list.splice(pi, 1); list.push(combo); continue; }
+                }
+            }
+            list.push(id);
+        }
+    }
+    // 单挑每回合:买卡 + 收 1 件基础装备 + 自动分配(优先给上场的 8 个)
+    // AI 也要吃利息:每回合 6 + min(4, 回合) + 持有金币的 10%(向下取整),和玩家同一套规则
+    function gbAiRoundIncome() {
+        const base = 6 + Math.min(4, GB.round || 1);
+        const add = (holder) => {
+            if (!holder) return;
+            if (typeof holder.gold !== 'number') holder.gold = 10;
+            holder.gold += base + Math.floor(holder.gold * 0.1);
+        };
+        if (gbIs8p()) {
+            (GB.players || []).forEach(p => { if (p && !p.human && p.alive) add(p); });
+        } else {
+            if (typeof GB.aiGold !== 'number') GB.aiGold = 10;
+            GB.aiGold += base + Math.floor(GB.aiGold * 0.1);
+        }
+    }
+
+    function gbAiRosterRound() {
+        if (!Array.isArray(GB.aiArmy)) GB.aiArmy = [];
+        const rd = GB.round || 1;
+        if (typeof GB.aiGold !== 'number') GB.aiGold = 10;
+        const wallet = { gold: GB.aiGold, reserve: Math.min(50, 8 + 3 * rd) };
+        gbAiBuyCopies(GB.aiArmy, rd, 2 + Math.min(3, Math.floor(rd / 3)), wallet);
+        GB.aiGold = Math.max(0, wallet.gold);
+        if (!Array.isArray(GB.aiItemBag)) GB.aiItemBag = [];
+        // 卖掉的单位装备回收进装备池
+        if (Array.isArray(GB._aiReclaim) && GB._aiReclaim.length) {
+            GB._aiReclaim.splice(0).forEach(x => GB.aiItemBag.push(x));
+        }
+        if (GB.aiItemBag.length < 8) GB.aiItemBag.push(gbRandomBaseList(1)[0]);
+        const lineup = gbAiBestLineup(GB.aiArmy, Math.min(MAX_BOARD, 3 + rd));
+        const rest = GB.aiArmy.filter(a => lineup.indexOf(a) < 0);
+        gbAiEquipArmy(lineup.concat(rest), GB.aiItemBag);
+    }
+
     function gbAiPlaceUnits() {
+        // AI 召唤类卡(雷斯/典狱长/渡鸦/德穆兰)也要带亲卫队/战车:
+        // 先把我方部队全部摆完,再统一召唤,避免召唤物占住后面要摆的格子
+        const _aiPlaced = [];
+        // 亲卫队/战车要趁格子还空着立刻召唤:如果等到整队摆完再召唤,邻近格子常被占掉
+        const _aiSummon = (u, idx) => {
+            if (!u) return;
+            if (!(u.summon || u.leisiSpawn || u.tankSpawn)) return;
+            u._gbAiKey = 'ai_' + (u.team || 'blue') + '_' + (GB.round || 0) + '_' + idx;
+            try { gbDeploySummonEffects(u); } catch (e) {}
+        };
         // 8 人军争:对手用自己的真实部队(和军争列表里的那支队伍一致)
         if (gbIs8p()) {
             const opp = gbPlayerById(GB.opponent);
             if (opp && Array.isArray(opp.army) && opp.army.length) {
                 const used = new Set();
-                opp.army.slice(0, MAX_BOARD).forEach(a => {
+                // 亲卫队卡排到前面先摆,棋盘更空,亲卫队不容易被格住
+                const _army = opp.army.slice()
+                    .sort((a, b) => {
+                        const isSum = x => {
+                            const c = cardLibrary.find(cc => cc.id === x.cardId);
+                            return c && (c.summon || c.leisiSpawn || c.tankSpawn) ? 1 : 0;
+                        };
+                        return isSum(b) - isSum(a);
+                    })
+                    .slice(0, MAX_BOARD);
+                _army.forEach(a => {
                     const card = cardLibrary.find(c => c.id === a.cardId);
                     if (!card) return;
-                    let r = 0, c = 0, guard = 0;
-                    do {
-                        r = ZONE.blue[0] + Math.floor(Math.random() * (ZONE.blue[1] - ZONE.blue[0] + 1));
-                        c = Math.floor(Math.random() * SIZE);
-                        guard++;
-                    } while ((used.has(r + ',' + c) || gameState.units.some(u => u.row === r && u.col === c)) && guard < 400);
-                    if (used.has(r + ',' + c) || gameState.units.some(u => u.row === r && u.col === c)) return;
+                    // 亲卫队卡要求左右至少一个可召唤的格子,否则亲卫队会被挤掉
+                    const _needNb = !!(card.summon || card.leisiSpawn || card.tankSpawn);
+                    const _freeAt = (rr, cc) => rr >= 0 && rr < SIZE && cc >= 0 && cc < SIZE
+                        && !used.has(rr + ',' + cc)
+                        && !gameState.units.some(u => u.row === rr && u.col === cc)
+                        && !isBlueBase(rr, cc) && !isRedBase(rr, cc);
+                    let r = -1, c = -1, guard = 0;
+                    while (guard++ < 400) {
+                        const rr = ZONE.blue[0] + Math.floor(Math.random() * (ZONE.blue[1] - ZONE.blue[0] + 1));
+                        const cc = Math.floor(Math.random() * SIZE);
+                        if (used.has(rr + ',' + cc)) continue;
+                        if (gameState.units.some(u => u.row === rr && u.col === cc)) continue;
+                        if (_needNb && !_freeAt(rr, cc - 1) && !_freeAt(rr, cc + 1)) continue;
+                        r = rr; c = cc; break;
+                    }
+                    if (r < 0) return;
                     used.add(r + ',' + c);
                     const unit = createUnitFromCard(gbScaledCard(card, a.star || 1), 'blue', r, c);
                     unit._gbStar = a.star || 1;
@@ -1377,47 +1767,39 @@
                     if (Array.isArray(a.items) && a.items.length) unit._gbItems = a.items.slice();
                     gameState.units.push(unit);
                     renderUnit(unit);
+                    _aiPlaced.push(unit);
+                    _aiSummon(unit, _aiPlaced.length - 1);
                 });
                 return;
             }
         }
-        const pool = gbPoolCards().filter(c => (c.cost || 0) <= 6);
-        const count = Math.min(MAX_BOARD, 4 + GB.round);
+        // 单挑:用持久阵容(买卡/合成/羁绊/装备都在 gbAiRosterRound 里做)
+        const _lineup = gbAiBestLineup(GB.aiArmy || [], Math.min(MAX_BOARD, 3 + GB.round));
+        const count = Math.max(1, _lineup.length);
         let placed = 0, guard = 0;
         while (placed < count && guard < 500) {
             guard++;
             const r = ZONE.blue[0] + Math.floor(Math.random() * (ZONE.blue[1] - ZONE.blue[0] + 1));
             const c = Math.floor(Math.random() * SIZE);
             if (gameState.units.some(u => u.row === r && u.col === c)) continue;
-            const card = pickRandom(pool);
+            const slot = _lineup[placed];
+            const card = slot ? gbAiCardById(slot.cardId) : null;
             if (!card) break;
-            const star = Math.random() < Math.min(0.45, 0.08 * GB.round) ? 2 : 1;
+            if (card.summon || card.leisiSpawn || card.tankSpawn) {
+                const freeAt = (rr, cc) => rr >= 0 && rr < SIZE && cc >= 0 && cc < SIZE
+                    && !gameState.units.some(u => u.row === rr && u.col === cc)
+                    && !isBlueBase(rr, cc) && !isRedBase(rr, cc);
+                if (!freeAt(r, c - 1) && !freeAt(r, c + 1) && guard < 480) continue;
+            }
+            const star = slot.star || 1;
             const unit = createUnitFromCard(gbScaledCard(card, star), 'blue', r, c);
             unit._gbStar = star;
             unit.team = 'blue';
-            // 单挑:AI 也带装备(每回合成长,最多 3 件)
-            try {
-                if (!gbIs8p()) {
-                    const n = Math.min(3, Math.floor(GB.round / 2));
-                    const items = [];
-                    for (let k = 0; k < n; k++) {
-                        items.push(GB_BASE_ITEMS[Math.floor(Math.random() * GB_BASE_ITEMS.length)]);
-                    }
-                    // 两件基础件合成
-                    const finalItems = [];
-                    items.forEach(id => {
-                        const pi = finalItems.findIndex(x => { const o = gbItemDef(x); return o && o.base; });
-                        if (pi >= 0) {
-                            const combo = GB_RECIPES[[id, finalItems[pi]].slice().sort().join('+')];
-                            if (combo) { finalItems.splice(pi, 1); finalItems.push(combo); return; }
-                        }
-                        finalItems.push(id);
-                    });
-                    if (finalItems.length) unit._gbItems = finalItems;
-                }
-            } catch (e) {}
+            if (Array.isArray(slot.items) && slot.items.length) unit._gbItems = slot.items.slice();
             gameState.units.push(unit);
             renderUnit(unit);
+            _aiSummon(unit, placed);
+            _aiPlaced.push(unit);
             placed++;
         }
     }
@@ -1596,6 +1978,29 @@
                 u._gbFrozenUntil = 0;
                 if (u.frozen) { u.frozen = false; try { updateFrozenVisual(u); } catch (e) {} }
             }
+            // 黑棒:金铲铲没有回合切换,按固定 3 秒自动拔出
+            if (u._blackRod && u._gbBlackRodUntil && now >= u._gbBlackRodUntil) {
+                u._gbBlackRodUntil = 0;
+                try { clearBlackRod(u); } catch (e) {
+                    u._blackRod = false;
+                    try {
+                        const _c = gameState.board[u.row] && gameState.board[u.row][u.col];
+                        if (_c) _c.querySelectorAll('.black-rod').forEach(el => el.remove());
+                    } catch (e2) {}
+                }
+            }
+            // 树木缠绕:固定 3 秒后自动解除(连带解除同时施加的定身)
+            if (u.treeBound && u._gbTreeBindUntil && now >= u._gbTreeBindUntil) {
+                u._gbTreeBindUntil = 0;
+                u.treeBound = false;
+                u.treeBoundTurns = 0;
+                try { updateTreeVisual(u); } catch (e) {}
+            }
+            if (u.stunned && u._gbStunUntil && now >= u._gbStunUntil) {
+                u._gbStunUntil = 0;
+                u.stunned = false;
+                u.stunnedTurns = 0;
+            }
             // 击倒:金铲铲没有回合,按时长自动站起来(杨戬韧性会缩短)
             if (u._knockedDown && u._gbKnockUntil && now >= u._gbKnockUntil) {
                 u._gbKnockUntil = 0;
@@ -1710,6 +2115,7 @@
 
     // 移动速度:普通模式的“移动距离”在这里换算成“格/秒”,按比例缩放
     const GB_SPEED_PER_MOVE = 0.42;  // 1 点移动距离 ≈ 0.42 格/秒(放慢,便于看清交手过程)
+    const GB_MIN_MOVE_SPEED = 1;      // 金铲铲:移速下限(0 移速的单位也能慢慢向前走)
     const GB_JOSEPH_ATK_MS = 4000;  // 约瑟夫:攻击间隔固定 4 秒
     const GB_FACTORY_ATK_MS = 4000; // 厂长:攻击间隔固定 4 秒(两下平A的代价)
     const GB_BASE_ATK_MS = 1900;     // 普攻间隔(毫秒):放慢节奏,让交手过程看得清
@@ -1730,15 +2136,58 @@
         // 绝对领域:对手持有 → 开战 8 秒内移速 -30%
         const _foeTeam = u.team === 'red' ? 'blue' : 'red';
         if (gbHexHasFor(_foeTeam, 'domain') && GB._combatStartAt && Date.now() - GB._combatStartAt < 8000) _spd *= 0.7;
-        const cps = (u.moveRange || 0) * GB_SPEED_PER_MOVE * _spd;
+        // 金铲铲里移动距离不限:moveRange 只当成移速。移速为 0 的单位也给一个最低速,
+        // 否则它们会一直站在出生点(只有工事/建筑类保持不能移动)
+        const _mv = u.building ? (u.moveRange || 0) : Math.max(GB_MIN_MOVE_SPEED, u.moveRange || 0);
+        const cps = _mv * GB_SPEED_PER_MOVE * _spd;
         u._gbMoveAcc = (u._gbMoveAcc || 0) + cps * GB_TICK_SEC;
-        let n = Math.floor(u._gbMoveAcc);
+        // 每拍最多走 6 格只为了不让人眼看着瞬移;没用到的位移保留到下一拍,不会"吞掉"距离
+        const n = Math.min(6, Math.floor(u._gbMoveAcc));
         if (n > 0) u._gbMoveAcc -= n;
-        return Math.min(4, n);
+        return Math.max(0, n);
     }
 
-    function gbStepMove(u) {
-        if (!u.moveRange) return;
+    // 溅射普攻:站在 (r,c) 时一次普攻理论上能溅到的敌人数(取射程内最好的那个目标)
+    function gbSplashScoreAt(u, r, c) {
+        if (!u) return 0;
+        const range = Math.max(1, u.attackRange || 1);
+        const sr = u.splashRadius || 1;
+        let bestN = 0;
+        gameState.units.forEach(t => {
+            if (!t || t.team === u.team || t.ghost || t._removing || t.currentHp <= 0) return;
+            if (isUnitUntargetable(t)) return;
+            if (Math.max(Math.abs(t.row - r), Math.abs(t.col - c)) > range) return;
+            let n = 1;
+            gameState.units.forEach(o => {
+                if (!o || o === t || o.team === u.team || o.ghost || o._removing || o.currentHp <= 0) return;
+                if (Math.max(Math.abs(o.row - t.row), Math.abs(o.col - t.col)) <= sr) n++;
+            });
+            if (n > bestN) bestN = n;
+        });
+        return bestN;
+    }
+
+    // 溅射普攻:找一个能溅到最多敌人的落脚格
+    function gbSplashBestStand(u) {
+        if (!u) return null;
+        const range = Math.max(1, u.attackRange || 1);
+        const search = Math.min(6, range + 1);
+        let best = null;
+        for (let dr = -search; dr <= search; dr++) {
+            for (let dc = -search; dc <= search; dc++) {
+                const r = u.row + dr, c = u.col + dc;
+                if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) continue;
+                if (gameState.units.some(x => x !== u && x.row === r && x.col === c)) continue;
+                const sc = gbSplashScoreAt(u, r, c);
+                const d = Math.max(Math.abs(dr), Math.abs(dc));
+                if (!best || sc > best.score || (sc === best.score && d < best.d)) best = { r: r, c: c, score: sc, d: d };
+            }
+        }
+        return best;
+    }
+
+    function gbStepMove(u) {        if (!u) return;
+        if (u.building && !u.moveRange) return;   // 建筑/工事不动;其它单位一律不限距离
         if (u._gbSpinUntil && Date.now() < u._gbSpinUntil) return;   // 乱舞转圈中不能移动
         if (u._gbAtkStopUntil && Date.now() < u._gbAtkStopUntil) return;   // 刚出手,攻击硬直中不能移动
         if (u._gbRootedUntil && Date.now() < u._gbRootedUntil) return;     // 神罗天征释放中:定身不移动
@@ -1757,13 +2206,28 @@
             const bs = enemies.filter(e => e.building);
             if (bs.length) pool = bs;
         }
-        let target = null, best = Infinity;
+        let target = null, best = Infinity, bestSplash = -1;
         pool.forEach(e => {
             const d = Math.max(Math.abs(e.row - u.row), Math.abs(e.col - u.col));
+            // 溅射单位:往「旁边堆人最多」的敌人那边走,一站住就能一次溅到一片
+            if (u.splashRadius) {
+                let sp = 0;
+                pool.forEach(o => {
+                    if (o === e) return;
+                    if (Math.max(Math.abs(o.row - e.row), Math.abs(o.col - e.col)) <= (u.splashRadius || 1)) sp++;
+                });
+                if (sp > bestSplash || (sp === bestSplash && d < best)) { bestSplash = sp; best = d; target = e; }
+                return;
+            }
             if (d < best) { best = d; target = e; }
         });
         if (!target) return;
         if (best <= (u.attackRange || 1)) return;
+        // 溅射单位:站位也让「能溅到的敌人」最多(不然走过去只能溅到一个)
+        if (u.splashRadius) {
+            const st = gbSplashBestStand(u);
+            if (st && st.score > gbSplashScoreAt(u, u.row, u.col) && gbApproach(u, st.r, st.c)) return;
+        }
         let bestCell = null, bestD = best;
         for (let dr = -steps; dr <= steps; dr++) {
             for (let dc = -steps; dc <= steps; dc++) {
@@ -1841,7 +2305,7 @@
 
     function gbMinerMove(u) {
         if (!u || !u.miner || u._gbDigging) return;
-        if (!u.moveRange) return;
+        if (u.building && !u.moveRange) return;
         if (u._gbSpinUntil && Date.now() < u._gbSpinUntil) return;
         if (u._gbAtkStopUntil && Date.now() < u._gbAtkStopUntil) return;
         const enemies = gameState.units.filter(e =>
@@ -2712,6 +3176,33 @@
         return true;
     }
 
+    // 技能就绪但够不着目标时:先朝敌人走步(不是无限追击,有次数上限),
+    // 让「普攻射程比技能远」的单位不会站在原地平A糊弄过去
+    function gbTrySeekForSkill(u) {
+        if (!u) return false;
+        if ((u._gbSeekLeft || 0) <= 0) return false;
+        if (Date.now() < (u._gbSeekAt || 0)) return false;
+        const foe = gbNearestFoe(u, 99);
+        if (!foe) return false;
+        const d = Math.max(Math.abs(foe.row - u.row), Math.abs(foe.col - u.col));
+        if (d <= 1) return false;               // 已经贴脸,再近也没用
+        // 优先朝人堆走(范围技能能一次打更多),没人堆再朝最近敌人正面靠
+        let tr, tc;
+        const crowd = gbBestCenter(u, 2, 6);
+        if (crowd && crowd.score >= 2) {
+            tr = crowd.r; tc = crowd.c;
+        } else {
+            const dir = u.team === 'red' ? -1 : 1;
+            tr = foe.row - dir; tc = foe.col;
+            if (!isValidPosition(tr, tc) || gameState.units.some(x => x !== u && x.row === tr && x.col === tc)) {
+                tr = foe.row; tc = foe.col;
+            }
+        }
+        u._gbSeekAt = Date.now() + 240;
+        u._gbSeekLeft = Math.max(0, (u._gbSeekLeft || 0) - 1);
+        return gbApproach(u, tr, tc);
+    }
+
     // 返回 'cast' | 'move' | false
     function gbAutoCast(u) {
         // 天下无双 / 陨石演出期间:马斑不能用任何技能
@@ -2721,6 +3212,8 @@
         }
         const defs = GB_SKILLS[u.cardId];
         if (!defs || !defs.length) return false;
+        // 先把「现在就能放」的技能全部试一遍;都不行再考虑走过去(避免为了追近身技能而不放远程技能)
+        let seekPending = false;
         for (let i = 0; i < defs.length; i++) {
             const def = defs[i];
             // 冷却中(实时秒数) → 换下一个技能/等冷却
@@ -2731,7 +3224,7 @@
             // ---- 形状技能:先走到能把该技能罩住最多敌人的格子(ok 门由形状覆盖数代替) ----
             if (def.shape) {
                 const _spec = (typeof def.shape === 'function') ? def.shape(u) : def.shape;
-                const search = def.search || 3;
+                const search = def.search || 4;
                 const curPos = gbShapeScore(u, _spec, u.row, u.col);
                 const bestPos = gbBestStand(u, _spec, search);
                 const _tries = u._gbPosTries || 0;
@@ -2752,7 +3245,11 @@
                 }
                 u._gbPosWaits = 0;
                 const nowPos = gbShapeScore(u, _spec, u.row, u.col);
-                if (nowPos < (def.min || 1)) continue;
+                if (nowPos < (def.min || 1)) {
+                    // 形状技能还罩不到人:记一笔,等其它技能试完再走过去
+                    seekPending = true;
+                    continue;
+                }
                 gbCastSkill(u, def, i);
                 return 'cast';
             }
@@ -2760,12 +3257,16 @@
             if (typeof def.ok === 'function') {
                 let v = false;
                 try { v = !!def.ok(u); } catch (e) { v = false; }
-                if (!v) continue;
+                if (!v) {
+                    // 够不着:记一笔,先把其它能放的技能试完再过去
+                    if (!def.noApproach) seekPending = true;
+                    continue;
+                }
             }
             if (!def.noApproach) {
                 const radius = gbSkillRadius(def, u);
                 const cur = gbCountEnemiesAround(u.team, u.row, u.col, radius);
-                const best = gbBestCenter(u, radius, 3);
+                const best = gbBestCenter(u, radius, 4);
                 // 人群中心比自己脚下能打到更多 → 先走过去(技能留着下一拍放)
                 if (best && best.score > cur && GB.tickCount < 110) {
                     if (gbApproach(u, best.r, best.c)) {
@@ -2783,11 +3284,17 @@
                     }
                 }
                 u._gbPosWaits = 0;
-                if (cur < (def.min || 1)) continue;
+                if (cur < (def.min || 1)) {
+                    // 技能范围里没人:记一笔,等其它技能试完再走过去
+                    seekPending = true;
+                    continue;
+                }
             }
             gbCastSkill(u, def, i);
             return 'cast';
         }
+        // 没有任何技能现在能放:如果是因为距离不够,先走过去(而不是原地平A)
+        if (seekPending && gbTrySeekForSkill(u)) return 'move';
         return false;
     }
 
@@ -2969,6 +3476,7 @@
             try { gbBuffUndeadSummons('red'); gbBuffUndeadSummons('blue'); } catch (e) {}
             // 金铲铲实时技能时长:精英冰人冰冻 4 秒、精英骑士嘲讽 4 秒,到点自动解除
             try { gbExpireTimedEffects(); } catch (e) {}
+            try { gbDotTick(); } catch (e) {}
             try { gbNitroTick(); } catch (e) {}
             try { gbEagleTick(); } catch (e) {}
             try { gbEliteIceTick(); } catch (e) {}
@@ -3049,6 +3557,11 @@
                 u._stormS2Used = false;
                 u._princeSkillCd = 0;
                 u._fisherTargeting = false;
+                // 技能追赶额度:每 5 秒回满一次(能一直往技能位置靠,但不会无限追击就不出手)
+                if (!u._gbSeekLeft || Date.now() >= (u._gbSeekRefillAt || 0)) {
+                    u._gbSeekLeft = 6;
+                    u._gbSeekRefillAt = Date.now() + 5000;
+                }
                 if (gbBlocked(u)) return;
                 if (u._gbDigging) return;   // 掘地矿工在地下:不出手也不移动
                 if (u._gbInIllusion) return;   // 幻境单挑中:棋盘上只是影子
@@ -3079,6 +3592,13 @@
                 if (u.eagleArtillery) return;
                 // 猕猴桃:金箍棒自动循环(跟上敌人 / 每圈出手 / 三圈换棒)
                 if (u.kiwi) { gbKiwiTick(u); return; }
+                // 溅射普攻:先站到能一次溅到最多敌人的位置(提升不多就别折腾)
+                if (u.splashRadius && Date.now() >= (u._gbSplashPosAt || 0)) {
+                    u._gbSplashPosAt = Date.now() + 900;
+                    const _curSp = gbSplashScoreAt(u, u.row, u.col);
+                    const _st = gbSplashBestStand(u);
+                    if (_st && _st.score >= 2 && _st.score > _curSp && gbApproach(u, _st.r, _st.c)) return;
+                }
                 if (u.joseph ? gbTryJosephAttack(u) : gbTryAttack(u)) return;
                 try { u.miner ? gbMinerMove(u) : gbStepMove(u); } catch (e) {}
             });
@@ -3089,6 +3609,7 @@
 
     // ---------- 回合结算 ----------
     function gbFinishRound() {
+        if (GB.phase === 'result' || GB.phase === 'over') return;   // 防重复结算(tick / 定时器 / 大炮同时触发)
         clearInterval(GB.combatTimer);
         GB.combatTimer = null;
         GB.phaseEndsAt = 0;
@@ -3100,42 +3621,146 @@
         try { gbClearBattleFx(); } catch (e) {}
         const redSurv = gbMinions('red').length;
         const blueSurv = gbMinions('blue').length;
-        if (redSurv > 0) GB.aiHp = Math.max(0, GB.aiHp - redSurv);
+        // 抢装备判定(只看存活数量,与伤害动画无关)
         if (redSurv > 0 && redSurv >= blueSurv) { try { gbTryStealItem(); } catch (e) {} }
-        if (blueSurv > 0) GB.hp = Math.max(0, GB.hp - blueSurv);
-        // 8 人军争:同步玩家血量 + 结算其它 AI 对局
-        if (gbIs8p()) {
-            const me = gbHumanPlayer();
-            if (me) { me.hp = Math.max(0, GB.hp); if (me.hp <= 0) me.alive = false; }
-            const opp = gbPlayerById(GB.opponent);
-            if (opp) {
-                opp.hp = Math.max(0, GB.aiHp);
-                if (opp.hp <= 0) { opp.alive = false; toast(opp.name + ' 被淘汰'); }
-            }
-            const logs = gbResolveAiPairs();
-            logs.forEach(l => toast(l.text));
-        }
-        // 海克斯:连胜奖金(下一回合到手)
-        if (gbHasHex('winstreak') && redSurv >= 3) GB._pendingGold = (GB._pendingGold || 0) + 2;
-        const rh = gbHeroOf('red'), bh = gbHeroOf('blue');
-        if (typeof heroHpOverride === 'function') {
-            if (rh) heroHpOverride(rh, Math.max(0, GB.hp));
-            if (bh) heroHpOverride(bh, Math.max(0, GB.aiHp));
-        } else {
-            if (rh) { rh.currentHp = Math.max(0, GB.hp); }
-            if (bh) { bh.currentHp = Math.max(0, GB.aiHp); }
-        }
-        gbRender();
-        toast('我方剩 ' + redSurv + ' 兵 / 对方剩 ' + blueSurv + ' 兵');
-        setTimeout(() => {
-            if (gbIs8p()) {
-                if (GB.hp <= 0 || gbAlivePlayers() <= 1) gbGameOver();
-                else gbNextRound();
+        // ---- 回合结算演出:场上每个存活单位各射一颗金色光球,每颗 1 点 ----
+        GB._orbSettleDone = false;
+        const _heroBars = () => {
+            const rh = gbHeroOf('red'), bh = gbHeroOf('blue');
+            if (typeof heroHpOverride === 'function') {
+                if (rh) heroHpOverride(rh, Math.max(0, GB.hp));
+                if (bh) heroHpOverride(bh, Math.max(0, GB.aiHp));
             } else {
-                if (GB.hp <= 0 || GB.aiHp <= 0) gbGameOver();
-                else gbNextRound();
+                if (rh) rh.currentHp = Math.max(0, GB.hp);
+                if (bh) bh.currentHp = Math.max(0, GB.aiHp);
             }
-        }, 1600);
+            [rh, bh].forEach(h => { if (h) { try { updateUnitHp(h); } catch (e) {} } });
+        };
+        // 光球全部落地后的后续流程(只跑一次)
+        const _settleAfterDamage = () => {
+            if (GB._orbSettleDone) return;
+            GB._orbSettleDone = true;
+            // 8 人军争:同步玩家血量 + 结算其它 AI 对局
+            if (gbIs8p()) {
+                const me = gbHumanPlayer();
+                if (me) { me.hp = Math.max(0, GB.hp); if (me.hp <= 0) me.alive = false; }
+                const opp = gbPlayerById(GB.opponent);
+                if (opp) {
+                    opp.hp = Math.max(0, GB.aiHp);
+                    if (opp.hp <= 0) { opp.alive = false; toast(opp.name + ' 被淘汰'); }
+                }
+                try { gbResolveAiPairs().forEach(l => toast(l.text)); } catch (e) {}
+            }
+            // 海克斯:连胜奖金(下一回合到手)
+            if (gbHasHex('winstreak') && redSurv >= 3) GB._pendingGold = (GB._pendingGold || 0) + 2;
+            _heroBars();
+            gbRender();
+            toast('我方剩 ' + redSurv + ' 兵 / 对方剩 ' + blueSurv + ' 兵');
+            setTimeout(() => {
+                if (gbIs8p()) {
+                    // 一局里只有一个真人:玩家倒下立刻结束;否则要等 7 个 AI 全部淘汰
+                    if (!gbCheckMatchEnd()) gbNextRound();
+                } else {
+                    if (GB.hp <= 0 || GB.aiHp <= 0) gbGameOver();
+                    else gbNextRound();
+                }
+            }, 1600);
+        };
+        const _orbHit = { red: false, blue: false };
+        const _afterOrbs = () => {
+            if (!_orbHit.red || !_orbHit.blue) return;
+            _settleAfterDamage();
+        };
+        try {
+            // 我方每兵 → 对面英雄 1 点;对方每兵 → 我方英雄 1 点
+            gbGoldOrbs('red', redSurv, () => { GB.aiHp = Math.max(0, GB.aiHp - 1); _heroBars(); },
+                () => { _orbHit.red = true; _afterOrbs(); });
+            gbGoldOrbs('blue', blueSurv, () => { GB.hp = Math.max(0, GB.hp - 1); _heroBars(); },
+                () => { _orbHit.blue = true; _afterOrbs(); });
+        } catch (e) {
+            // 动画异常:按数量直接结算,保证流程不卡死
+            GB.aiHp = Math.max(0, GB.aiHp - redSurv);
+            GB.hp = Math.max(0, GB.hp - blueSurv);
+            _orbHit.red = _orbHit.blue = true;
+            _afterOrbs();
+        }
+        // 兜底:动画被打断也要在 1.4 秒内完成结算
+        setTimeout(() => { _orbHit.red = _orbHit.blue = true; _afterOrbs(); }, 1400);
+    }
+
+    // 回合结算演出:每个存活单位向对面英雄射一颗金色光球
+    // perLand:每颗落地回调(每次 1 点);onDone:全部落地(或无法演出时立即)回调一次
+    function gbGoldOrbs(team, count, perLand, onDone) {
+        const n = Math.max(0, count | 0);
+        const _fallback = () => {
+            for (let i = 0; i < n; i++) { try { perLand && perLand(i); } catch (e) {} }
+            try { onDone && onDone(); } catch (e) {}
+            return 0;
+        };
+        if (!n) { try { onDone && onDone(); } catch (e) {} return 0; }
+        const board = document.getElementById('gameBoard');
+        const foe = gbHeroOf(team === 'red' ? 'blue' : 'red');
+        const srcs = gbMinions(team).filter(u => u && !u._removing && u.currentHp > 0);
+        const foeCell = foe && gameState.board[foe.row] ? gameState.board[foe.row][foe.col] : null;
+        if (!board || !foeCell || !srcs.length) return _fallback();
+        let brect = null, fr = null;
+        try { brect = board.getBoundingClientRect(); fr = foeCell.getBoundingClientRect(); } catch (e) {}
+        if (!brect || !fr || !brect.width) return _fallback();
+        const tx = fr.left - brect.left + fr.width / 2;
+        const ty = fr.top - brect.top + fr.height / 2;
+        const shots = Math.min(n, srcs.length, 40);
+        const gap = Math.max(16, Math.min(52, Math.round(460 / Math.max(1, shots))));
+        const flyMs = 400;
+        const lastAt = (shots - 1) * gap + flyMs;
+        for (let i = 0; i < shots; i++) {
+            const u = srcs[i];
+            const cell = gameState.board[u.row] && gameState.board[u.row][u.col];
+            if (!cell) continue;
+            const cr = cell.getBoundingClientRect();
+            const sx = cr.left - brect.left + cr.width / 2;
+            const sy = cr.top - brect.top + cr.height / 2;
+            setTimeout(() => {
+                if (GB.phase !== 'result') return;
+                try {
+                    const orb = document.createElement('div');
+                    orb.className = 'gb-gold-orb';
+                    orb.style.left = sx + 'px';
+                    orb.style.top = sy + 'px';
+                    board.appendChild(orb);
+                    // 强制一次布局,否则 transition 不会从起点开始(会直接瞬到英雄身上)
+                    void orb.offsetWidth;
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            orb.style.transform = 'translate(' + (tx - sx) + 'px,' + (ty - sy) + 'px)';
+                        });
+                    });
+                    setTimeout(() => {
+                        orb.remove();
+                        try { gbGoldOrbBurst(board, tx, ty); } catch (e) {}
+                        try { perLand && perLand(i); } catch (e) {}
+                    }, flyMs);
+                } catch (e) {
+                    try { perLand && perLand(i); } catch (e2) {}
+                }
+            }, Math.round(i * gap));
+        }
+        // 超出演出上限的部分在最后一颗落地时补扣
+        if (n > shots) {
+            setTimeout(() => { for (let i = shots; i < n; i++) { try { perLand && perLand(i); } catch (e) {} } }, lastAt + 20);
+        }
+        setTimeout(() => { try { onDone && onDone(); } catch (e) {} }, lastAt + 60);
+        return lastAt + 60;
+    }
+
+    // 光球命中英雄的金色光环
+    function gbGoldOrbBurst(board, x, y) {
+        if (!board) return;
+        const el = document.createElement('div');
+        el.className = 'gb-gold-burst';
+        el.style.left = x + 'px';
+        el.style.top = y + 'px';
+        board.appendChild(el);
+        setTimeout(() => el.remove(), 420);
     }
 
     function gbNextRound() {
@@ -3143,6 +3768,8 @@
         try { if (typeof renderSkeletonBombs === 'function') renderSkeletonBombs(); } catch (e) {}
         GB.round += 1;
         gbRefreshHexState();
+        // AI 这回合的钱(含利息)先到账,买卡时才有钱花
+        try { gbAiRoundIncome(); } catch (e) {}
         // 每回合装备补给:玩家 +1 件基础件;AI 各自 +1 并自动分配
         try {
             const loot = gbRandomBaseList(1)[0];
@@ -3161,6 +3788,8 @@
                 });
             }
         } catch (e) {}
+        // 单挑 AI:每回合自己买卡(高费优先/三合一/凑羁绊)并分配装备
+        try { if (!gbIs8p()) gbAiRosterRound(); } catch (e) {}
         try {
             if (gbIs8p()) {
                 gbPairRound();
@@ -3168,9 +3797,11 @@
             }
         } catch (e) {}
         const _prevGold = GB.gold || 0;
+        // 基础利息:每回合额外获得持有金币的 10%(向下取整)
+        const _interestBase = Math.floor(_prevGold * 0.1);
         const _interest = gbHasHex('interest') ? Math.min(5, Math.floor(_prevGold / 10)) : 0;
         // 金币像金铲铲一样累积:剩余金币留到下回合,只在本回合收入上叠加(不再重置成固定值)
-        GB.gold = _prevGold + 6 + Math.min(4, GB.round) + (GB._pendingGold || 0) + (gbHasHex('thrift') ? 2 : 0) + _interest;
+        GB.gold = _prevGold + _interestBase + 6 + Math.min(4, GB.round) + (GB._pendingGold || 0) + (gbHasHex('thrift') ? 2 : 0) + _interest;
         GB._pendingGold = 0;
         gbClearBoard();
         GB.used = {};
@@ -3197,7 +3828,7 @@
         try { gbHexRoundStart(); } catch (e) {}
         gbRender();
         setTimeout(gbFit, 60);
-        toast('第 ' + GB.round + ' 回合:购买并布阵');
+        toast('第 ' + GB.round + ' 回合:购买并布阵' + (_interestBase > 0 ? '(利息 +' + _interestBase + ')' : ''));
         // 第 2/5/9 回合发海克斯(白银/黄金/棱彩)
         setTimeout(() => { try { if (gbMaybeOfferHex()) gbRender(); } catch (e) {} }, 260);
         // 第 3/6/9 回合选秀(抢装备)
@@ -3216,10 +3847,14 @@
     }
 
     function gbGameOver() {
+        if (GB.phase === 'over') return;   // 避免重复弹结算
         try { gbCloseHexModal(); } catch (e) {}
         try { gbCloseCarousel(); } catch (e) {}
         GB.phase = 'over';
-        const win = gbIs8p() ? (GB.hp > 0) : (GB.aiHp <= 0);
+        const me = gbHumanPlayer();
+        const win = gbIs8p()
+            ? (!!me && me.alive && (GB.players || []).filter(p => !p.human && p.alive).length === 0)
+            : (GB.aiHp <= 0);
         const box = $('gbResult');
         if (box) {
             box.classList.remove('hidden');
@@ -3561,6 +4196,32 @@
         set('gbPhase', GB.phase === 'prep' ? '布阵阶段' : (GB.phase === 'combat' ? '战斗中' : '结算中'));
     }
 
+    // 商店卡所属羁绊(与卡包共用同一套 GB_TRAITS 判定)
+    function gbShopTraitsOfCard(card) {
+        const out = [];
+        if (!card) return out;
+        Object.keys(GB_TRAITS).forEach(id => {
+            const def = GB_TRAITS[id];
+            if (def && gbTraitMember(def, card)) out.push(def);
+        });
+        return out;
+    }
+
+    // 窄卡面上的羁绊标签:最多 3 个,其余折叠成 +N(悬停看完整列表)
+    function gbShopTraitsHTML(card) {
+        const list = gbShopTraitsOfCard(card);
+        if (!list.length) return '<div class="gb-shop-traits"><span class="gb-card-trait none">无羁绊</span></div>';
+        const show = list.slice(0, 3).map(def =>
+            '<span class="gb-card-trait" style="--tc:' + (def.color || '#7f8c8d') + '" title="' +
+            def.name + (def.tiers && def.tiers.length ? ' ' + def.tiers.join('/') : '') + '">' + def.name + '</span>'
+        ).join('');
+        const rest = list.slice(3);
+        const more = rest.length
+            ? '<span class="gb-card-trait more" title="' + rest.map(def => def.name).join(' / ') + '">+' + rest.length + '</span>'
+            : '';
+        return '<div class="gb-shop-traits">' + show + more + '</div>';
+    }
+
     function gbRenderShop() {
         const box = $('gbShop');
         if (!box) return;
@@ -3573,7 +4234,10 @@
                 '<div class="card-cost-badge">' + gbCostOf(card) + '</div>' +
                 (card.artwork ? '<div class="card-artwork art-' + card.artwork + '"></div>' : '<div class="card-artwork"></div>') +
                 '<h4>' + card.name + '</h4>' +
+                gbShopTraitsHTML(card) +
                 '<div class="gb-shop-stats">⚔' + (card.attack || 0) + ' ❤' + (card.hp || 0) + '</div>';
+            const traitNames = gbShopTraitsOfCard(card).map(def => def.name);
+            d.title = card.name + (traitNames.length ? ' · ' + traitNames.join(' / ') : '');
             d.addEventListener('click', () => gbBuy(idx));
             box.appendChild(d);
         });
@@ -3677,7 +4341,7 @@
                 startX = ev.clientX; startY = ev.clientY; moved = false;
                 return;
             }
-            // 上阵台上的卡牌也能拖:拖进垃圾桶 = 卖掉
+            // 上阵台卡牌也能拖:拖进垃圾桶 = 卖掉;拖到棋盘 = 直接上阵
             const bEl = ev.target && ev.target.closest ? ev.target.closest('#gbBench .gb-bench-card') : null;
             if (!bEl) return;
             const cards = Array.prototype.slice.call(document.querySelectorAll('#gbBench .gb-bench-card'));
@@ -3716,6 +4380,12 @@
                     const busy = gameState.units.some(u => u !== dragging.unit && u.row === r2 && u.col === c2 && !u._removing && u.currentHp > 0);
                     if (r2 >= ZONE.red[0] && !busy) hc.classList.add('gb-drop-hover');
                 }
+            } else if (dragging.benchKey) {
+                // 上阵台卡牌拖到棋盘:能放的格子也高亮
+                const hov = document.elementFromPoint(ev.clientX, ev.clientY);
+                const hc = hov && hov.closest ? hov.closest('#gameBoard .cell') : null;
+                document.querySelectorAll('#gameBoard .cell.gb-drop-hover').forEach(x => x.classList.remove('gb-drop-hover'));
+                if (hc && gbCanPlaceAt(hc)) hc.classList.add('gb-drop-hover');
             }
             const benchEl2 = document.getElementById('gbBench');
             if (benchEl2) {
@@ -3739,7 +4409,15 @@
             const wasMoved = moved;
             cleanup();
             if (!wasMoved) return;
-            if (benchKey) { if (onTrash) gbSellBenchEntry(benchKey); return; }
+            if (benchKey) {
+                if (onTrash) { gbSellBenchEntry(benchKey); return; }
+                // 上阵台 → 棋盘:直接上阵(不必先点一下卡再点格子)
+                if (onBench) return;
+                const hovered0 = document.elementFromPoint(ev.clientX, ev.clientY);
+                const dCell = hovered0 && hovered0.closest ? hovered0.closest('#gameBoard .cell') : null;
+                if (dCell) gbPlaceFromBenchAt(benchKey, dCell);
+                return;
+            }
             if (onTrash) { gbDeleteUnit(unit); return; }
             if (onBench) { gbReturnToBench(unit); return; }
             // 拖到棋盘另一个格子 → 移动
@@ -3753,6 +4431,35 @@
         }, true);
 
         document.addEventListener('pointercancel', () => { if (dragging) cleanup(); }, true);
+    }
+
+    // 上阵台卡拖到棋盘:这个格子能不能放
+    function gbCanPlaceAt(cellEl) {
+        if (!cellEl || GB.phase !== 'prep') return false;
+        const r = parseInt(cellEl.dataset.row, 10);
+        const c = parseInt(cellEl.dataset.col, 10);
+        if (isNaN(r) || isNaN(c)) return false;
+        if (!(r >= ZONE.red[0])) return false;
+        if (gameState.units.some(u => u.row === r && u.col === c && !u._removing && u.currentHp > 0)) return false;
+        return gbPlaceCount() < MAX_BOARD;
+    }
+
+    // 上阵台卡牌直接拖到棋盘上阵
+    function gbPlaceFromBenchAt(key, cellEl) {
+        if (!key || !cellEl) return false;
+        if (GB.phase !== 'prep') { toast('战斗阶段无法调整阵型'); return false; }
+        const r = parseInt(cellEl.dataset.row, 10);
+        const c = parseInt(cellEl.dataset.col, 10);
+        if (isNaN(r) || isNaN(c)) return false;
+        if (!(r >= ZONE.red[0])) { toast('只能放在己方半场'); return false; }
+        if (gameState.units.some(u => u.row === r && u.col === c && !u._removing && u.currentHp > 0)) { toast('这格已被占用'); return false; }
+        if (gbPlaceCount() >= MAX_BOARD) { toast('场上最多 ' + MAX_BOARD + ' 个单位'); return false; }
+        const u = gbPlaceUnit(key, r, c, 'red');
+        if (!u) return false;
+        GB.used[key] = true;
+        gbRender();
+        try { if (typeof playSfx === 'function') playSfx('card_click'); } catch (e) {}
+        return true;
     }
 
     function gbMoveOnBoard(unit, r, c) {
@@ -3778,39 +4485,108 @@
         try { gameState.attackedUnits.delete(unit.id); } catch (e) {}
     }
 
-    // 三合一后对账:被合成掉的那几张(哪怕已经上场)必须一起消化掉,不能留在棋盘上变成白嫖
+    // 单位身上的装备退回装备台(合成吃掉/替换单位时用),不允许直接丢
+    function gbRecycleUnitItems(unit) {
+        if (!unit) return;
+        let list = [];
+        try { if (Array.isArray(unit._gbItems) && unit._gbItems.length) list = unit._gbItems.slice(); } catch (e) {}
+        try {
+            if (!list.length && unit._gbKey && GB.itemMap && Array.isArray(GB.itemMap[unit._gbKey])) {
+                list = GB.itemMap[unit._gbKey].slice();
+            }
+        } catch (e) {}
+        list.forEach(id => { try { gbItemGiveBack(id); } catch (e) {} });
+        try { if (unit._gbKey && GB.itemMap) delete GB.itemMap[unit._gbKey]; } catch (e) {}
+        try { unit._gbItems = []; } catch (e) {}
+    }
+
+    // 把场上的单位换成指定上阵台格子(用于合成后就地升星):装备与战吼加成跟着搬过去
+    function gbReplaceDeployed(u, entry) {
+        if (!u || !entry) return null;
+        const oldKey = u._gbKey;
+        let items = [];
+        try { if (Array.isArray(u._gbItems) && u._gbItems.length) items = u._gbItems.slice(); } catch (e) {}
+        if (!items.length && oldKey) { try { items = gbItemMapOf(oldKey).slice(); } catch (e) {} }
+        const bc = (GB.bcMap && oldKey) ? GB.bcMap[oldKey] : null;
+        const row = u.row, col = u.col, team = u.team;
+        try {
+            GB.itemMap = GB.itemMap || {};
+            GB.itemMap[entry.key] = items.slice();
+            if (oldKey && oldKey !== entry.key) delete GB.itemMap[oldKey];
+        } catch (e) {}
+        try {
+            if (bc) { GB.bcMap = GB.bcMap || {}; GB.bcMap[entry.key] = bc; }
+            if (oldKey && GB.bcMap && oldKey !== entry.key) delete GB.bcMap[oldKey];
+        } catch (e) {}
+        try { delete GB.used[oldKey]; } catch (e) {}
+        gbDetachUnit(u);
+        const nu = gbPlaceUnit(entry.key, row, col, team);
+        if (!nu) return null;
+        GB.used[entry.key] = true;
+        try { showHeroDeployText(nu, '升星', '#f1c40f', 900); } catch (e) {}
+        return nu;
+    }
+
+    // 三合一后对账:每张上阵台卡最多被场上一张单位占用。
+    // 被合成吃掉的(哪怕已经上场)必须一起消化;能升星的就在原格子上直接升星,
+    // 不能留成棋盘上的「白嫖单位」。
     function gbReconcileDeployed() {
         let entries = [];
         try { entries = gbBenchEntries(); } catch (e) { return; }
-        const pools = {};   // cardId#star -> [entry...]
-        entries.forEach(e => {
-            const k = e.id + '#' + e.star;
-            (pools[k] = pools[k] || []).push(e);
-        });
-        const groups = {};  // cardId#star -> [unit...]
+        const claimed = new Set();          // 已经分配给某个场上单位的格子
+        const byCard = {};                  // cardId -> [unit...]
         gameState.units.slice().forEach(u => {
             if (!u || !u._gbKey || u._gbHero) return;
-            const k = (u._gbCardId || '') + '#' + (u._gbStar || 1);
-            (groups[k] = groups[k] || []).push(u);
+            const id = u._gbCardId || u.cardId || '';
+            (byCard[id] = byCard[id] || []).push(u);
         });
-        Object.keys(groups).forEach(k => {
-            const list = groups[k];
-            const pool = pools[k] || [];
-            // 先保留 key 仍然有效的(尽量不上场单位被无故吞掉)
-            const keep = new Set();
-            list.forEach(u => {
-                if (pool.some(e => e.key === u._gbKey)) keep.add(u._gbKey);
+        Object.keys(byCard).forEach(id => {
+            const units = byCard[id];
+            const pool = entries.filter(e => e.id === id);
+            // 1) 格子在、且没被别的单位占用 → 原样保留
+            const rest = [];
+            units.forEach(u => {
+                const hit = claimed.has(u._gbKey) ? null : pool.find(e => e.key === u._gbKey);
+                if (hit) { claimed.add(hit.key); GB.used[hit.key] = true; }
+                else rest.push(u);
             });
-            const free = pool.filter(e => !keep.has(e.key));
-            list.forEach(u => {
-                if (keep.has(u._gbKey)) { GB.used[u._gbKey] = true; return; }
-                const e = free.shift();
-                if (!e) {
-                    // 这张已经被合成吃掉 → 直接拆掉(不走死亡流程)
+            // 2) 剩下这些的格子已经不存在了:按「同星 → 高星 → 低星」补格子
+            rest.forEach(u => {
+                const st = u._gbStar || 1;
+                const free = pool.filter(e => !claimed.has(e.key));
+                let idx = free.findIndex(e => e.star === st);
+                if (idx < 0) idx = free.findIndex(e => (e.star || 1) > st);
+                if (idx < 0) idx = free.findIndex(e => (e.star || 1) < st);
+                if (idx < 0) {
+                    // 没有格子了 → 这张确实被合成吃掉,拆掉并把装备退回装备台
+                    gbRecycleUnitItems(u);
                     try { delete GB.used[u._gbKey]; } catch (err) {}
                     gbDetachUnit(u);
                     return;
                 }
+                const e = free[idx];
+                claimed.add(e.key);
+                if ((e.star || 1) !== st) {
+                    // 星级变了:在原格子上换成新星级的单位(装备/战吼跟着走)
+                    gbReplaceDeployed(u, e);
+                    return;
+                }
+                try {
+                    // 同星:只把 key 迁到新格子上,装备跟着搬
+                    const oldKey = u._gbKey;
+                    const carried = (Array.isArray(u._gbItems) && u._gbItems.length)
+                        ? u._gbItems.slice() : (oldKey ? gbItemMapOf(oldKey).slice() : []);
+                    if (carried.length) {
+                        const target = gbItemMapOf(e.key);
+                        const cap = 3;
+                        carried.forEach(it => {
+                            if (target.length < cap) target.push(it);
+                            else gbItemGiveBack(it);
+                        });
+                        u._gbItems = target.slice();
+                    }
+                    if (oldKey && GB.itemMap && oldKey !== e.key) delete GB.itemMap[oldKey];
+                } catch (err) {}
                 try { delete GB.used[u._gbKey]; } catch (err) {}
                 try { if (GB.bcMap && GB.bcMap[u._gbKey]) { GB.bcMap[e.key] = GB.bcMap[u._gbKey]; delete GB.bcMap[u._gbKey]; } } catch (err) {}
                 u._gbKey = e.key;
@@ -3851,6 +4627,15 @@
         if (!unit) return;
         const key = unit._gbKey;
         if (key) { GB.bcMap = GB.bcMap || {}; GB.bcMap[key] = { atk: unit._bcAtk || 0, hp: unit._bcHp || 0 }; }
+        // 下场时把身上的装备写回该格子的装备表,下次上场/卖出都不会丢
+        if (key) {
+            try {
+                const list = (Array.isArray(unit._gbItems) ? unit._gbItems : []).slice();
+                GB.itemMap = GB.itemMap || {};
+                if (list.length) GB.itemMap[key] = list;
+                else if (!Array.isArray(GB.itemMap[key])) GB.itemMap[key] = [];
+            } catch (e) {}
+        }
         gbDetachUnit(unit);
         if (key) delete GB.used[key];
         if (GB.selectedKey === key) GB.selectedKey = null;
@@ -3858,27 +4643,30 @@
         toast('已放回上阵台');
     }
 
-    // 拖进垃圾桶 = 彻底删除(不退回上阵台),并按星级返还部分金币
+    // 拖进垃圾桶 = 彻底删除(不退回上阵台),并按星级原价返还金币
     function gbDeleteUnit(unit) {
-        // 装备退回装备台
+        // 装备退回装备台(映射表和单位身上两处都查,防止合成后 key 对不上丢装备)
         try {
-            if (unit && unit._gbKey) {
-                const items = gbItemMapOf(unit._gbKey).slice();
-                items.forEach(id => gbBagAdd(id));
-                GB.itemMap[unit._gbKey] = [];
+            if (unit) {
+                let list = [];
+                try { if (Array.isArray(unit._gbItems) && unit._gbItems.length) list = unit._gbItems.slice(); } catch (e) {}
+                if (!list.length && unit._gbKey) list = (gbItemMapOf(unit._gbKey) || []).slice();
+                list.forEach(id => gbItemGiveBack(id));
+                if (unit._gbKey) GB.itemMap[unit._gbKey] = [];
+                unit._gbItems = [];
             }
         } catch (e) {}
         if (!unit) return;
         const key = unit._gbKey;
         const id = unit._gbCardId || unit.cardId;
         const star = unit._gbStar || 1;
-        // 返还:GB 费用的 50%,1★/2★/3★ 分别按 1/3/9 张的成本折算
+        // 返还:按买入原价全额退,1★/2★/3★ 分别按 1/3/9 张的卡价折算
         let refund = 0;
         try {
             const card = cardLibrary.find(c => c.id === id);
             const cost = card ? gbCostOf(card) : 1;
             const mult = star >= 3 ? 9 : (star === 2 ? 3 : 1);
-            refund = Math.max(1, Math.floor(cost * mult * 0.5));
+            refund = Math.max(1, Math.round(cost * mult));
         } catch (e) { refund = 0; }
         gbDetachUnit(unit);
         if (key) { delete GB.used[key]; try { delete GB.bcMap[key]; } catch (e) {} }
@@ -3896,7 +4684,7 @@
         toast(refund > 0 ? ('已删除,返还 ' + refund + ' 金币') : '已删除该单位');
     }
 
-    // 上阵台卡牌拖进垃圾桶 = 卖掉,按星级返还部分金币
+    // 上阵台卡牌拖进垃圾桶 = 卖掉,按星级原价全额返还
     function gbSellBenchEntry(key) {
         if (!key) return;
         if (GB.used[key]) { toast('该单位在场上,先拖下来'); return; }
@@ -3911,7 +4699,7 @@
         const card = entry.card;
         const cost = gbCostOf(card);
         const mult = entry.star >= 3 ? 9 : (entry.star === 2 ? 3 : 1);
-        let refund = Math.max(1, Math.floor(cost * mult * 0.5));
+        let refund = Math.max(1, Math.round(cost * mult));
         const c = GB.copies[entry.id];
         if (c) {
             c[entry.star] = Math.max(0, (c[entry.star] || 0) - 1);
@@ -3934,6 +4722,34 @@
     function gbAlivePlayers() { return (GB.players || []).filter(p => p.alive).length; }
     function gbHumanPlayer() { return (GB.players || []).find(p => p.human) || null; }
     function gbPlayerById(id) { return (GB.players || []).find(p => p.id === id) || null; }
+    // 8 人军争:对手表必须完整(1 真人 + 7 AI)。初始化异常/表被清空时补齐,
+    // 否则 gbAlivePlayers() 会只剩 1,导致「还有一堆 AI 没死」就直接判胜利
+    function gbEnsure8Players() {
+        if (!gbIs8p()) return;
+        if (!Array.isArray(GB.players)) GB.players = [];
+        if (!GB.players.some(p => p.human)) {
+            GB.players.unshift({ id: 'p0', name: '你', hp: Math.max(1, GB.hp || 100), maxHp: 100, human: true, alive: true, army: [] });
+        }
+        let guard = 0;
+        while (GB.players.filter(p => !p.human).length < 7 && guard++ < 20) {
+            const i = GB.players.length;
+            const nm = (GB_AI_NAMES[(i - 1) % GB_AI_NAMES.length] || ('AI-' + i)) + (guard > 1 ? '.' + guard : '');
+            GB.players.push({
+                id: 'p' + i, name: nm, hp: 100, maxHp: 100,
+                human: false, alive: true, army: gbAiArmyCards(1), items: [], hexes: []
+            });
+        }
+    }
+    // 8 人军争结束判定:玩家倒下直接结束;必须 7 个 AI 全淘汰才算赢
+    function gbCheckMatchEnd() {
+        if (!gbIs8p()) return false;
+        gbEnsure8Players();
+        const me = gbHumanPlayer();
+        if (me && !me.alive) { gbGameOver(); return true; }
+        const aiAlive = (GB.players || []).filter(p => !p.human && p.alive).length;
+        if (aiAlive === 0) { gbGameOver(); return true; }
+        return false;
+    }
 
     function gbInit8Players() {
         GB.players = [{ id: 'p0', name: '你', hp: 100, maxHp: 100, human: true, alive: true, army: [] }];
@@ -3956,7 +4772,11 @@
         const alive = (GB.players || []).filter(p => p.alive);
         const human = alive.find(p => p.human);
         const ais = alive.filter(p => !p.human);
-        ais.forEach(a => { try { gbArmyGrow(a); } catch (e) {} });
+        ais.forEach(a => {
+            try { gbArmyGrow(a); } catch (e) {}
+            // 新买的卡也吃上剩下的装备
+            try { if (Array.isArray(a.items) && a.items.length) gbAiAutoEquip(a); } catch (e) {}
+        });
         let opp = null;
         if (human && ais.length) opp = ais[Math.floor(Math.random() * ais.length)];
         GB.opponent = opp ? opp.id : null;
@@ -3969,34 +4789,27 @@
 
     // ---------- AI 部队:真实卡牌阵容(不是抽象战力) ----------
     const GB_SIM_TICK_MS = 380;   // 与真实战斗同一拍长
+    // 亲卫队系卡牌(雷斯/典狱长/渡鸦/德穆兰)费用都在 10+,靠买卡的费用曲线兜底,
+    // 再加一个低概率名额保证 AI 不至于永远看不到亲卫队。
+    const GB_AI_SUMMON_CHANCE = 0.3;
+    function gbSummonPoolCards(maxedSet) {
+        return gbPoolCards(maxedSet).filter(c => c.summon || c.leisiSpawn || c.tankSpawn);
+    }
     function gbAiArmyCards(round) {
-        const pool = gbPoolCards().filter(c => (c.cost || 0) <= 6);
-        const n = Math.min(MAX_BOARD, 3 + round);
-        const upChance = Math.min(0.5, 0.06 * round);
         const army = [];
-        for (let i = 0; i < n; i++) {
-            const card = pickRandom(pool);
-            if (!card) break;
-            army.push({ cardId: card.id, star: Math.random() < upChance ? 2 : 1 });
-        }
+        const wallet = { gold: 10 };
+        gbAiBuyCopies(army, Math.max(1, round), Math.min(MAX_BOARD, 3 + round), wallet);
         return army;
     }
 
-    // 每回合:补一个兵 + 有机会把一个 1 星升 2 星
+    // 每回合买 2 张:高费优先 + 三合一升星 + 凑羁绊(花自己的金币)
     function gbArmyGrow(p) {
         if (!p || !p.alive) return;
         if (!Array.isArray(p.army)) p.army = gbAiArmyCards(1);
-        const cap = Math.min(MAX_BOARD, 3 + GB.round);
-        if (p.army.length < cap) {
-            const pool = gbPoolCards().filter(c => (c.cost || 0) <= 6);
-            const card = pickRandom(pool);
-            if (card) p.army.push({ cardId: card.id, star: 1 });
-        }
-        const up = Math.min(0.45, 0.05 * GB.round);
-        if (Math.random() < up) {
-            const cand = p.army.filter(a => (a.star | 0) < 2);
-            if (cand.length) cand[Math.floor(Math.random() * cand.length)].star = 2;
-        }
+        if (typeof p.gold !== 'number') p.gold = 10;
+        // 留一点本金,越到后期留越多(金币也在利滚利)
+        p.reserve = Math.min(50, 8 + 3 * (GB.round || 1));
+        gbAiBuyCopies(p.army, GB.round, 3, p);
     }
 
     // 把卡牌阵容变成真实单位(复用 createUnitFromCard + 真实升星倍率)
@@ -4098,7 +4911,7 @@
         if (_tf.dragonheal && t.currentHp > 0) t.currentHp = Math.min(t.maxHp || 1, t.currentHp + 1);
         if (_af.deathblade && t.currentHp <= 0 && (a._sDb || 0) < 3) { a._sDb = (a._sDb || 0) + 1; a.attack += 2; }
         if (_af.rapid) a._gbAtkInterval = Math.max(500, Math.round((a._gbAtkInterval || GB_BASE_ATK_MS) * 0.95));
-        // 反击(真实战斗的 counterAttack 数值)
+        // 防反(赛伊德火弩/克莱尔反刺等卡牌被动):保留
         if (t.currentHp > 0 && (t.counterAttack || 0) > 0) {
             const cd = Math.max(0, (t.counterAttack || 0) - Math.max(0, (a.armor || 0) - (t.armorPen || 0)));
             a.currentHp -= cd;
@@ -4261,6 +5074,7 @@
             if (p.alive) {
                 const hs = (gbPlayerHexes(p) || []).map(id => (gbHexDef(id) || {}).name).filter(Boolean);
                 d.title = p.name + ' · 部队 ' + ((p.army && p.army.length) || 0) + ' 人' +
+                    ' · 金币 ' + Math.floor(p.gold || 0) +
                     (hs.length ? ' · 海克斯:' + hs.join('、') : '');
             }
             const hx = document.createElement('span');
@@ -4290,7 +5104,7 @@
         { id: 'boots', tier: 'silver', name: '疾行靴', desc: '全队移动速度 +25%' },
         { id: 'cdcore', tier: 'silver', name: '冷却核心', desc: '全队技能冷却 -1.5 秒' },
         { id: 'amplify', tier: 'silver', name: '术式扩散', desc: '所有范围技能半径 +1 格' },
-        { id: 'interest', tier: 'silver', name: '复利', desc: '每回合开始额外获得持有金币的 10%(最多 +5)' },
+        { id: 'interest', tier: 'silver', name: '复利', desc: '除基础利息外,每回合额外再获得持有金币的 10%(最多 +5)' },
         { id: 'startitems', tier: 'silver', name: '开局装备', desc: '开局多送 1 件基础装备(共 3 件)' },
         { id: 'itembar', tier: 'silver', name: '装备栏', desc: '每个棋子的装备栏 3 → 4 格' },
         { id: 'tycoon', tier: 'silver', name: '淘金热', desc: '卖出单位额外返还 1 金币' },
@@ -5075,20 +5889,36 @@
         while (picks.length < 3 && pool.length) {
             picks.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
         }
-        box.innerHTML = '';
-        picks.forEach(def => {
-            const d = document.createElement('div');
-            d.className = 'gb-hex-card tier-' + def.tier;
-            d.innerHTML = '<div class="gb-hex-tier">' + (GB_HEX_TIER_NAME[def.tier] || '') + '</div>' +
-                '<div class="gb-hex-name">' + def.name + '</div>' +
-                '<div class="gb-hex-desc">' + def.desc + '</div>';
-            d.addEventListener('click', () => gbTakeHex(def.id));
-            box.appendChild(d);
-        });
+        const rerolled = {};   // 每个位置只免费刷新一次
+        const renderCards = () => {
+            box.innerHTML = '';
+            picks.forEach((def, idx) => {
+                if (!def) return;
+                const d = document.createElement('div');
+                d.className = 'gb-hex-card tier-' + def.tier;
+                d.innerHTML = '<div class="gb-hex-tier">' + (GB_HEX_TIER_NAME[def.tier] || '') + '</div>' +
+                    '<div class="gb-hex-name">' + def.name + '</div>' +
+                    '<div class="gb-hex-desc">' + def.desc + '</div>';
+                d.addEventListener('click', () => gbTakeHex(def.id));
+                const rb = document.createElement('button');
+                rb.type = 'button';
+                rb.className = 'gb-hex-reroll' + (rerolled[idx] ? ' used' : '');
+                rb.textContent = rerolled[idx] ? '已刷新' : '免费刷新';
+                rb.disabled = !!rerolled[idx];
+                rb.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    ev.preventDefault();
+                    gbHexRerollOne(tier, picks, idx, rerolled, renderCards);
+                });
+                d.appendChild(rb);
+                box.appendChild(d);
+            });
+        };
+        renderCards();
         const slot = document.getElementById('gbHexSlot');
         if (slot) slot.textContent = (GB_HEX_SLOT[GB.round] || ('第 ' + GB.round + ' 回合')) + ' 海克斯';
         const sub = document.getElementById('gbHexSub');
-        if (sub) sub.textContent = (GB_HEX_TIER_NAME[tier] || '') + (gbIs8p() ? ' · 8 名玩家同时选择' : ' · 三选一');
+        if (sub) sub.textContent = (GB_HEX_TIER_NAME[tier] || '') + (gbIs8p() ? ' · 8 名玩家同时选择' : ' · 三选一') + ' · 每个海克斯可免费刷新一次';
         if (!picks.length) { gbCloseHexModal(); return; }
         m.classList.remove('hidden');
         GB._hexOpen = true;
@@ -5107,6 +5937,23 @@
             const tel = document.getElementById('gbHexTimer');
             if (tel) { tel.textContent = '不限时 · 选好为止'; tel.classList.remove('warn'); }
         }
+    }
+
+    // 单个海克斯免费刷新(每个位置仅一次)
+    function gbHexRerollOne(tier, picks, idx, rerolled, renderCards) {
+        if (!Array.isArray(picks) || !picks[idx]) return;
+        if (rerolled[idx]) return;
+        if (!GB._hexOpen) return;
+        const taken = {};
+        picks.forEach(p => { if (p) taken[p.id] = 1; });
+        const pool = GB_HEXES.filter(h => h.tier === tier && !gbHasHex(h.id) && !taken[h.id]);
+        if (!pool.length) { toast('没有其他可刷新的海克斯了'); return; }
+        picks[idx] = pool[Math.floor(Math.random() * pool.length)];
+        rerolled[idx] = true;
+        GB._hexPicks = picks.map(p => p.id);
+        renderCards();
+        toast('已免费刷新');
+        try { if (typeof playSfx === 'function') playSfx('card_click'); } catch (e) {}
     }
 
     // 回合开始:该发海克斯就发
@@ -5469,7 +6316,7 @@
             gameState.units.forEach(e => {
                 if (!e || e.team === u.team || e._removing || e._gbHero || e.ghost || e.currentHp <= 0) return;
                 if (Math.max(Math.abs(e.row - u.row), Math.abs(e.col - u.col)) > 2) return;
-                e._gbBurnUntil = Date.now() + 3000;
+                e._gbBurnUntil = Date.now() + 3000;   // 莫雷洛:仍按每拍(380ms)扣 1 点
             });
         }
         if (gbItemHas(u, 'ludens')) {
@@ -5539,7 +6386,7 @@
                 u._gbSentryDebuff = false;
                 u.armor = (u._gbSentryPrev != null) ? u._gbSentryPrev : u.armor;
             }
-            // 莫雷洛灼烧
+            // 莫雷洛灃烧:每拍(380ms)扣 1 点,持续 3 秒(维持旧手感,不归实时 DoT 引擎管)
             if (u._gbBurnUntil && now < u._gbBurnUntil) {
                 u.currentHp -= 1;
                 try { updateUnitHp(u); } catch (e) {}
@@ -5547,6 +6394,196 @@
             }
         });
     }
+
+    // ---- 金铲铲实时持续伤害:火焰 / 燃烧 / 中毒 / 凋零 ----
+    // 金铲铲是实时对战,普通模式那套「按回合结算」在这里不会推进,
+    // 所以持续伤害统一按真实时间走:每 1 秒一跳,直接扣血(真伤,无视护甲)。
+    const GB_DOT_MS = 1000;
+    const GB_FLAME_GRACE = 420;   // 火焰收尾宽限:保证「每秒 1 跳」的最后一跳不被提前判死
+    GB.flames = [];
+    let gbFlameSeq = 0;
+
+    // 在 (row,col) 生出一片火焰(默认 3×3),持续 ms 毫秒
+    function gbAddFlame(owner, row, col, ms, radius, dmg) {
+        const id = ++gbFlameSeq;
+        GB.flames.push({ id, row, col, radius: radius || 1, until: Date.now() + (ms || 4000), team: owner ? owner.team : null, dmg: Math.max(1, Math.round(dmg || 1)), ownerKey: owner ? (owner._gbKey || owner._gbCardId || owner.id) : null });
+        gbRenderFlames();
+        return id;
+    }
+
+    function gbRenderFlames() {
+        try {
+            document.querySelectorAll('#gameBoard .gb-flame').forEach(e => e.remove());
+            const now = Date.now();
+            GB.flames.forEach(f => {
+                if (!(f.until + GB_FLAME_GRACE > now)) return;
+                const rad = f.radius || 1;
+                for (let r = f.row - rad; r <= f.row + rad; r++) {
+                    for (let c = f.col - rad; c <= f.col + rad; c++) {
+                        if (typeof isValidPosition === 'function' && !isValidPosition(r, c)) continue;
+                        const cellEl = gameState.board[r] && gameState.board[r][c];
+                        if (!cellEl) continue;
+                        const div = document.createElement('div');
+                        div.className = 'gb-flame';
+                        // 每格随机相位:火焰不同步,整片区域像真的在烧
+                        div.style.setProperty('--fd', (-Math.random() * 1.1).toFixed(2) + 's');
+                        div.style.setProperty('--fe', (-Math.random() * 1.5).toFixed(2) + 's');
+                        cellEl.appendChild(div);
+                    }
+                }
+            });
+        } catch (e) {}
+    }
+
+    function gbClearFlames() {
+        GB.flames = [];
+        try { document.querySelectorAll('#gameBoard .gb-flame').forEach(e => e.remove()); } catch (e) {}
+    }
+
+    // 星级倍率(与卡面攻/血同一套:1★ ×1 / 2★ ×1.8 / 3★ ×3.2)
+    function gbStarMult(u) {
+        const s = (u && u._gbStar) || 1;
+        return STAR_MULT[s] || 1;
+    }
+    // 持续伤害按时长跑,但伤害值跟着升星走
+    function gbStarScale(u, base) {
+        const b = Math.max(1, Math.round(base || 1));
+        const m = gbStarMult(u);
+        return Math.max(b, Math.round(b * m));
+    }
+
+    // 持续伤害打一跳(真伤,不经过护甲)
+    function gbDotDamage(u, amount, label) {
+        if (!u || u._removing || u.ghost || u._gbHero || u.currentHp <= 0) return;
+        u.currentHp -= Math.max(1, Math.round(amount || 1));
+        try { updateUnitHp(u); } catch (e) {}
+        try { showCritText(u.row, u.col, label || '-1'); } catch (e) {}
+        if (u.currentHp <= 0) { try { removeUnit(u); } catch (e) {} }
+    }
+
+    // 状态图(燃烧/中毒/凋零)与持续伤害同步:在的时候点亮,到点灭
+    function gbDotVisual(u, kind, on) {
+        try {
+            if (kind === 'burn') {
+                u.burnTurns = on ? 1 : 0;
+                u.burnDamage = 1;
+                updateBurnVisual(u);
+            } else if (kind === 'wither') {
+                u.witherTurns = on ? 1 : 0;
+                updateWitherVisual(u);
+            } else {
+                const lv = on ? (((u._gbDots || {}).poison || {}).level || 1) : 0;
+                u.poisonTurns = on ? 1 : 0;
+                u.poisonLevel = lv;
+                updatePoisonVisual(u);
+            }
+        } catch (e) {}
+    }
+
+    // 挂一个持续伤害:kind = burn(燃烧) / poison(中毒) / wither(凋零毒)
+    function gbDotAdd(u, kind, ms, dmg, level) {
+        if (!u || u._removing || u.ghost || u._gbHero || u.currentHp <= 0) return;
+        if (!u._gbDots) u._gbDots = {};
+        const now = Date.now();
+        const until = now + (ms || 3000);
+        const amount = Math.max(1, Math.round(dmg || 1));
+        const cur = u._gbDots[kind];
+        if (cur) {
+            cur.until = Math.max(cur.until, until);
+            cur.dmg = Math.max(cur.dmg || 1, amount);
+            if (level) cur.level = Math.max(cur.level || 1, level);
+            if (!cur.next) cur.next = now + GB_DOT_MS;
+        } else {
+            u._gbDots[kind] = { until, next: now + GB_DOT_MS, dmg: amount, level: level || 1 };
+        }
+        gbDotVisual(u, kind, true);
+    }
+
+    function gbDotEnd(u, kind) {
+        if (!u || !u._gbDots) return;
+        delete u._gbDots[kind];
+        gbDotVisual(u, kind, false);
+    }
+
+    // 每秒跑一次:火焰区域伤害 + 燃烧/中毒/凋零
+    function gbDotTick() {
+        const now = Date.now();
+        // 1) 火焰区域:范围内的敌人每秒 1 点真伤;走出范围或火焰熄灭 → 挂 3 秒燃烧
+        if (GB.flames.length) {
+            const alive = [];
+            let expired = false;
+            GB.flames.forEach(f => { if (f.until + GB_FLAME_GRACE > now) alive.push(f); else expired = true; });
+            if (expired) { GB.flames = alive; gbRenderFlames(); }
+        }
+        gameState.units.forEach(u => {
+            if (!u || u._removing || u.ghost || u._gbHero || u.currentHp <= 0) return;
+            let inside = false, zdmg = 0;
+            GB.flames.forEach(f => {
+                if (f.team === u.team) return;
+                if (f.until + GB_FLAME_GRACE <= now) return;
+                if (Math.max(Math.abs(u.row - f.row), Math.abs(u.col - f.col)) <= (f.radius || 1)) {
+                    inside = true;
+                    zdmg = Math.max(zdmg, f.dmg || 1);
+                }
+            });
+            if (inside) {
+                u._gbFlameDmg = Math.max(u._gbFlameDmg || 1, zdmg || 1);
+                if (!u._gbFlameNext) u._gbFlameNext = now + GB_DOT_MS;
+                if (now >= u._gbFlameNext) {
+                    u._gbFlameNext += GB_DOT_MS;
+                    gbDotDamage(u, zdmg || 1, '灼烧');
+                }
+                u._gbWasInFlame = true;
+            } else if (u._gbWasInFlame) {
+                u._gbWasInFlame = false;
+                u._gbFlameNext = 0;
+                if (u.currentHp > 0) gbDotAdd(u, 'burn', 3000, u._gbFlameDmg || 1);
+                u._gbFlameDmg = 0;
+            }
+        });
+        // 2) 燃烧 / 中毒 / 凋零:各自每秒一跳(到点的那一跳也要打出来,再搞除状态)
+        gameState.units.forEach(u => {
+            if (!u || u._removing || u.ghost || !u._gbDots) return;
+            Object.keys(u._gbDots).forEach(kind => {
+                const d = u._gbDots[kind];
+                if (!d) return;
+                if (u.currentHp <= 0) return;
+                if (now >= d.next) {
+                    if (d.next <= d.until + 60) {
+                        gbDotDamage(u, d.dmg, kind === 'burn' ? '燃烧' : (kind === 'wither' ? '凋零' : '中毒'));
+                        d.next += GB_DOT_MS;
+                    }
+                }
+                if (u._gbDots[kind] && d.next > d.until + 60) gbDotEnd(u, kind);
+            });
+        });
+    }
+
+    // 中毒每跳伤害:沿用原卡层数(1/2/5)
+    function gbPoisonDmg(level) { return level >= 3 ? 5 : (level >= 2 ? 2 : 1); }
+
+    // 供 game.js 调用(实时对战里替代按回合结算)
+    window.gbApplyBurn = (u, ms, dmg) => gbDotAdd(u, 'burn', ms || 3000, dmg || 1);
+    window.gbApplyPoison = (u, ms, dmg, level) => gbDotAdd(u, 'poison', ms || 3000, dmg || 1, level || 1);
+    window.gbApplyWither = (u, ms) => gbDotAdd(u, 'wither', ms || 3000, 1);
+    // 带升星缩放的版本:src 是施加毒/凋零的单位
+    window.gbApplyPoisonFrom = (src, victim, level) => {
+        const lv = level || 1;
+        gbDotAdd(victim, 'poison', 3000, gbStarScale(src, gbPoisonDmg(lv)), lv);
+    };
+    window.gbApplyWitherFrom = (src, victim) => {
+        gbDotAdd(victim, 'wither', 3000, gbStarScale(src, 1));
+    };
+    // 马斑普攻/技能打出的燃烧:3 秒、每秒 1 点真伤,重复命中刷新时长,伤害随星级
+    window.gbApplyBurnFrom = (src, victim) => {
+        gbDotAdd(victim, 'burn', 3000, gbStarScale(src, 1));
+    };
+    window.gbSaeedFlame = (owner, target) => (target ? gbAddFlame(owner, target.row, target.col, 4000, 1, gbStarScale(owner, 1)) : null);
+    window.gbStarScale = gbStarScale;
+    window.gbStarMult = gbStarMult;
+    window.gbDotTick = gbDotTick;
+    window.gbClearFlames = gbClearFlames;
+    window.gbPoisonDmg = gbPoisonDmg;
 
     // ---- 装备来源 ----
     const GB_BASE_ITEMS = GB_ITEM_LIST.filter(i => i.base).map(i => i.id);
@@ -5670,31 +6707,18 @@
         return true;
     }
 
-    // 把 AI 的装备分配到它攻击最高的单位上
+    // 把 AI 的装备分配到最需要的单位上(优先上场阵容;近战偏防御、远程/高攻偏输出,能合成优先合成)
     function gbAiAutoEquip(p) {
         if (!p || !gbIs8p()) return;
-        if (!Array.isArray(p.items) || !p.items.length) return;
         if (!Array.isArray(p.army) || !p.army.length) return;
-        while (p.items.length) {
-            const id = p.items.shift();
-            const cands = p.army.filter(a => (a.items || []).length < 3);
-            if (!cands.length) { p.items.unshift(id); break; }
-            const scored = cands.map(a => {
-                const c = cardLibrary.find(x => x.id === a.cardId);
-                return { a: a, atk: (c && c.attack) || 0 };
-            }).sort((x, y) => y.atk - x.atk);
-            const target = scored[0].a;
-            const list = Array.isArray(target.items) ? target.items : (target.items = []);
-            const def = gbItemDef(id);
-            if (def && def.base) {
-                const pi = list.findIndex(x => { const o = gbItemDef(x); return o && o.base; });
-                if (pi >= 0) {
-                    const combo = GB_RECIPES[[id, list[pi]].slice().sort().join('+')];
-                    if (combo) { list.splice(pi, 1); list.push(combo); continue; }
-                }
-            }
-            list.push(id);
+        if (!Array.isArray(p.items)) p.items = [];
+        if (Array.isArray(GB._aiReclaim) && GB._aiReclaim.length) {
+            GB._aiReclaim.splice(0).forEach(x => p.items.push(x));
         }
+        if (!p.items.length) return;
+        const lineup = gbAiBestLineup(p.army, MAX_BOARD);
+        const rest = p.army.filter(a => lineup.indexOf(a) < 0);
+        gbAiEquipArmy(lineup.concat(rest), p.items);
     }
 
     // 战斗胜利:从对手身上抢一件装备
@@ -5714,7 +6738,14 @@
 
     // ---- 装备台渲染 ----
     const GB_BAG_MAX = 20;
-    function gbBag() { if (!Array.isArray(GB.itemBag)) GB.itemBag = []; return GB.itemBag; }
+    function gbBag() {
+        if (!Array.isArray(GB.itemBag)) GB.itemBag = [];
+        // 回收暂存:装备台有空位就补进来(合成/下场时包满也不丢装备)
+        if (Array.isArray(GB._itemStash) && GB._itemStash.length && GB.itemBag.length < GB_BAG_MAX) {
+            while (GB._itemStash.length && GB.itemBag.length < GB_BAG_MAX) GB.itemBag.push(GB._itemStash.shift());
+        }
+        return GB.itemBag;
+    }
     function gbItemMapOf(key) {
         if (!GB.itemMap) GB.itemMap = {};
         if (!Array.isArray(GB.itemMap[key])) GB.itemMap[key] = [];
@@ -5726,6 +6757,14 @@
         if (bag.length >= GB_BAG_MAX) return false;
         bag.push(id);
         return true;
+    }
+    // 退回装备:装备台满时先暂存,腾出位置自动回来(绝不直接消失)
+    function gbItemGiveBack(id) {
+        if (!id) return false;
+        if (gbBagAdd(id)) return true;
+        if (!Array.isArray(GB._itemStash)) GB._itemStash = [];
+        GB._itemStash.push(id);
+        return false;
     }
 
     function gbRenderItems() {
@@ -5847,11 +6886,57 @@
         return gameState.units.find(u => u.row === r && u.col === c && u.team === 'red' && !u._removing && !u._gbHero) || null;
     }
 
+    // 两件装备能否合成:能就返回合成后的装备 id
+    function gbItemCombo(a, b) {
+        if (!a || !b) return null;
+        const da = gbItemDef(a), db2 = gbItemDef(b);
+        if (!da || !db2 || !da.base || !db2.base) return null;
+        return GB_RECIPES[[a, b].slice().sort().join('+')] || null;
+    }
+
     function gbInitItemDrag() {
+        // 全局只绑一次:以前每开一局都会再绑一套 pointer 监听,
+        // 开过几局后一次拖拽会被多个监听同时处理 → 一口气把好几件装备都装上去
+        if (gbInitItemDrag._bound) return;
+        gbInitItemDrag._bound = true;
         let drag = null;
         let ghost = null;
         let moved = false;
         let sx = 0, sy = 0;
+        let mergeIdx = null;      // 当前悬停的可合成目标槽位
+        let previewEl = null;     // 合成预览浮层
+        let previewCombo = null;  // 预览当前展示的合成结果(相同就不重建 DOM)
+        const hidePreview = () => {
+            if (previewEl && previewEl.parentNode) previewEl.parentNode.removeChild(previewEl);
+            previewEl = null;
+            previewCombo = null;
+        };
+        const clearMergeHint = () => {
+            mergeIdx = null;
+            document.querySelectorAll('#gbItems .gb-item-slot.gb-merge-target').forEach(e => e.classList.remove('gb-merge-target'));
+            hidePreview();
+        };
+        const showMergePreview = (itemId, x, y) => {
+            const d = gbItemDef(itemId);
+            if (!d) return;
+            if (!previewEl || previewCombo !== itemId) {
+                hidePreview();
+                previewEl = document.createElement('div');
+                previewEl.className = 'gb-item-preview';
+                document.body.appendChild(previewEl);
+                previewCombo = itemId;
+                previewEl.innerHTML = '<div class="gb-item-preview-hd" style="--ic:' + (d.color || '#7f8c8d') + '">' +
+                    '<span class="gb-item-ic">' + gbItemIconHTML(itemId, 18) + '</span>' +
+                    '<b>' + d.name + '</b><em>可合成</em></div>' +
+                    '<div class="gb-item-preview-desc">' + (d.desc || '') + '</div>';
+            }
+            const w = 190, h = previewEl.offsetHeight || 70;
+            let px = x + 18, py = y + 18;
+            if (px + w > window.innerWidth - 8) px = x - w - 14;
+            if (py + h > window.innerHeight - 8) py = y - h - 14;
+            previewEl.style.left = Math.max(6, px) + 'px';
+            previewEl.style.top = Math.max(6, py) + 'px';
+        };
         const overBag = (x, y) => {
             const b = document.getElementById('gbItems');
             if (!b) return false;
@@ -5861,6 +6946,7 @@
         const cleanup = () => {
             if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
             ghost = null;
+            clearMergeHint();
             document.querySelectorAll('#gameBoard .cell.gb-item-hover').forEach(e => e.classList.remove('gb-item-hover'));
             const bagEl = document.getElementById('gbItems');
             if (bagEl) bagEl.classList.remove('drop-target');
@@ -5909,6 +6995,26 @@
             }
             const bagEl = document.getElementById('gbItems');
             if (bagEl) bagEl.classList.toggle('drop-target', overBag(ev.clientX, ev.clientY));
+            // 装备栏内拖到另一件装备:能合成则高亮并预览合成后的装备
+            document.querySelectorAll('#gbItems .gb-item-slot.gb-merge-target').forEach(e => e.classList.remove('gb-merge-target'));
+            mergeIdx = null;
+            let _mergeShown = false;
+            if (drag.bagIdx !== undefined) {
+                const hoverEl = document.elementFromPoint(ev.clientX, ev.clientY);
+                const slotEl = hoverEl && hoverEl.closest ? hoverEl.closest('#gbItems .gb-item-slot.filled') : null;
+                if (slotEl && slotEl !== drag.el) {
+                    const otherIdx = parseInt(slotEl.dataset.idx, 10);
+                    const bag = gbBag();
+                    const combo = gbItemCombo(bag[drag.bagIdx], bag[otherIdx]);
+                    if (combo) {
+                        mergeIdx = otherIdx;
+                        slotEl.classList.add('gb-merge-target');
+                        showMergePreview(combo, ev.clientX, ev.clientY);
+                        _mergeShown = true;
+                    }
+                }
+            }
+            if (!_mergeShown) hidePreview();
             ev.preventDefault();
         }, true);
         document.addEventListener('pointerup', (ev) => {
@@ -5917,13 +7023,31 @@
             const d = drag;
             const onBag = overBag(ev.clientX, ev.clientY);
             const target = gbUnitAtPoint(ev.clientX, ev.clientY);
+            const comboIdx = mergeIdx;
             cleanup();
             if (!wasMoved) return;
             const bag = gbBag();
             if (d.bagIdx !== undefined) {
                 const id = bag[d.bagIdx];
                 if (!id) return;
+                // 装备栏内两件合成
+                if (comboIdx != null && comboIdx !== d.bagIdx) {
+                    const other = bag[comboIdx];
+                    const combo = gbItemCombo(id, other);
+                    if (combo && bag[d.bagIdx] === id && bag[comboIdx] === other) {
+                        const hi = Math.max(d.bagIdx, comboIdx), lo = Math.min(d.bagIdx, comboIdx);
+                        bag.splice(hi, 1);
+                        bag.splice(lo, 1);
+                        bag.push(combo);
+                        gbRenderItems();
+                        const cd = gbItemDef(combo);
+                        toast('合成:' + (cd ? cd.name : combo));
+                        try { if (typeof playSfx === 'function') playSfx('card_merge'); } catch (e) {}
+                        return;
+                    }
+                }
                 if (!target) return;
+                if (bag[d.bagIdx] !== id) return;   // 背包已被其他操作改过,不再重复装
                 if (gbEquipItem(target, id)) {
                     bag.splice(d.bagIdx, 1);
                     gbRenderItems();
@@ -5982,7 +7106,15 @@
         items: GB_ITEMS, itemBag: () => GB.itemBag, bagAdd: gbBagAdd, equip: gbEquipItem,
         unequip: gbUnequipItem, itemStats: gbApplyAllItemStats, carousel: gbOpenCarousel,
         unitItems: gbUnitItems, itemSlots: gbItemSlots, steal: gbTryStealItem,
-        itemHit: gbItemAfterHit, itemCast: gbItemOnCast, renderItems: gbRenderItems };
+        itemHit: gbItemAfterHit, itemCast: gbItemOnCast, renderItems: gbRenderItems, aiPlace: gbAiPlaceUnits,
+        renderBadges: gbRenderItemBadges,
+        setRound: r => { GB.round = r; }, round: () => GB.round,
+        setMode: m => { GB.mode = m; }, setOpp: id => { GB.opponent = id; }, used: () => GB.used,
+        aiArmy: () => GB.aiArmy, aiBag: () => GB.aiItemBag, rosterRound: gbAiRosterRound,
+        buyCopies: gbAiBuyCopies, merge: gbAiMergeArmy, lineup: gbAiBestLineup, aiEquip: p => gbAiAutoEquip(p),
+        copies: () => GB.copies, reconcile: gbReconcileDeployed, itemMap: () => GB.itemMap, stash: () => GB._itemStash,
+        addCopies: gbAddCopies, bag: () => gbBag(), shop: () => GB.shop, maxed: id => gbCardMaxed(id),
+        gold: () => GB.gold, setGold: v => { GB.gold = v; } };
 
     document.addEventListener('DOMContentLoaded', () => {
         const gbBtn = $('gbBtn');
