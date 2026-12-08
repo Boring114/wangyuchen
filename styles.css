@@ -1,4 +1,4 @@
-﻿html, body { overflow: hidden; }
+html, body { overflow: hidden; }
 * {
     margin: 0;
     padding: 0;
@@ -621,7 +621,7 @@ h1 {
 }
 @keyframes blackFlameFlicker { 0%, 100% { opacity: 0.8; } 50% { opacity: 1; } }
 
-/* 金铲铲:佐助黑炎——同样的分层火焰结构(黑紫底色 + 翻腾焰尖 + 上升紫火屎)
+/* 全产产:佐助黑炎——同样的分层火焰结构(黑紫底色 + 翻腾焰尖 + 上升紫火屎)
    普通模式仍用上面的纯渐变版,不受影响 */
 #gameBoard .black-flame.black-flame-gb {
     background:
@@ -1201,7 +1201,7 @@ h1 {
     100% { opacity: 1; }
 }
 
-/* 金铲铲:烟雾弹只是一层薄雾,双方都看得见里面的兵(只封目标,不封视野) */
+/* 全产产:烟雾弹只是一层薄雾,双方都看得见里面的兵(只封目标,不封视野) */
 .smoke-cover.gb-smoke {
     background: rgba(222, 229, 240, 0.42);
     box-shadow: inset 0 0 14px rgba(170, 190, 215, 0.35);
@@ -1646,7 +1646,7 @@ h1 {
     animation: critPop 0.8s ease-out forwards;
 }
 
-/* 金铲铲:护士巨尸治疗飘字 */
+/* 全产产:护士巨尸治疗飘字 */
 .gb-heal-text {
     position: absolute;
     top: -18px;
@@ -1691,6 +1691,19 @@ h1 {
     transition: width 0.2s;
 }
 
+
+/* ===== 全产产:护盾在血条里显示成白色一段(接在血量右边) ===== */
+#gameBoard.gb-board .unit-hp-shield {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    display: none;
+    background: #ffffff;
+    box-shadow: inset 0 0 2px rgba(150, 215, 255, .95), 0 0 3px rgba(120, 200, 255, .6);
+    z-index: 2;
+    pointer-events: none;
+    transition: left .18s ease-out, width .18s ease-out;
+}
 /* 固定长度血条:每格 3 点血,用竖线分隔(格数由 JS 按最大血量写入) */
 .unit-hp-seg {
     position: absolute;
@@ -2963,7 +2976,7 @@ h1 {
     box-shadow: inset 0 0 12px rgba(255,140,0,0.8);
 }
 
-/* 金铲铲:赛伊德火弩火焰(实时 4 秒的 3×3 燃烧区)
+/* 全产产:赛伊德火弩火焰(实时 4 秒的 3×3 燃烧区)
    分三层:底部炽白火心 + 起伏火舌 + 上升火星,每格随机相位(--fd/--fe)错开,看起来是真在烧 */
 #gameBoard .gb-flame {
     position: absolute;
@@ -4207,26 +4220,24 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
     background: radial-gradient(ellipse at center, rgba(10, 16, 30, .55) 0%, rgba(40, 60, 100, .28) 45%, rgba(0, 0, 0, 0) 72%);
     filter: blur(3px);
 }
-/* 立体球体:左上高光 + 右下暗部 + 内阴影 */
+/* 半透明球体:淡淡的白色雾感,能透出下面的棋盘(不要实心白球) */
 .shinra-orb {
     position: absolute;
     transform: translate(-50%, -50%);
     border-radius: 50%;
     overflow: hidden;
     background:
-        radial-gradient(circle at 32% 24%,
-            #ffffff 0%,
-            #f8fbff 12%,
-            #dcebfd 30%,
-            #b2cae8 50%,
-            #7e9dc4 70%,
-            #4a6288 88%,
-            #2b3a56 100%);
+        radial-gradient(circle at 34% 26%,
+            rgba(255, 255, 255, .52) 0%,
+            rgba(238, 246, 255, .38) 18%,
+            rgba(206, 226, 250, .28) 42%,
+            rgba(160, 190, 226, .20) 68%,
+            rgba(110, 140, 185, .12) 100%);
+    border: 1px solid rgba(255, 255, 255, .26);
     box-shadow:
-        inset -12px -16px 30px rgba(8, 14, 28, .6),
-        inset 9px 11px 24px rgba(255, 255, 255, .32),
-        0 0 34px rgba(206, 224, 250, .55),
-        0 0 12px rgba(255, 255, 255, .35);
+        inset -8px -10px 24px rgba(60, 90, 130, .16),
+        inset 6px 8px 18px rgba(255, 255, 255, .20),
+        0 0 20px rgba(214, 232, 255, .22);
     animation: shinraOrbPulse 1.5s ease-in-out infinite;
 }
 /* 球面上流动的气流高光 */
@@ -4234,9 +4245,9 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
     content: '';
     position: absolute; inset: -14%;
     background:
-        radial-gradient(circle at 70% 76%, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 44%),
-        radial-gradient(circle at 26% 66%, rgba(178, 204, 246, .30), rgba(178, 204, 246, 0) 48%),
-        conic-gradient(from 0deg, rgba(255, 255, 255, .22), rgba(160, 190, 240, .10) 30%, rgba(255, 255, 255, .20) 60%, rgba(160, 190, 240, .08) 100%);
+        radial-gradient(circle at 70% 76%, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 44%),
+        radial-gradient(circle at 26% 66%, rgba(178, 204, 246, .14), rgba(178, 204, 246, 0) 48%),
+        conic-gradient(from 0deg, rgba(255, 255, 255, .10), rgba(160, 190, 240, .05) 30%, rgba(255, 255, 255, .09) 60%, rgba(160, 190, 240, .04) 100%);
     animation: shinraOrbSwirl 4.2s linear infinite;
 }
 @keyframes shinraOrbPulse {
@@ -4736,6 +4747,94 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
 }
 
 /* ===== 图片图标(正方形,等比缩放,不超出格子) ===== */
+.art-blue_eagle_heli::after,
+.card-artwork.art-blue_eagle_heli::after {
+    content: '' !important;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) !important;
+    width: 26px;
+    height: 26px;
+    background-image: url('images/blue_eagle_heli.png'), url('tubiao/blue_eagle_heli.png');
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    border-radius: 3px;
+    pointer-events: none;
+}
+.card-artwork.art-blue_eagle_heli::after {
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+}
+
+/* 蓝鹰直升机:火箭弹 + 3×3 爆炸 */
+.heli-rocket {
+    position: absolute;
+    width: 15px;
+    height: 6px;
+    border-radius: 3px 7px 7px 3px;
+    background: linear-gradient(90deg, #95a5a6 0%, #ecf0f1 55%, #ffffff 100%);
+    box-shadow: 0 0 6px rgba(255, 176, 60, 0.85);
+    z-index: 62;
+    pointer-events: none;
+    transition: left 0.36s linear, top 0.36s linear;
+}
+.heli-rocket::after {
+    content: '';
+    position: absolute;
+    right: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, rgba(255, 120, 0, 0) 0%, #ffb347 45%, #ff5722 100%);
+}
+.heli-rocket-smoke {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(236, 240, 241, 0.75) 0%, rgba(189, 195, 199, 0) 70%);
+    z-index: 61;
+    pointer-events: none;
+    opacity: 0.95;
+    transition: left 0.36s linear, top 0.36s linear, opacity 0.36s linear;
+}
+.heli-boom {
+    position: absolute;
+    z-index: 58;
+    pointer-events: none;
+}
+.heli-boom-core {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 249, 196, 0.95) 0%, rgba(255, 179, 71, 0.85) 32%, rgba(231, 76, 60, 0.55) 58%, rgba(231, 76, 60, 0) 76%);
+    animation: heliBoomCore 0.55s ease-out forwards;
+}
+.heli-boom-ring {
+    position: absolute;
+    inset: 0;
+    border: 3px solid rgba(255, 196, 80, 0.9);
+    border-radius: 50%;
+    animation: heliBoomRing 0.6s ease-out forwards;
+}
+.heli-boom-ring.d2 {
+    animation-delay: 0.1s;
+    border-color: rgba(231, 76, 60, 0.75);
+}
+@keyframes heliBoomCore {
+    0% { transform: scale(0.2); opacity: 1; }
+    100% { transform: scale(1); opacity: 0; }
+}
+@keyframes heliBoomRing {
+    0% { transform: scale(0.25); opacity: 0.95; }
+    100% { transform: scale(1.05); opacity: 0; }
+}
+
 .art-char2c::after {
     content: '' !important;
     position: absolute;
@@ -12742,6 +12841,8 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
 /* 图片图标:不随局内缩放做反向补偿,始终贴合格子 */
 #gameScreen .unit.art-asala::after,
 #gameScreen .unit.art-asala-flamer::after,
+#gameScreen .unit.art-scp049::after,
+#gameScreen .unit.art-thunder-frog::after,
 #gameScreen .unit.art-balloon::after,
 #gameScreen .unit.art-beauty_vine::after,
 #gameScreen .unit.art-bee_medic::after,
@@ -17316,6 +17417,8 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
 /* 图片图标:统一 25×25,并锁定 scale=1(移动端不放大) */
 #gameScreen .unit.art-asala::after,
 #gameScreen .unit.art-asala-flamer::after,
+#gameScreen .unit.art-scp049::after,
+#gameScreen .unit.art-thunder-frog::after,
 #gameScreen .unit.art-balloon::after,
 #gameScreen .unit.art-beauty_vine::after,
 #gameScreen .unit.art-bee_medic::after,
@@ -17452,6 +17555,8 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
 /* 图片图标:25×25,scale=1,永远不放大 */
 #gameScreen .unit.art-asala::after,
 #gameScreen .unit.art-asala-flamer::after,
+#gameScreen .unit.art-scp049::after,
+#gameScreen .unit.art-thunder-frog::after,
 #gameScreen .unit.art-balloon::after,
 #gameScreen .unit.art-beauty_vine::after,
 #gameScreen .unit.art-bee_medic::after,
@@ -17572,7 +17677,8 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
 #gameScreen .unit.art-chain_bond::after,
 #gameScreen .unit.art-undead_giant::after,
 #gameScreen .unit.art-spec_squad::after,
-#gameScreen .unit.art-support_tank::after {
+#gameScreen .unit.art-support_tank::after,
+#gameScreen .unit.art-blue_eagle_heli::after {
     width: 25px !important;
     height: 25px !important;
     max-width: 25px !important;
@@ -17583,6 +17689,8 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
 /* 文字图标:补偿字形基线偏移,让字形视觉居中(横向已精确居中) */
 #gameScreen .unit.art-asala::after,
 #gameScreen .unit.art-asala-flamer::after,
+#gameScreen .unit.art-scp049::after,
+#gameScreen .unit.art-thunder-frog::after,
 #gameScreen .unit.art-balloon::after,
 #gameScreen .unit.art-beauty_vine::after,
 #gameScreen .unit.art-bee_medic::after,
@@ -18783,7 +18891,7 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
 #gameScreen .unit.art-musketeer3::after { width: 25px !important; height: 25px !important; max-width: 25px !important; max-height: 25px !important; scale: 1 !important; }
 
 
-/* ===== 金铲铲模式 ===== */
+/* ===== 全产产模式 ===== */
 #gameScreen.gb-mode .player-info,
 #gameScreen.gb-mode .top-right-controls,
 #gameScreen.gb-mode .bottom-controls { display: none !important; }
@@ -18829,6 +18937,34 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
     display: flex; flex-direction: column; gap: 3px; transition: transform .12s, border-color .12s;
 }
 .gb-shop-card:hover { transform: translateY(-2px); border-color: #f1c40f; }
+.gb-shop-card { position: relative; }
+/* 商店卡右上角的锁:点一下锁住,刷新时保留这张牌 */
+.gb-shop-lock {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .42);
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: .55;
+    z-index: 6;
+    transition: opacity .12s, background .12s, transform .12s, box-shadow .12s;
+}
+.gb-shop-lock:hover { opacity: 1; background: rgba(0, 0, 0, .62); transform: scale(1.12); }
+.gb-shop-lock.locked {
+    opacity: 1;
+    background: rgba(241, 196, 15, .24);
+    box-shadow: 0 0 0 1px rgba(241, 196, 15, .65), 0 0 8px rgba(241, 196, 15, .35);
+}
 .gb-shop-card.sold { opacity: 0.32; pointer-events: none; }
 .gb-shop-name { font-size: 12px; color: #ecf0f1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96px; }
 .gb-shop-stats { font-size: 11px; color: #95a5a6; }
@@ -18907,7 +19043,7 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
 }
 
 
-/* ===== 金铲铲:右侧栏布局 ===== */
+/* ===== 全产产:右侧栏布局 ===== */
 #gbPanel {
     position: fixed;
     z-index: 80;
@@ -18954,7 +19090,7 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
     border-bottom: none;
 }
 
-/* ===== 金铲铲:棋盘适配修正 ===== */
+/* ===== 全产产:棋盘适配修正 ===== */
 #gameScreen.gb-mode {
     min-height: 0 !important;
     padding: 0 !important;
@@ -18963,7 +19099,7 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
 }
 
 
-/* ===== 金铲铲:棋盘与横向卡片区 ===== */
+/* ===== 全产产:棋盘与横向卡片区 ===== */
 #gameBoard.gb-board {
     grid-template-columns: repeat(15, 1fr) !important;
     grid-template-rows: repeat(15, 1fr) !important;
@@ -18973,7 +19109,7 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
     min-height: 0 !important;
     background: #fff !important;
 }
-/* ===== 金铲铲:国际象棋风格棋盘装饰 ===== */
+/* ===== 全产产:国际象棋风格棋盘装饰 ===== */
 #gameScreen.gb-mode #gameBoard.gb-board {
     border: 3px solid #2a2318;
     box-shadow:
@@ -19058,7 +19194,7 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
 .gb-chess-deco .gb-ranks.right { right: 0; }
 .gb-chess-deco .gb-ranks span { flex: 1 1 0; display: flex; align-items: center; justify-content: center; }
 
-/* 金铲铲:疯狂大炮轰英雄的炮弹与爆点 */
+/* 全产产:疯狂大炮轰英雄的炮弹与爆点 */
 .gb-cannon-shell {
     position: absolute;
     width: 10px;
@@ -19096,6 +19232,33 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
     0% { transform: scale(.5); opacity: 1; }
     60% { transform: scale(3.2); opacity: .85; }
     100% { transform: scale(4.6); opacity: 0; }
+}
+/* 蓝鹰直升机阵亡掉落装备:装备图标从格子里浮起 */
+.gb-heli-drop {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    margin: -11px 0 0 -11px;
+    border-radius: 6px;
+    z-index: 64;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .7);
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .38), rgba(0, 0, 0, .58));
+    border: 1.5px solid var(--dc, #f1c40f);
+    box-shadow: 0 0 8px 2px rgba(241, 196, 15, .55), 0 0 16px 4px rgba(241, 196, 15, .25);
+    animation: gbHeliDrop 1.5s ease-out forwards;
+}
+@keyframes gbHeliDrop {
+    0% { transform: translateY(0) scale(.6); opacity: 0; }
+    18% { transform: translateY(-6px) scale(1.06); opacity: 1; }
+    70% { transform: translateY(-26px) scale(1); opacity: 1; }
+    100% { transform: translateY(-44px) scale(.88); opacity: 0; }
 }
 /* 回合结算:存活单位飞向敌方英雄的金色光球(每颗 1 点伤害) */
 .gb-gold-orb {
@@ -19324,7 +19487,7 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
     box-shadow: 0 1px 3px rgba(0,0,0,0.35);
 }
 
-/* ===== 金铲铲:垃圾桶(拖拽删除场上单位) ===== */
+/* ===== 全产产:垃圾桶(拖拽删除场上单位) ===== */
 .gb-trash {
     position: fixed;
     right: 352px;
@@ -19362,7 +19525,7 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
     .gb-trash { right: 12px; bottom: 12px; }
 }
 
-/* 金铲铲:上下留 34px 给国际象棋木框(左右仍贴边) */
+/* 全产产:上下留 34px 给国际象棋木框(左右仍贴边) */
 #gameScreen.gb-mode .game-board-container { padding: 34px 10px !important; }
 
 /* 拖回上阵台时的高亮 */
@@ -19377,7 +19540,7 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
     box-shadow: inset 0 0 0 2px rgba(46, 204, 113, 0.9);
 }
 
-/* ===== 修复:金铲铲拖拽被浏览器原生拖拽/滑动导航接管 ===== */
+/* ===== 修复:全产产拖拽被浏览器原生拖拽/滑动导航接管 ===== */
 #gameScreen.gb-mode #gameBoard,
 #gameScreen.gb-mode #gameBoard *,
 #gbPanel,
@@ -19391,7 +19554,7 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
 #gbPanel { overscroll-behavior: contain; }
 #gameScreen.gb-mode img { -webkit-user-drag: none; pointer-events: none; }
 
-/* 金铲铲:单位图标放大填满格子(整体缩放,不改变内部布局) */
+/* 全产产:单位图标放大填满格子(整体缩放,不改变内部布局) */
 #gameBoard.gb-board .unit {
     transform: translate(-50%, -50%) scale(2.0) !important;
     box-shadow:
@@ -19399,10 +19562,9 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
         inset 0 2px 2px rgba(255, 255, 255, 0.30),
         0 1px 2px rgba(0, 0, 0, 0.35) !important;
 }
-
-/* 金铲铲:整体被放大 2 倍,血条单独收窄变细,贴回图标下沿 */
+/* 全产产:整体被放大 2 倍,血条单独收窄变细,贴回图标下沿;有盾时用 --gb-hpw 整体拉长(一格仍 5 血) */
 #gameBoard.gb-board .unit-hp-bar {
-    width: 22px;
+    width: calc(22px * var(--gb-hpw, 1));
     height: 2px;
     bottom: -6px;
     border-radius: 1px;
@@ -19419,7 +19581,7 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
         0 1px 3px rgba(0, 0, 0, 0.40) !important;
 }
 
-/* 金铲铲:单位图标左上角的星级标记(随图标缩放,所以字号取很小) */
+/* 全产产:单位图标左上角的星级标记(随图标缩放,所以字号取很小) */
 #gameBoard.gb-board .gb-unit-stars {
     position: absolute;
     left: -4px;
@@ -19540,7 +19702,7 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
     100% { opacity: 0;    transform: translate(-50%, -50%) scale(1.5); }
 }
 
-/* ===== 金铲铲:羁绊条 ===== */
+/* ===== 全产产:羁绊条 ===== */
 #gbPanel .gb-traits {
     display: flex;
     flex-wrap: wrap;
@@ -19578,7 +19740,7 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
 #gbPanel .gb-trait-chip.active b {
     color: #fff;
 }
-/* 金铲铲:羁绊档位阶梯(2 · 4 · 6) */
+/* 全产产:羁绊档位阶梯(2 · 4 · 6) */
 #gbPanel .gb-trait-chip .gb-trait-n {
     font-size: 12px;
     font-weight: 900;
@@ -19610,7 +19772,115 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
     border-color: rgba(255, 255, 255, 0.55);
     text-shadow: 0 1px 1px rgba(0, 0, 0, .35);
 }
-/* 金铲铲:气球兵扔炸弹 + 地面炸弹引信 */
+/* ===== 全产产:空军羁绊 「吹飞」龙卷风 ===== */
+#gameBoard .gb-tornado {
+    position: absolute;
+    width: 76px;
+    height: 76px;
+    transform: translate(-50%, -50%) scale(.55);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 78;
+    transition: top .62s cubic-bezier(.25, .9, .3, 1), opacity .45s ease-out, transform .62s ease-out;
+}
+#gameBoard .gb-tornado.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+#gameBoard .gb-tornado i {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 3px solid rgba(214, 240, 255, .8);
+    border-top-color: rgba(120, 200, 255, 0);
+    border-right-color: rgba(120, 200, 255, .28);
+    animation: gbTornadoSpin .3s linear infinite;
+}
+#gameBoard .gb-tornado i:nth-child(2) { inset: 14px; border-width: 2px; animation-duration: .22s; }
+#gameBoard .gb-tornado i:nth-child(3) { inset: 28px; border-width: 2px; animation-duration: .16s; border-top-color: rgba(255, 255, 255, .92); }
+#gameBoard .gb-tornado::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -20px;
+    width: 10px;
+    height: 44px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: linear-gradient(180deg, rgba(200, 235, 255, .55), rgba(200, 235, 255, 0));
+}
+@keyframes gbTornadoSpin { to { transform: rotate(360deg); } }
+#gameBoard .unit.gb-blown {
+    animation: gbBlownAway .8s cubic-bezier(.3, .1, .5, 1) forwards;
+    z-index: 79;
+}
+@keyframes gbBlownAway {
+    0%   { transform: translate(-50%, -50%) rotate(0deg) scale(1); opacity: 1; }
+    35%  { transform: translate(-50%, -95%) rotate(220deg) scale(1.06); opacity: .95; }
+    100% { transform: translate(-50%, -330%) rotate(920deg) scale(.32); opacity: 0; }
+}
+/* 全产产:羁绊效果浮窗(悬停羁绊条) */
+#gbPanel .gb-trait-chip { cursor: help; }
+#gbTraitFx {
+    position: fixed;
+    z-index: 9999;
+    display: none;
+    max-width: 300px;
+    padding: 8px 10px 7px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #ecf0f1;
+    background: rgba(10, 12, 16, .97);
+    border: 1px solid var(--tc, #e67e22);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .6);
+    pointer-events: none;
+}
+#gbTraitFx .fx-head {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--tc, #fff);
+    margin-bottom: 5px;
+}
+#gbTraitFx .fx-head .fx-n {
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, .55);
+}
+#gbTraitFx .fx-row {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+    padding: 2px 0;
+    color: rgba(236, 240, 241, .62);
+}
+#gbTraitFx .fx-row i {
+    flex: 0 0 auto;
+    font-style: normal;
+    font-size: 10px;
+    font-weight: 900;
+    line-height: 15px;
+    min-width: 15px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, .10);
+    color: rgba(255, 255, 255, .55);
+}
+#gbTraitFx .fx-row em { font-style: normal; }
+#gbTraitFx .fx-row.done { color: rgba(236, 240, 241, .88); }
+#gbTraitFx .fx-row.done i { background: rgba(255, 255, 255, .22); color: #fff; }
+#gbTraitFx .fx-row.on { color: #fff; }
+#gbTraitFx .fx-row.on i { background: var(--tc, #e67e22); color: #fff; }
+#gbTraitFx .fx-desc { color: #dfe6e9; white-space: normal; }
+#gbTraitFx .fx-foot {
+    margin-top: 5px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(255, 255, 255, .10);
+    font-size: 11px;
+    color: rgba(255, 255, 255, .52);
+}
+#gbTraitFx .fx-foot b { color: #f1c40f; }
+/* 全产产:气球兵扔炸弹 + 地面炸弹引信 */
 .bullet-bomb {
     position: absolute;
     transform: translate(-50%, -50%);
@@ -19705,6 +19975,9 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
     50% { opacity: .45; }
 }
 .gb-hex-cards { display: flex; gap: 14px; }
+/* 每个海克斯一列:卡在上、刷新按钮在下(按钮在卡牌外面) */
+.gb-hex-col { display: flex; flex-direction: column; gap: 8px; flex: 1 1 0; min-width: 0; }
+.gb-hex-col .gb-hex-card { flex: 0 0 auto; }
 .gb-hex-card {
     flex: 1 1 0;
     min-width: 0;
@@ -19722,11 +19995,11 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
 .gb-hex-tier { font-size: 11px; letter-spacing: .14em; color: #95a5a6; margin-bottom: 6px; }
 .gb-hex-name { font-size: 16px; font-weight: 700; color: #ecf0f1; margin-bottom: 8px; }
 .gb-hex-desc { font-size: 12px; line-height: 1.55; color: #bdc3c7; }
-/* 单个海克斯的免费刷新按钮(在卡片底下) */
+/* 单个海克斯的免费刷新按钮(在卡片下面、卡片外面) */
 .gb-hex-reroll {
     display: block;
     width: 100%;
-    margin-top: 10px;
+    margin-top: 0;
     padding: 5px 8px;
     font-size: 12px;
     font-family: inherit;
@@ -19757,7 +20030,7 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
     .gb-hex-card { padding: 12px; }
 }
 
-/* ===== 金铲铲 8 人军争:玩家表 ===== */
+/* ===== 全产产 8 人军争:玩家表 ===== */
 .gb-players { display: flex; flex-direction: column; gap: 4px; }
 .gb-players.hidden { display: none !important; }
 .gb-players-head { font-size: 11px; color: #95a5a6; letter-spacing: .06em; }
@@ -19814,7 +20087,7 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
 }
 .gb-player-army { margin-left: 3px; font-size: 10px; }
 
-/* ===== 金铲铲 装备 ===== */
+/* ===== 全产产 装备 ===== */
 .gb-items-wrap { margin: 6px 0 4px; }
 .gb-items-title { margin-bottom: 4px; }
 .gb-items {
@@ -19902,6 +20175,10 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
     z-index: 22;   /* 必须盖在单位图标(z-index 20)之上,否则徽章点不到 */
     pointer-events: auto;
 }
+/* 角标挂在单位元素内部:跟着单位一起移动,不再留在原来的格子上 */
+#gameBoard .unit > .gb-item-badges {
+    left: -8px;
+}
 .gb-item-badge {
     font-style: normal;
     position: relative;
@@ -19934,9 +20211,28 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
     background: linear-gradient(180deg, #2a3542, #1a232e);
     cursor: pointer;
     text-align: center;
+    position: relative;
     transition: transform .12s, border-color .12s;
 }
 .gb-car-item:hover { transform: translateY(-3px); border-color: #f1c40f; }
+.gb-car-item.picked {
+    border-color: #2ecc71;
+    box-shadow: 0 0 0 2px rgba(46, 204, 113, .55), inset 0 0 18px rgba(46, 204, 113, .22);
+    transform: translateY(-3px);
+    opacity: .92;
+}
+.gb-car-item.picked::after {
+    content: '已选';
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    padding: 0 5px;
+    border-radius: 8px;
+    background: #2ecc71;
+    color: #0d2418;
+    font-size: 10px;
+    font-weight: 700;
+}
 .gb-car-item.combo { border-color: #f39c12; box-shadow: inset 0 0 18px rgba(243, 156, 18, .18); }
 .gb-car-ic {
     display: inline-flex;
@@ -19951,6 +20247,39 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
 }
 .gb-car-item b { display: block; font-size: 13px; color: #ecf0f1; }
 .gb-car-item p { margin: 4px 0 0; font-size: 11px; line-height: 1.45; color: #bdc3c7; }
+/* 选秀:卡牌格 + 分区标题 */
+.gb-car-sec {
+    margin: 12px 0 6px;
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: #8ba0b5;
+    text-align: center;
+}
+.gb-car-sec:first-of-type { margin-top: 4px; }
+#gbCarousel .gb-hex-box { max-height: 92vh; overflow-y: auto; }
+.gb-car-item.card {
+    border-color: #6d5a9c;
+    background: linear-gradient(180deg, #2f2a42, #1a1a28);
+}
+.gb-car-item.card.hero { border-color: #c9a227; background: linear-gradient(180deg, #3a3220, #1f1a12); }
+.gb-car-item.card .gb-car-art {
+    width: 44px;
+    height: 44px;
+    margin: 0 auto 6px;
+    border-radius: 50%;
+    border-width: 2px;
+}
+.gb-car-item .gb-car-cost {
+    display: inline-block;
+    min-width: 16px;
+    margin-right: 4px;
+    padding: 0 4px;
+    border-radius: 9px;
+    background: #c9a227;
+    color: #1a1a1a;
+    font-size: 11px;
+    font-weight: 700;
+}
 
 .gb-item-badge { transition: transform .12s; }
 .gb-item-badge:hover { transform: scale(1.3); }
@@ -19998,7 +20327,7 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
 }
 
 
-/* ===== 金铲铲:写实石砌竞技场背景 ===== */
+/* ===== 全产产:写实石砌竞技场背景 ===== */
 .gb-arena-deco { display: none; }
 #gameScreen.gb-mode .gb-arena-deco {
     display: block;
@@ -20039,7 +20368,7 @@ body.haiyue-illusion-view .cell.attackable { background: rgba(255, 150, 150, 0.5
 }
 
 
-/* ===== 金铲铲:整体场景背景(最底层,填满所有缝隙) ===== */
+/* ===== 全产产:整体场景背景(最底层,填满所有缝隙) ===== */
 .gb-scene-bg { display: none; }
 body.gb-scene-on .gb-scene-bg {
     display: block;
@@ -20088,7 +20417,6 @@ body.gb-scene-on .gb-scene-fill { display: block; }
     mask-image: linear-gradient(180deg, transparent 0, #000 3.5%, #000 87%, rgba(0, 0, 0, .55) 94%, transparent 100%);
 }
 body.gb-scene-on .gb-scene-img { display: block; }
-}
 /* 这张背景图自带完整竞技场,程序化生成的远景和场地装饰全部让位 */
 body.gb-scene-on #gbArenaBack,
 body.gb-scene-on #gameScreen.gb-mode .gb-arena-deco,
@@ -20290,7 +20618,7 @@ body.gb-scene-on #gbPanel.gb-side .gb-bench {
 /* 棋盘在可用区域里居中(避免偏左) */
 #gameScreen.gb-mode .game-board-container { width: 100%; }
 
-/* ===== 金铲铲:远景背景(城墙/石柱/旗幔/火盆),不随棋盘倾斜 ===== */
+/* ===== 全产产:远景背景(城墙/石柱/旗幔/火盆),不随棋盘倾斜 ===== */
 .gb-arena-back { display: none; }
 #gameScreen.gb-mode .gb-arena-back {
     display: block;
@@ -20447,7 +20775,7 @@ body.gb-scene-on #gbPanel.gb-side .gb-bench {
 }
 
 
-/* ===== 金铲铲:俯视视角下压(像云顶之弈那样前倾) =====
+/* ===== 全产产:俯视视角下压(像云顶之弈那样前倾) =====
    --gb-tilt 棋盘倾角; --gb-sx/--gb-sy 棋子的横/纵缩放。
    棋子纵向要补 1/cos²(tilt)(棋盘压一次、棋子反向旋转被拍平时又压一次),
    否则会被拉成长方形。调参数改这三个变量即可。 */
@@ -20489,9 +20817,9 @@ body.gb-scene-on #gameScreen.gb-mode #gameBoard.gb-board .cell.light {
 body.gb-scene-on #gameScreen.gb-mode #gameBoard.gb-board::after {
     box-shadow: none !important;
 }
-/* 棋子:站在格子中央,不再需要反向补角(没有斜切了) */
+/* 棋子:站在格子中央;有盾时血条整体拉长 */
 body.gb-scene-on #gameBoard.gb-board .unit-hp-bar {
-    width: 13px !important;
+    width: calc(13px * var(--gb-hpw, 1)) !important;
     height: 1.5px !important;
     bottom: -3px !important;
 }
@@ -20584,13 +20912,13 @@ body.gb-scene-on #gbPanel.gb-side .gb-bench { background: linear-gradient(180deg
     opacity: .85;
 }
 
-/* ===== 金铲铲:用了自带背景图之后,程序化的场景装饰全部禁用 ===== */
+/* ===== 全产产:用了自带背景图之后,程序化的场景装饰全部禁用 ===== */
 body.gb-scene-on #gbArenaDeco,
 body.gb-scene-on #gbArenaBack,
 body.gb-scene-on #gbChessDeco,
 body.gb-scene-on #gameScreen.gb-mode .gb-ground-glow { display: none !important; }
 
-/* ===== 金铲铲:上阵台搬到背景图的石阶上(9 格) ===== */
+/* ===== 全产产:上阵台搬到背景图的石阶上(9 格) ===== */
 #gbBenchScene { position: fixed; z-index: 60; pointer-events: none; }
 #gbBenchScene .gb-bench {
     display: grid !important;
@@ -20675,14 +21003,14 @@ body.gb-scene-on #gameScreen.gb-mode .gb-ground-glow { display: none !important;
 /* 上阵台已经搬到棋盘石阶上,面板里那一栏不再需要 */
 body.gb-scene-on #gbPanel .gb-pane-bottom { display: none !important; }
 
-/* 金铲铲·轻型坦克 黑色炮弹 */
+/* 全产产·轻型坦克 黑色炮弹 */
 .bullet-blackshell {
     width: 12px; height: 12px;
     background: radial-gradient(circle at 34% 30%, #9aa4ad 0%, #4a525a 32%, #16191c 72%, #000 100%);
     box-shadow: 0 0 5px rgba(0,0,0,.85), inset -2px -2px 3px rgba(255,255,255,.10);
 }
 
-/* 金铲铲·艾琳 黄色圆形子弹 */
+/* 全产产·艾琳 黄色圆形子弹 */
 .bullet-yellow {
     width: 11px; height: 11px;
     background: radial-gradient(circle at 35% 32%, #fffbe0 0%, #ffe14d 42%, #f5b300 78%, #a86f00 100%);
@@ -20713,7 +21041,7 @@ body.gb-scene-on #gbPanel .gb-pane-bottom { display: none !important; }
     100% { opacity: 0; transform: scale(1.35) rotate(10deg); }
 }
 
-/* ===== 卡包:金铲铲卡池 ===== */
+/* ===== 卡包:全产产卡池 ===== */
 #cardGrid .gb-pool-stats {
     margin-top: 4px;
     font-size: 12px;
@@ -20723,7 +21051,7 @@ body.gb-scene-on #gbPanel .gb-pane-bottom { display: none !important; }
 }
 #cardGrid .gb-pool-stats + .card-actions { margin-top: 6px; }
 
-/* ===== 卡包:金铲铲卡池子页签 ===== */
+/* ===== 卡包:全产产卡池子页签 ===== */
 #gbPoolTabs {
     display: flex;
     flex-wrap: wrap;
@@ -20829,7 +21157,7 @@ body.gb-scene-on #gbPanel .gb-pane-bottom { display: none !important; }
 .gb-hex-desc { font-size: 12px; line-height: 1.45; color: #4a5a68; }
 
 
-/* 金铲铲卡池:卡片所属羁绊 */
+/* 全产产卡池:卡片所属羁绊 */
 #cardGrid .gb-card-traits {
     display: flex;
     flex-wrap: wrap;
@@ -20859,20 +21187,21 @@ body.gb-scene-on #gbPanel .gb-pane-bottom { display: none !important; }
     font-weight: 600;
 }
 
-/* 金铲铲对局商店:窄卡面上的羁绊标签(单行,超出折叠) */
+/* 全产产对局商店:窄卡面上的羁绊标签(单行,超出折叠) */
 #gbPanel .gb-shop-card .gb-shop-traits {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     justify-content: center;
     align-items: center;
     gap: 2px;
+    row-gap: 2px;
     width: 100%;
     margin: 1px 0 0;
-    overflow: hidden;
+    overflow: visible;
 }
 #gbPanel .gb-shop-card .gb-card-trait {
     flex: 0 0 auto;
-    max-width: 42px;
+    max-width: 100%;
     font-size: 9px;
     font-weight: 700;
     line-height: 1.1;
@@ -20897,7 +21226,7 @@ body.gb-scene-on #gbPanel .gb-pane-bottom { display: none !important; }
 #gbPanel .gb-shop-card .gb-shop-stats { font-size: 10px; }
 
 
-/* 金铲铲:天鹰火炮 5×5 爆炸 */
+/* 全产产:天鹰火炮 5×5 爆炸 */
 .gb-eagle-blast {
     position: absolute;
     transform: translate(-50%, -50%);
@@ -20912,3 +21241,302 @@ body.gb-scene-on #gbPanel .gb-pane-bottom { display: none !important; }
     55% { opacity: .8; transform: translate(-50%, -50%) scale(1); }
     100% { opacity: 0; transform: translate(-50%, -50%) scale(1.12); }
 }
+
+/* 天下无双冲撞命中:红色冲击环 + 火花碎屑 */
+.gb-musou-impact {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 92, 72, .95);
+    box-shadow: 0 0 18px rgba(255, 70, 50, .9), inset 0 0 12px rgba(255, 160, 120, .8);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 60;
+    animation: gbMusouRing .45s ease-out forwards;
+}
+@keyframes gbMusouRing {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(.5); }
+    60% { opacity: .85; transform: translate(-50%, -50%) scale(2.6); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(3.4); }
+}
+.gb-musou-spark {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ffb347;
+    box-shadow: 0 0 10px rgba(255, 140, 60, .95);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 60;
+    animation: gbMusouSpark .46s ease-out forwards;
+}
+@keyframes gbMusouSpark {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.4); }
+}
+
+/* 战场氛围层:飘动余烬 + 地面光晕呼吸(纯 transform/opacity,不吃性能) */
+.gb-ambient {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    overflow: hidden;
+}
+.gb-ambient > i {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 196, 120, .95), rgba(255, 140, 60, .25) 60%, transparent 70%);
+    animation-name: gbEmberFloat;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform, opacity;
+}
+@keyframes gbEmberFloat {
+    0% { transform: translate3d(0, 0, 0) scale(.8); opacity: 0; }
+    12% { opacity: .9; }
+    70% { opacity: .55; }
+    100% { transform: translate3d(14px, -190px, 0) scale(1.15); opacity: 0; }
+}
+.gb-ambient-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 52%, rgba(120, 170, 255, .10), transparent 62%);
+    animation: gbAmbientGlow 5.5s ease-in-out infinite;
+    will-change: opacity;
+}
+@keyframes gbAmbientGlow {
+    0%, 100% { opacity: .45; }
+    50% { opacity: 1; }
+}
+
+/* 光柱:缓慢旋转的大范围光斑,保证每帧都有细微变化(纯 transform/opacity) */
+.gb-ambient-rays {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 190%;
+    height: 190%;
+    margin-left: -95%;
+    margin-top: -95%;
+    pointer-events: none;
+    background: conic-gradient(from 0deg,
+        rgba(140, 190, 255, 0) 0deg,
+        rgba(150, 200, 255, .10) 26deg,
+        rgba(140, 190, 255, 0) 52deg,
+        rgba(255, 190, 120, .08) 96deg,
+        rgba(140, 190, 255, 0) 130deg,
+        rgba(150, 200, 255, .09) 190deg,
+        rgba(140, 190, 255, 0) 226deg,
+        rgba(255, 190, 120, .07) 280deg,
+        rgba(140, 190, 255, 0) 330deg);
+    animation: gbRaysSpin 48s linear infinite;
+    will-change: transform;
+}
+@keyframes gbRaysSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* 悬停提示:攻/血/羁绊 */
+.gb-tip {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 2147483200;
+    min-width: 132px;
+    padding: 9px 11px 10px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, rgba(20, 28, 42, .97), rgba(10, 14, 22, .97));
+    border: 1px solid rgba(120, 180, 255, .38);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .04) inset;
+    color: #e8f2ff;
+    font-family: "Microsoft YaHei", sans-serif;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity .12s ease, transform .12s ease;
+}
+.gb-tip.on { opacity: 1; transform: translateY(0); }
+.gb-tip-name {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    white-space: nowrap;
+}
+.gb-tip-name i {
+    font-style: normal;
+    font-size: 11px;
+    color: #ffd35c;
+    letter-spacing: 1px;
+}
+.gb-tip-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 14px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: #9fb6cd;
+}
+.gb-tip-row b { color: #fff; font-size: 13px; }
+.gb-tip-traits, .gb-car-traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 7px;
+}
+.gb-tip-traits span, .gb-car-traits span {
+    font-size: 10.5px;
+    line-height: 1;
+    padding: 3px 6px;
+    border-radius: 999px;
+    color: var(--tc, #9fb6cd);
+    border: 1px solid color-mix(in srgb, var(--tc, #9fb6cd) 55%, transparent);
+    background: color-mix(in srgb, var(--tc, #9fb6cd) 14%, transparent);
+    white-space: nowrap;
+}
+.gb-car-traits { justify-content: center; }
+
+/* 美须藤替队友承伤:受击瞬间绿光 */
+.unit.gb-vine-take {
+    animation: gbVineTake .32s ease-out;
+}
+@keyframes gbVineTake {
+    0% { filter: brightness(1.9); }
+    100% { filter: none; }
+}
+
+/* ===== 全产产:空中单位漂浮(与地面单位区分) ===== */
+/* 用独立的 translate 属性,不占 transform,不会打断滑动/攻击的 transform 动画 */
+.unit.gb-airborne {
+    translate: 0 -9px;
+    z-index: 13;
+    box-shadow:
+        inset 0 -2px 3px rgba(0, 0, 0, 0.40),
+        inset 0 2px 2px rgba(255, 255, 255, 0.32),
+        0 7px 12px rgba(0, 0, 0, 0.48);
+}
+/* 性能:直接对单位元素做逐帧动画会让整块棋盘反复重绘(40+ 单位时 60fps 掉到 18fps),
+   所以元素本身只做静态抬升,上下浮动只作用在图标伪元素上。 */
+.unit.gb-airborne::after {
+    animation: gbAirBob 1.05s ease-in-out infinite alternate;
+}
+/* 精灵图图标:只抬升、不浮动(逐帧重绘代价太高) */
+.unit.gb-airborne-static::after {
+    animation: none !important;
+}
+@keyframes gbAirBob {
+    from { translate: 0 0; }
+    to { translate: 0 -6px; }
+}
+/* 脚下地面投影:留在格子上,不跟着图标升空(比地面单位更小更淡,暗示离地更高) */
+body.gb-scene-on #gameBoard.gb-board .cell:has(> .unit.gb-airborne)::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 80%;
+    width: 52%;
+    height: 18%;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 2;
+    background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, .46), rgba(0, 0, 0, .20) 55%, rgba(0, 0, 0, 0) 82%);
+    filter: blur(1.2px);
+    animation: gbAirShadow 1.05s ease-in-out infinite alternate;
+}
+@keyframes gbAirShadow {
+    from { transform: translate(-50%, -50%) scale(1); opacity: 0.75; }
+    to { transform: translate(-50%, -50%) scale(0.82); opacity: 0.45; }
+}
+
+/* ===== SCP-049 图标与转化标记 ===== */
+.art-scp049::after {
+    content: '' !important;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) !important;
+    width: 24px;
+    height: 24px;
+    background-image: url('images/scp049.png'), url('tubiao/scp049.png');
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    border-radius: 3px;
+    pointer-events: none;
+}
+.card-artwork.art-scp049::after {
+    content: '' !important;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) !important;
+    width: 100%;
+    height: 100%;
+    background-image: url('images/scp049.png'), url('tubiao/scp049.png');
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    border-radius: 4px;
+    pointer-events: none;
+}
+/* 049 击杀后的 3 秒转化标记 */
+.gb-049-pending {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 34px;
+    height: 34px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 2px solid rgba(155, 89, 182, 0.85);
+    box-shadow: 0 0 10px rgba(142, 68, 173, 0.75), inset 0 0 8px rgba(142, 68, 173, 0.5);
+    pointer-events: none;
+    z-index: 6;
+    animation: gb049Pulse 1s ease-in-out infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.gb-049-pending i {
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px dashed rgba(187, 143, 206, 0.9);
+    animation: gb049Spin 3s linear infinite;
+}
+.gb-049-pending b {
+    font-size: 9px;
+    font-weight: 700;
+    color: #e8daef;
+    text-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
+    letter-spacing: 0.5px;
+}
+@keyframes gb049Pulse {
+    0%, 100% { opacity: 0.55; transform: translate(-50%, -50%) scale(0.92); }
+    50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+}
+@keyframes gb049Spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+/* ===== 雷电蛙 ===== */
+.art-thunder-frog::after { content: '' !important; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) !important; width: 24px; height: 24px; background-image: url('images/thunder-frog.png'), url('tubiao/thunder-frog.png'); background-size: contain; background-position: center; background-repeat: no-repeat; border-radius: 3px; pointer-events: none; }
+.card-artwork.art-thunder-frog::after { content: '' !important; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) !important; width: 100%; height: 100%; background-image: url('images/thunder-frog.png'), url('tubiao/thunder-frog.png'); background-size: contain; background-position: center; background-repeat: no-repeat; border-radius: 4px; pointer-events: none; }
+.gb-frog-orb { position: absolute; width: 18px; height: 18px; margin-left: -9px; margin-top: -9px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fffbe6 0%, #ffe95c 45%, #f1c40f 75%, rgba(241,196,15,0) 100%); box-shadow: 0 0 12px rgba(255,221,51,.95), 0 0 22px rgba(241,196,15,.6); transition: left .26s linear, top .26s linear; pointer-events: none; z-index: 7; animation: gbFrogOrbPulse .5s ease-in-out infinite alternate; }
+@keyframes gbFrogOrbPulse { from { transform: scale(0.86); opacity: .85; } to { transform: scale(1.12); opacity: 1; } }
+.gb-frog-zone { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 6; overflow: visible; }
+.gb-frog-field { fill: rgba(86,170,255,.10); stroke: none; }
+.gb-frog-bolt { fill: none; stroke: #4fa8ff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 5px rgba(80,170,255,.85)); }
+.gb-frog-bolt-core { fill: none; stroke: #eaf6ff; stroke-width: 0.8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 2px rgba(190,230,255,.8)); }
+@keyframes gbFrogBoltFlicker { from { opacity: .78; } to { opacity: 1; } }
+/* 买经验按钮:等级徽标 */
+.gb-xp-lv { margin-left: 4px; padding: 0 4px; border-radius: 6px; background: rgba(155, 89, 182, .28); color: #e3c6f5; font-size: 11px; line-height: 15px; display: inline-block; vertical-align: middle; }
+#gbXpBtn:disabled .gb-xp-lv { opacity: .55; }

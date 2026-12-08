@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -32,14 +32,14 @@
             <button id="trainingBtn">训练营</button>
             <button id="aiBattleBtn">人机对战</button>
             <button id="onlineBtn">联机对战</button>
-            <button id="gbBtn">金铲铲</button>
+            <button id="gbBtn">全产产</button>
                     </div>
         <button id="modeBackBtn" class="back-btn-mode">返回</button>
     </div>
 
-    <!-- 金铲铲模式入口 -->
+    <!-- 全产产模式入口 -->
     <div id="gbModeScreen" class="screen hidden">
-        <h1>金铲铲</h1>
+        <h1>全产产</h1>
         <p style="color:#bdc3c7;font-size:14px;margin:-6px 0 14px;">双方同时布阵 · 三合一升星 · 英雄阵亡即败</p>
         <div class="buttons">
             <button id="gbPveBtn">人机模式</button>
@@ -65,9 +65,9 @@
     <!-- 联机暂未开放提示 -->
     <div id="gbPvpTip" class="modal hidden">
         <div class="modal-content" style="max-width:420px;">
-            <h3>联机版金铲铲</h3>
+            <h3>联机版全产产</h3>
             <p style="font-size:14px;line-height:1.7;color:#2c3e50;">联机需要服务器同步双方布阵与战斗判定,当前版本先开放人机模式。</p>
-            <p style="font-size:13px;color:#7f8c8d;">可以先体验一次完整的金铲铲对局。</p>
+            <p style="font-size:13px;color:#7f8c8d;">可以先体验一次完整的全产产对局。</p>
             <button id="gbPvpGoBtn" style="margin-right:8px;">先进人机试玩</button>
             <button id="gbPvpTipClose">知道了</button>
         </div>
@@ -187,7 +187,7 @@
             <div class="sort-bar">
                 <button id="sortByCostBtn" class="sort-btn active">按费用</button>
                 <button id="sortByRarityBtn" class="sort-btn">按稀有度</button>
-                <button id="sortByGbBtn" class="sort-btn">金铲铲卡池</button>
+                <button id="sortByGbBtn" class="sort-btn">全产产卡池</button>
                 <span id="totalCardCount" class="total-card-count">总卡数：0</span>
             </div>
             <div class="gb-pool-tabs hidden" id="gbPoolTabs">
@@ -321,7 +321,7 @@
         </symbol>
     </svg>
 
-    <!-- 金铲铲面板 -->
+    <!-- 全产产面板 -->
     <div id="gbPanel" class="hidden">
         <div class="gb-pane gb-pane-top">
             <div class="gb-top">
@@ -335,12 +335,13 @@
             </div>
             <div class="gb-traits" id="gbTraits"></div>
             <div class="gb-items-wrap">
-                <div class="gb-pane-title gb-items-title">装备台 <span class="gb-pane-hint">拖到棋子身上装备</span></div>
+                <div class="gb-pane-title gb-items-title">装备台 <span class="gb-pane-hint">拖到棋子身上装备(战斗中也可)</span></div>
                 <div class="gb-items" id="gbItems"></div>
             </div>
             <div class="gb-shop" id="gbShop"></div>
             <div class="gb-actions">
                 <button id="gbRefreshBtn">刷新 <svg class="gb-coin" viewBox="0 0 24 24" aria-hidden="true"><use href="#gbCoinIcon"/></svg>1</button>
+<button id="gbXpBtn" title="买经验:等级越高,商店越容易刷出你场上/上阵台上的单位(每级 +3%)">买经验 <svg class="gb-coin" viewBox="0 0 24 24" aria-hidden="true"><use href="#gbCoinIcon"/></svg>4<span id="gbXpLv" class="gb-xp-lv">Lv.1</span></button>
                 <button id="gbReadyBtn">开始战斗</button>
             </div>
         </div>
@@ -350,7 +351,7 @@
         </div>
     </div>
 
-    <!-- 金铲铲结算 -->
+    <!-- 全产产结算 -->
     <div id="gbResult" class="modal hidden">
         <div class="modal-content" style="max-width:360px;text-align:center;">
             <h2 id="gbResultTitle">胜利!</h2>
@@ -583,6 +584,14 @@
             <h3>夏尔2c · 技能</h3>
             <button id="charSkill1Btn" class="skill-btn">75mm M1897野战炮</button>
             <button id="closeChar2cModal" class="close-btn">关闭</button>
+        </div>
+    </div>
+
+    <div id="heliModal" class="modal hidden">
+        <div class="modal-content">
+            <h3>蓝鹰直升机 · 技能</h3>
+            <button id="heliSkill1Btn" class="skill-btn">双发火箭弹 (2/2)</button>
+            <button id="closeHeliModal" class="close-btn">关闭</button>
         </div>
     </div>
 

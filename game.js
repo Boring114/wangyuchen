@@ -1,4 +1,4 @@
-﻿let cellW = 30; let cellH = 26;   // 金铲铲棋盘格更大(48px),进入铲铲时会改成实际格子尺寸
+let cellW = 30; let cellH = 26;   // 全产产棋盘格更大(48px),进入铲铲时会改成实际格子尺寸
 const BOARD_ROWS = 28;
 const BOARD_COLS = 24;
 
@@ -229,7 +229,7 @@ const cardLibrary = [
         attackRange: 99,
         cost: 8,
         artwork: 'electric-pea',
-        description: "至尊平a,闪电连锁!",
+        description: "至尊平a,闪电连锁!每次攻击有概率额外散射 10 颗闪电球(大招),星级越高越容易触发:1/2/3 星 = 10%/20%/30%。",
         lineAttack: true,
         chainRange: 5,
         chainDamage: 2,
@@ -490,7 +490,7 @@ const cardLibrary = [
         attackRange: 2,
         cost: 7,
         artwork: 'pekka',
-        description: '觉醒的大皮卡!击杀敌人时回复3点生命,可超出上限,最多超过上限6点。',
+        description: '觉醒的大皮卡!击杀敌人时回复3点生命,可超出上限,最多超过上限6点。(全产产:一星回 6 点、二星 10 点、三星 20 点,上限同步抬高;三星额外 +3 攻击力)',
         pekkaHeal: true
     },
     {
@@ -809,7 +809,7 @@ const cardLibrary = [
         cost: 9,
         artwork: 'super_knight',
         superKnight: true,
-        description: '部署时对3×3范围敌人造成4伤并击退1格(霸体免疫)。攻击为范围攻击(目标+左右+后方4格),目标被击退4格。敌人距离3-5格时跃击:跳砸4伤,前方2×3敌人击退1格(霸体免疫)。每回合可攻击两次。'
+        description: '部署时对3×3范围敌人造成4伤并击退1格(霸体免疫)。攻击为范围攻击(目标+左右+后方4格),目标被击退4格。敌人距离3-5格时跃击:跳砸4伤,前方2×3敌人击退1格(霸体免疫)。每回合可攻击两次(全产产:不限次数,按自身攻速出手)。'
     },
     {
         id: 'heal_fairy',
@@ -890,7 +890,7 @@ const cardLibrary = [
         cost: 8,
         artwork: 'royal_guard',
         royalGuard: true,
-        description: '部署6个皇家卫兵(横向排列,每两个间隔1格)。每个卫兵6血/3攻/移动5/攻击距离2,自带抵御3伤的护盾(破盾前本体不受伤害)。一回合内移动≥3格进入冲锋状态,伤害翻倍。'
+        description: '部署6个皇家卫兵(横向排列,每两个间隔1格)。每个卫兵6血/3攻/移动5/攻击距离2,自带抵御3伤的护盾(破盾前本体不受伤害)。一回合内移动≥3格进入冲锋状态,伤害翻倍。(全产产:每个卫兵数值 = 卡面金铲铲数值,随星级提升;整张卡结算只算 1 人口,出售时一次卖光)'
     },
     {
         id: 'prince',
@@ -900,7 +900,7 @@ const cardLibrary = [
         hp: 5,
         armor: 0,
         moveRange: 5,
-        attackRange: 6,
+        attackRange: 7,
         cost: 4,
         artwork: 'prince',
         prince: true,
@@ -959,7 +959,7 @@ const cardLibrary = [
         cost: 14,
         artwork: 'beauty_vine',
         beautyVine: true,
-        description: '不可移动。为大本营承担所有伤害;场上有多株时,按出现顺序依次承担。'
+        description: '不可移动。为大本营承担所有伤害;场上有多株时,按出现顺序依次承担。全产产模式:替全体队友承受伤害(敌人打队友的伤害全部优先打在本体上);三星时自身额外免伤 25%。'
     },
     {
         id: 'bee_medic',
@@ -976,7 +976,7 @@ const cardLibrary = [
         heroDeployText: '新年快乐！',
         heroDeployColor: '#f1c40f',
         heroDeployDuration: 2000,
-        description: '双击显示技能栏:激素枪(2伤穿1/射程4,可奶友军3血并持续3回合回1)/蜂巢烟雾弹(8格内5×5烟雾,挡敌视野;激素枪打中烟内友军变绿色治疗烟)/烟幕(前方5×13大片烟雾)/专业救援(复活上回合阵亡友军,30%血)。'
+        description: '双击显示技能栏:激素枪(2伤穿1/射程4,可奶友军3血并持续3回合回1)/蜂巢烟雾弹(8格内5×5烟雾,挡敌视野;激素枪打中烟内友军变绿色治疗烟)/烟幕(前方5×13大片烟雾)/专业救援(复活上回合阵亡友军,30%血)。(全产产:激素枪优先治疗损失≥5血的队友,4秒内每秒回4血;伤4穿1。二星伤7回7/秒,三星伤9回9/秒且可存6根,激素枪每根8秒充能,一星可存3根)'
     },
     {
         id: 'nurse_giant',
@@ -1503,7 +1503,7 @@ const cardLibrary = [
         balloon: true,
         flying: true,
         hero: true,
-        description: '金卡·空中单位。只能攻击建筑单位和大本营。死亡后3×3敌军3伤(金铲铲:亡语改为原地留炸弹,3秒后爆炸)。周围4格内有敌人时双击:从气球上下来一个骷髅(血3攻3攻距2移3),骷髅自动俯冲向距离气球最近的单位(含建筑)造成3伤(不触发反击),随后可普攻(普攻会触发反击),骷髅不能对空。每只气球兵全局只能召唤一次。'
+        description: '金卡·空中单位。只能攻击建筑单位和大本营。死亡后3×3敌军3伤(全产产:亡语改为原地留炸弹,3秒后爆炸)。周围4格内有敌人时双击:从气球上下来一个骷髅(血3攻3攻距2移3),骷髅自动俯冲向距离气球最近的单位(含建筑)造成3伤(不触发反击),随后可普攻(普攻会触发反击),骷髅不能对空。每只气球兵全局只能召唤一次。'
     },
     {
         id: 'shangbole',
@@ -1635,6 +1635,36 @@ const cardLibrary = [
         description: '蓝卡。空中单位,攻1/血7/攻距4/移4。只能攻击建筑单位(含大本营),子弹为绿色圆球。'
     },
     {
+        id: 'scp049',
+        rarity: 'diamond',
+        name: 'SCP-049',
+        attack: 9999,
+        hp: 9999,
+        armor: 0,
+        moveRange: 5,
+        attackRange: 2,
+        cost: 5,
+        artwork: 'scp049',
+        gbOnly: true,
+        scp049: true,
+        description: '全产产专属。SCP-049「疫医」:血量与攻击无限,不死之身;近战,攻距2格,可对空,移速与觉醒吹箭哥布林一致(5)。每回合击杀的名额随星级提升:1/2/3 星可击杀 1/2/3 名敌方单位,优先挑平均数值(生命+攻击)/2 最高者,且不碰召唤物与亲卫队;击杀后3秒将其复活为己方单位(保留全部能力,生命与攻击 ×1.5,回合结束归位),名额用完就走到己方英雄旁待命。若049是这一回合本方唯一剩余的单位,判对方赢下这一回合。'
+    },
+    {
+        id: 'thunder_frog',
+        rarity: 'purple',
+        name: '雷电蛙',
+        attack: 4,
+        hp: 16,
+        armor: 0,
+        moveRange: 6,
+        attackRange: 6,
+        cost: 3,
+        artwork: 'thunder-frog',
+        gbOnly: true,
+        thunderFrog: true,
+        description: '紫卡。全产产专属。攻4/血16/攻距6格/移速6(与马斑一致),可对空。攻击时向目标左右各送出一颗黄色光球(间隔0.5秒),由两颗光球与自身围成的三角区域内的所有敌人受到等同于攻击力的伤害;光球停留0.5秒后飞回,随后可再次攻击。'
+    },
+    {
         id: 'night_witch',
         rarity: 'purple',
         name: '暗夜女巫',
@@ -1645,7 +1675,7 @@ const cardLibrary = [
         cost: 4,
         artwork: 'night_witch',
         nightWitch: true,
-        description: '紫卡。攻3/血6/攻距3/移4,不可对空。每个己方回合结束时在左右各召唤1只蝙蝠;阵亡时在上下左右各召唤1只蝙蝠。蝙蝠:空中,攻1/血1/攻距1(含斜向)/移7。'
+        description: '紫卡。攻3/血6/攻距3/移4,不可对空。每个己方回合结束时召唤蝙蝠(空中,攻1/血3/攻距1含斜向/移7):一星1只、二星2只、三星4只,蝙蝠星级跟随女巫,星级越高越强。阵亡时再按当前星级数量在周身召唤一次蝙蝠(普通模式为上下左右4只)。'
     },
     {
         id: 'warlord',
@@ -1686,7 +1716,7 @@ const cardLibrary = [
         rarity: 'purple',
         witch: true,
         splashRadius: 1,
-        description: '攻击附带3×3溅射。每个己方回合开始时,在上下左右各召唤1个骷髅(攻1/血1/攻距1/移动9)。召唤的骷髅死亡时,女巫回复2点生命,可超过上限最多6点。'
+        description: '攻击附带3×3溅射。每个己方回合开始时召唤骷髅(攻1/血3/攻距1/移动9):一星左右各1个、二星4个、三星6个,骷髅星级跟随女巫,星级越高越强。召唤的骷髅死亡时,女巫回复2点生命,可超过上限最多6点。'
     },
     {
         id: 'princess',
@@ -1788,7 +1818,7 @@ const cardLibrary = [
         artwork: 'char2c',
         rarity: 'gold',
         char2c: true,
-        description: '金卡。一回合可攻击4次。双击技能栏:75mm M1897野战炮,选8格内任意格(含友方/敌方/空格),炮弹爆炸造成4点伤害(穿甲3)并溅射5×5。'
+        description: '金卡。一回合可攻击4次(全产产:1.5 秒攻击一次,不限次数)。双击技能栏:75mm M1897野战炮,选8格内任意格(含友方/敌方/空格),炮弹爆炸造成4点伤害(穿甲3)并溅射5×5。'
     },
     {
         id: 'kamikaze',
@@ -1922,6 +1952,22 @@ const cardLibrary = [
         artwork: 'three_musketeers',
         threeMusketeers: true,
         description: '紫卡。部署时拆成三名火枪手:②号落在部署格,①号在其左下、③号在其右下(位置被占则就近部署)。每人攻击3/攻距5/移4/血6,远程发射黑色圆形子弹;敌人贴身1格(含斜向)时改用近战攻击,伤害4。三人每回合各可攻击一次。'
+    },
+    {
+        id: 'blue_eagle_heli',
+        rarity: 'gold',
+        name: '蓝鹰直升机',
+        attack: 3,
+        hp: 7,
+        armor: 1,
+        moveRange: 8,
+        attackRange: 4,
+        cost: 11,
+        artwork: 'blue_eagle_heli',
+        flying: true,
+        heliRockets: true,
+        gbTraits: ['airforce', 'sharpshooter', 'firepower', 'monster', 'tank'],
+        description: '空中单位。攻3/血7/甲1/移8/攻距4。双击打开技能栏:双发火箭弹,每回合可用2次,选6格内的一个敌人发射火箭弹,对目标及其周围3×3造成4点伤害(穿甲1)。(全产产:费用5,一星攻3/血30,攻距5,移速与马斑相同,攻速1.5秒一次,火箭弹每5秒一发且伤害随星级提升,三星一次放两枚)'
     }];
 
 // 卡牌按费用从低到高排序(新增卡也自动排进去)
@@ -2187,6 +2233,8 @@ counterBurn: card.counterBurn || false,
         kaiUltAttack: card.kaiUltAttack || 0,
         kaiUltArmor: card.kaiUltArmor || 0,
         kaiUltHp: card.kaiUltHp || 0,
+        thunderFrog: card.thunderFrog || false,
+        scp049: card.scp049 || false,
         lineAttack: card.lineAttack || false,
         chainRange: card.chainRange || 0,
         chainDamage: card.chainDamage || 0,
@@ -2397,7 +2445,7 @@ function handleCellClick(e) {
     }
 
     // 技能框打开时点击棋盘:关闭技能框并忽略本次点击(避免误触部署弹窗)
-    const skillModals = ['deepBlueSkillModal', 'lvbuSkillModal', 'yoggSkillModal', 'guySkillModal', 'shangboleSkillModal', 'sasukeSkillModal', 'painSkillModal', 'madaraSkillModal', 'kamikazeModal', 'heroSkillModal','doriaSkillModal', 'doriaSkillModal', 'beeMedicModal', 'zeppelinModal', 'hashiramaModal', 'haiyueModal', 'yangjianModal', 'taiyiModal', 'gabrielModal','agentSkillModal', 'stormDragonModal', 'josephModal', 'char2cModal'];
+    const skillModals = ['deepBlueSkillModal', 'lvbuSkillModal', 'yoggSkillModal', 'guySkillModal', 'shangboleSkillModal', 'sasukeSkillModal', 'painSkillModal', 'madaraSkillModal', 'kamikazeModal', 'heroSkillModal','doriaSkillModal', 'doriaSkillModal', 'beeMedicModal', 'zeppelinModal', 'hashiramaModal', 'haiyueModal', 'yangjianModal', 'taiyiModal', 'gabrielModal','agentSkillModal', 'stormDragonModal', 'josephModal', 'char2cModal','heliModal'];
     for (const id of skillModals) {
         const m = document.getElementById(id);
         if (m && !m.classList.contains('hidden')) {
@@ -2816,6 +2864,19 @@ function handleCellClick(e) {
         cu._charSkillMode = false;
         if (cell.classList.contains('pierce-target')) fireCharShell(cu, row, col);
         else { clearHighlights(); gameState.selectedUnit = null; }
+        return;
+    }
+    // 蓝鹰直升机 火箭弹:选6格内敌人
+    if (gameState.selectedUnit && gameState.selectedUnit.heliRockets && gameState.selectedUnit._heliRocketMode) {
+        const hu = gameState.selectedUnit;
+        const te = gameState.units.find(u => u.row === row && u.col === col && u.team !== hu.team && !u.ghost && !u._removing && !u.building);
+        if (te && cell.classList.contains('sasuke-ult-target')) {
+            fireHeliRocket(hu, te);
+        } else {
+            hu._heliRocketMode = false;
+            clearHighlights();
+            gameState.selectedUnit = null;
+        }
         return;
     }
     // 科迪琉斯 暗影世界:选6格内敌人
@@ -3551,6 +3612,11 @@ if (clickedUnit.gabriel && clickedUnit === gameState.selectedUnit) {
             openDeepBlueSkillModal(clickedUnit);
             return;
         }
+        // 蓝鹰直升机:双击弹技能栏(双发火箭弹)
+        if (clickedUnit.heliRockets && clickedUnit === gameState.selectedUnit) {
+            openHeliModal(clickedUnit);
+            return;
+        }
         // 精英气球兵:周围4格内有敌人时双击召唤骷髅(每只气球兵全局一次)
         if (clickedUnit.balloon && clickedUnit === gameState.selectedUnit && !clickedUnit._skullUsed) {
             const hasEnemy4 = gameState.units.some(e => e.team !== clickedUnit.team && !e.ghost && Math.max(Math.abs(e.row - clickedUnit.row), Math.abs(e.col - clickedUnit.col)) <= 4);
@@ -3739,7 +3805,7 @@ function showActionMode(unit) {
         for (let r = 0; r < BOARD_ROWS; r++) {
             for (let c = 0; c < BOARD_COLS; c++) {
                 const _cell = gameState.board[r] && gameState.board[r][c];
-                if (!_cell) continue;   // 金铲铲的棋盘比普通模式小,外层循环不能越界
+                if (!_cell) continue;   // 全产产的棋盘比普通模式小,外层循环不能越界
                 if (unit.team === 'red' && isBlueBase(r, c)) _cell.classList.add('attackable');
                 if (unit.team === 'blue' && isRedBase(r, c)) _cell.classList.add('attackable');
             }
@@ -3768,7 +3834,7 @@ function showActionMode(unit) {
         // 技能未用完:不显示攻击
     } else if (unit.princess && princessCharging(unit)) {
         // 觉醒公主:蓄力回合不显示攻击范围
-    } else if (!gameState.attackedUnits.has(unit.id) || (unit.tankSpawn && (unit.demuAttacksUsed||0) < (unit.demuBonusAttacks||0)) || (unit.erin && (unit.erinSkillActive ? (unit.erinSkillAttacks||0) > 0 : (unit.erinAttacksUsed||0) < 2)) || (unit.blowdart && (unit.blowdartAttacksUsed||0) < 2) || (unit.char2c && (unit._char2cAttacks||0) < 4) || (unit.supportTank && (unit._tankAttacks||0) < 3) || (unit.prince && (unit._princeAttacks||0) < princeMaxAttacks(unit)) || (unit.yangjian && unit._yjBonusAttack)) {
+    } else if (!gameState.attackedUnits.has(unit.id) || (unit.tankSpawn && (unit.demuAttacksUsed||0) < (unit.demuBonusAttacks||0)) || (unit.erin && (unit.erinSkillActive ? (unit.erinSkillAttacks||0) > 0 : (unit.erinAttacksUsed||0) < 2)) || (unit.blowdart && (unit.blowdartAttacksUsed||0) < 2) || (unit.char2c && (unit._char2cAttacks||0) < 4) || (unit.supportTank && !gameState.gbMode && (unit._tankAttacks||0) < 3) || (unit.prince && (unit._princeAttacks||0) < princeMaxAttacks(unit)) || (unit.yangjian && unit._yjBonusAttack)) {
         // 铠飞镖攻击时使用飞镖射程
         if (unit.kaiShurikenRange && unit.kaiAttacks >= 1) {
             const orig = unit.attackRange;
@@ -3831,7 +3897,7 @@ function showMovableRange(unit) {
 // 对空判定:飞行单位恒可对空;白名单含植物人(骷髅军团不在白名单,不能对空)
 function canHitAirUnit(unit) {
     if (unit.flying) return true;
-    return ['musketeer','saeed','warden_gherros','cattail','electric_pea','reynolds','reynolds_jackson','pain_tendo','lightning_dragon','asala_flamer','gale','demulan','hashirama','doom_shroom','crazy_cannon','yogg','yogg_saron','yogg_fate','guy_death_gate','pierce','deep_blue','shangbole','inferno_tower','ice_sprite','leisi','erin','blowdart_goblin','tesla','heal_fairy','prince','little_snowflake','ice_shooter','bee_medic','eagle_artillery','cordelius','grand_wizard','haiyue','princess','witch','gabriel','warlord','cyber_agent','doria','kiwi','lightning_sprite','three_musketeers'].includes(unit.cardId);
+    return ['musketeer','saeed','warden_gherros','cattail','electric_pea','reynolds','reynolds_jackson','pain_tendo','lightning_dragon','asala_flamer','gale','demulan','hashirama','doom_shroom','crazy_cannon','yogg','yogg_saron','yogg_fate','guy_death_gate','pierce','deep_blue','shangbole','inferno_tower','ice_sprite','leisi','erin','blowdart_goblin','tesla','heal_fairy','prince','little_snowflake','ice_shooter','bee_medic','eagle_artillery','cordelius','grand_wizard','haiyue','princess','witch','gabriel','warlord','cyber_agent','doria','kiwi','lightning_sprite','three_musketeers','scp049','thunder_frog'].includes(unit.cardId);
 }
 
 // 显示可攻击目标
@@ -4316,7 +4382,7 @@ function showBluePillar(attacker) {
     }
 }
 // 树界降临:常驻大树缠绕特效(随定身解除而消失)
-// 树木缠绕:普通模式按回合结算;金铲铲里没有回合切换,固定束缚 3 秒(不能移动/攻击/反击)
+// 树木缠绕:普通模式按回合结算;全产产里没有回合切换,固定束缚 3 秒(不能移动/攻击/反击)
 function applyTreeBind(unit, turns, noStun) {
     if (!unit || unit._removing || unit.ghost) return false;
     if (unit.yangjian && unit._yjTransformed) return false;   // 杨戬法天象地:霸体不吃缠绕
@@ -4572,7 +4638,7 @@ function showMissile(m) {
 
 // 部署生效效果:金卡台词/沙尘暴/召唤类(玩家与AI共用)
 function runDeployEffects(unit) {
-    // 同一个单位不能重复触发战吼:金铲铲里拖回上阵台再放上来、或同格重绘,都不能白嫖永久加成
+    // 同一个单位不能重复触发战吼:全产产里拖回上阵台再放上来、或同格重绘,都不能白嫖永久加成
     if (!unit) return;
     if (unit._deployDone) return;
     unit._deployDone = true;
@@ -4583,17 +4649,16 @@ function runDeployEffects(unit) {
         _firstDeploy = !gameState._gbDeployDone[unit._gbKey];
         if (_firstDeploy) gameState._gbDeployDone[unit._gbKey] = true;
     }
-    // 不是第一次上场:只补召唤物(亲卫队/战车/骷髅海),战吼等一次性效果不再触发
-    if (!_firstDeploy) { gbDeploySummonEffects(unit); return; }
-    // 星际军阀:全场友军+1攻+1血,并永久强化己方手牌(非法术)
-    if (unit.warlord) applyWarlordBuff(unit);
+    // ==== 拆分型卡:特勤组 / 三个火枪手 / 精英哥布林 ====
+    // 本体在部署时被拆掉,棋盘上不留单位,所以每回合重新上场都得再拆一次;
+    // 放在「只触发一次」判断之前,否则第二次上场只会摆一个空壳本体
     // 加速部队特勤组:4名特勤兵(3×3四角)+中央支援战车
     if (unit.specSquad) {
         // 先移除本体(数据+图标),腾出左上角格子再召唤
         const _sc = gameState.board[unit.row] && gameState.board[unit.row][unit.col];
         if (_sc) _sc.querySelectorAll('.unit').forEach(el => el.remove());
         gameState.units = gameState.units.filter(u => u.id !== unit.id);
-        spawnSpecSquad(unit.row, unit.col, unit.team);
+        spawnSpecSquad(unit.row, unit.col, unit.team, unit._gbStar || 1, unit._gbKey || null);
         return;
     }
     // 三个火枪手:拆成 ①②③ 三人(②在部署格)
@@ -4601,13 +4666,8 @@ function runDeployEffects(unit) {
         const _mc = gameState.board[unit.row] && gameState.board[unit.row][unit.col];
         if (_mc) _mc.querySelectorAll(".unit").forEach(el => el.remove());
         gameState.units = gameState.units.filter(u => u.id !== unit.id);
-        spawnThreeMusketeers(unit.row, unit.col, unit.team);
+        spawnThreeMusketeers(unit.row, unit.col, unit.team, unit._gbKey || null, unit._gbStar || 1);
         return;
-    }
-    // 脑机特工:附带 H47 / H800
-    if (unit.cyberAgent && unit._agentTier === 1000) {
-        spawnCyberAgents(unit);
-        showAgentDeployLine(unit);
     }
     // 精英哥布林:通过任何登场路径都拆成2×2小队(本体不保留)
     if (unit.goblinSquad) {
@@ -4615,8 +4675,28 @@ function runDeployEffects(unit) {
         const e0 = c0 ? c0.querySelector('.unit') : null;
         if (e0) e0.remove();
         gameState.units = gameState.units.filter(u => u.id !== unit.id);
-        spawnGoblinSquad(unit.row, unit.col, unit.team);
+        spawnGoblinSquad(unit.row, unit.col, unit.team, null,
+            (gameState.gbMode && typeof window.gbSquadStats === 'function') ? window.gbSquadStats(unit) : null,
+            unit._gbKey || null, unit._gbStar || 1);
         return;
+    }
+    // 觉醒皇家卫队:通过任何登场路径都拆成 6 个横向卫兵(本体不保留)
+    if (unit.royalGuard && !unit._royalSplit) {
+        unit._royalSplit = true;
+        const _rc = gameState.board[unit.row] && gameState.board[unit.row][unit.col];
+        if (_rc) _rc.querySelectorAll('.unit').forEach(el => el.remove());
+        gameState.units = gameState.units.filter(u => u.id !== unit.id);
+        spawnRoyalGuards(unit);
+        return;
+    }
+    // 不是第一次上场:只补召唤物(亲卫队/战车/骷髅海),战吼等一次性效果不再触发
+    if (!_firstDeploy) { gbDeploySummonEffects(unit); return; }
+    // 星际军阀:全场友军+1攻+1血,并永久强化己方手牌(非法术)
+    if (unit.warlord) applyWarlordBuff(unit);
+    // 脑机特工:附带 H47 / H800
+    if (unit.cyberAgent && unit._agentTier === 1000) {
+        spawnCyberAgents(unit);
+        showAgentDeployLine(unit);
     }
     // 金卡登场特效
     if (unit.hero) {
@@ -4718,12 +4798,12 @@ function runDeployEffects(unit) {
 }
 
 // 召唤类登场效果:亲卫队 / 战车 / 骷髅海。
-// 这些是「本次布阵」的随从,金铲铲每回合重新上场都要重新召唤;
+// 这些是「本次布阵」的随从,全产产每回合重新上场都要重新召唤;
 // 不能和战吼那种「整局只算一次」的去重走同一道门槛。
 function gbDeploySummonEffects(unit) {
     if (!unit) return;
     const ownerKey = unit._gbKey || unit._gbAiKey || null;
-    // 德穆兰战车(金铲铲里只允许召唤一辆)
+    // 德穆兰战车(全产产里只允许召唤一辆)
     if (unit.tankSpawn) {
         var _tankMax = gameState.gbMode ? 1 : 2;
         var _tankNum = 0;
@@ -4740,7 +4820,7 @@ function gbDeploySummonEffects(unit) {
     if (unit.summon) summonWardenGuards(unit);
     // 雷斯亲卫队
     if (unit.leisiSpawn) summonLeisiGuards(unit);
-    // 觉醒骷髅海(已在金铲铲卡池黑名单 GB_BANNED 里,只有普通模式会进到这里)
+    // 觉醒骷髅海(已在全产产卡池黑名单 GB_BANNED 里,只有普通模式会进到这里)
     if (unit.skullArmy) spawnSkullArmy(unit);
 }
 
@@ -4801,7 +4881,7 @@ function fateHand(unit) {
 
 // 2. 血肉诅咒:从卡牌库随机3个非法术卡下在己方半场(效果保留)
 function fateFlesh(unit) {
-    const pool = cardLibrary.filter(c => !c.spell && !c.trainingOnly && !c.dirtyRat);
+    const pool = cardLibrary.filter(c => !c.spell && !c.trainingOnly && !c.dirtyRat && !c.gbOnly);
     const team = unit.team;
     for (let i = 0; i < 3; i++) {
         if (!pool.length) break;
@@ -5115,6 +5195,7 @@ function deployUnit(row, col) {
     }
     // 觉醒皇家卫队:部署为6个横向卫兵(每两个间隔1格),本体不出现
     if (unit.royalGuard) {
+        unit._royalSplit = true;
         spawnRoyalGuards(unit);
         gameState.units = gameState.units.filter(u => u.id !== unit.id);
         return;
@@ -5151,7 +5232,7 @@ function unitSlideDuration(fromR, fromC, toR, toC) {
     const dist = Math.max(Math.abs(toR - fromR), Math.abs(toC - fromC));
     return Math.min(520, Math.max(180, 120 + dist * 55));
 }
-// 金铲铲棋盘带 3D 旋转和缩放,unit 上的 translate 会被放大/压缩,
+// 全产产棋盘带 3D 旋转和缩放,unit 上的 translate 会被放大/压缩,
 // 所以先用一次探针量出「本地 px → 屏幕 px」的横竖比例,平移动画才不会跑偏
 let _gbMoveK = null;
 function gbMoveK(el) {
@@ -5179,7 +5260,7 @@ function gbMoveK(el) {
     return k;
 }
 window.addEventListener('resize', () => { _gbMoveK = null; });
-// 金铲铲专用:按移速算时长的线性平移(可从上一段动画的当前位置无缝接续)
+// 全产产专用:按移速算时长的线性平移(可从上一段动画的当前位置无缝接续)
 function slideUnitSmooth(el, unit, fromR, fromC, prevRect) {
     if (!el || !unit) return;
     const nr = el.getBoundingClientRect();
@@ -5251,6 +5332,8 @@ function moveUnit(row, col) {
     }
 
     const unit = gameState.selectedUnit;
+    // 全产产:神罗天征释放期间佩恩完全定身,任何路径都不能挪格子
+    if (gameState.gbMode && unit && unit._gbRootedUntil && Date.now() < unit._gbRootedUntil) return;
     if (gameState.shadow && gameState.shadow.active && (gameState.shadow.localView || gameState.shadow.view) === 'shadow') {
         if (gameState.currentTurn !== gameState.shadow.team) return;
         if (!unit.cordelius) return;
@@ -5307,7 +5390,7 @@ function moveUnit(row, col) {
 
     const unitElement = oldCell.querySelector('.unit');
     if (unitElement) {
-        // 金铲铲:记录移动前的视觉位置,用于按移速做连续平移
+        // 全产产:记录移动前的视觉位置,用于按移速做连续平移
         let _prevRect = null;
         if (gameState.gbMode && unit.moveRange) { try { _prevRect = unitElement.getBoundingClientRect(); } catch (e) {} }
         oldCell.removeChild(unitElement);
@@ -5358,7 +5441,7 @@ function moveUnit(row, col) {
             if (f.owner === unit.id) { f.row = unit.row; f.col = unit.col; }
         });
         renderIceFields();
-        // 金铲铲:冰场只跟随位置,不再每次移动都补冻(否则等于永久冰冻)
+        // 全产产:冰场只跟随位置,不再每次移动都补冻(否则等于永久冰冻)
         if (!gameState.gbMode) freezeEnemiesInIce(gameState.iceFields.find(f => f.owner === unit.id));
     }
     // 黑绝显现:附身队友一回合移动超5格(光晕加重,承受伤害)
@@ -5605,7 +5688,7 @@ setTimeout(() => { if (svg.parentNode) svg.remove(); }, 440);
 
 // 攻击单位
 // ===== 普攻子弹特效 =====
-// 金铲铲近战:图标冲上去撞一下目标,再快速回位(每次出手触发一次,频率自然跟着攻速走)
+// 全产产近战:图标冲上去撞一下目标,再快速回位(每次出手触发一次,频率自然跟着攻速走)
 // 用 margin 的 CSS transition 做位移:不受 transform(!important) 影响,也不会和平移动画打架
 function gbMeleeLungeFx(atk, target) {
     if (!atk || !target || !gameState || !gameState.gbMode) return;
@@ -5673,7 +5756,38 @@ function gbMeleeLungeFx(atk, target) {
     } catch (e) {}
 }
 
-// 金铲铲:渡鸦处决表现——图标飞到敌人头顶紧贴,斩杀后飞回原位
+// 天下无双冲撞命中:红色冲击环 + 碎片飞溅(不用 blur / mix-blend-mode,避免卡频)
+function gbMusouImpactFx(atk, target) {
+    try {
+        if (!atk || !target || !gameState || !gameState.gbMode) return;
+        const board = document.getElementById('gameBoard');
+        if (!board) return;
+        const cell = gameState.board[target.row] && gameState.board[target.row][target.col];
+        if (!cell) return;
+        const cx = cell.offsetLeft + cell.offsetWidth / 2;
+        const cy = cell.offsetTop + cell.offsetHeight / 2;
+        const ring = document.createElement('div');
+        ring.className = 'gb-musou-impact';
+        ring.style.left = cx + 'px';
+        ring.style.top = cy + 'px';
+        board.appendChild(ring);
+        for (let i = 0; i < 5; i++) {
+            const p = document.createElement('div');
+            p.className = 'gb-musou-spark';
+            const a = (-140 + Math.random() * 100) * Math.PI / 180;
+            const d = 22 + Math.random() * 26;
+            p.style.left = cx + 'px';
+            p.style.top = cy + 'px';
+            p.style.setProperty('--dx', (Math.cos(a) * d).toFixed(0) + 'px');
+            p.style.setProperty('--dy', (Math.sin(a) * d).toFixed(0) + 'px');
+            board.appendChild(p);
+            setTimeout(() => { if (p.parentNode) p.remove(); }, 480);
+        }
+        setTimeout(() => { if (ring.parentNode) ring.remove(); }, 460);
+    } catch (e) {}
+}
+
+// 全产产:渡鸦处决表现——图标飞到敌人头顶紧贴,斩杀后飞回原位
 function gbRavenDiveFx(atk, target, onKill) {
     try {
         if (!atk || !target || !gameState || !gameState.gbMode) { if (onKill) onKill(); return; }
@@ -5718,7 +5832,7 @@ function gbRavenDiveFx(atk, target, onKill) {
     } catch (e) { try { if (onKill) onKill(); } catch (e2) {} }
 }
 
-// 单位是否属于「只会近战」名单(金铲铲)
+// 单位是否属于「只会近战」名单(全产产)
 function gbIsContactUnit(u) {
     return !!(u && gameState && gameState.gbMode && (u.cardId in GB_CONTACT_ONLY || u.artwork in GB_CONTACT_ONLY));
 }
@@ -5734,23 +5848,23 @@ function fireOwnAttackFx(atk, target) {
     return false;
 }
 
-// 金铲铲:出手表现强制表(按需求逐个指定,不自动推断)
+// 全产产:出手表现强制表(按需求逐个指定,不自动推断)
 // 只会近战:不管攻距多少都用冲撞,永远不打子弹
 // 攻击距离 2 且没有专属弹道的一律是近战单位 => 只撞击(精英气球兵有自己的炸弹特效,不在这里)
 const GB_CONTACT_ONLY = { cavalry: 1, night_witch: 1, supernova_giant: 1, beauty_vine: 1, ice_sprite: 1, dirty_rat: 1, lightning_sprite: 1, heal_fairy: 1, hog_rider: 1, elite_goblin: 1, patroller: 1, fisherman: 1, elite_ice: 1, elite_knight: 1, winter_squash: 1, golem: 1, skeleton_giant: 1, big_pekka: 1, snow_monster: 1, royal_guard: 1, sasuke_susanoo: 1, mirror: 1, super_knight: 1, yangjian: 1, pain_tendo: 1, factory_manager: 1, black_zetsu: 1, crog: 1, yogg_fate: 1, joseph: 1, hashirama: 1, guy_death_gate: 1, storm_dragon: 1 };
 // 只靠自己的专属特效出手(金箍棒/豌豆/龙息/塔火):不打通用子弹,也不冲撞
 const GB_NO_HIT_FX = { kiwi: 1, electric_pea: 1, lightning_dragon: 1, inferno_tower: 1, eagle_artillery: 1 };
 function bulletStyleFor(attacker) {
-    // 金铲铲:精英气球兵改成从图标上扔炸弹
+    // 全产产:精英气球兵改成从图标上扔炸弹
     if (attacker.balloon && gameState.gbMode) return 'bomb';
     const id = attacker.cardId;
     const art = attacker.artwork;
     if (id === 'tesla') return 'tesla';
-    // 金铲铲:轻型坦克打黑色炮弹
+    // 全产产:轻型坦克打黑色炮弹
     if (gameState.gbMode && id === 'light_tank') return 'blackshell';
-    // 金铲铲:战车(德穆兰战车 / 支援战车)打黑色子弹
+    // 全产产:战车(德穆兰战车 / 支援战车)打黑色子弹
     if (gameState.gbMode && (attacker.tank || attacker.supportTank || art === 'tank')) return 'black';
-    // 金铲铲:逐个指定的弹道(艾琳黄弹,其余指定单位黑弹)
+    // 全产产:逐个指定的弹道(艾琳黄弹,其余指定单位黑弹)
     if (gameState.gbMode) {
         if (id === 'erin') return 'yellow';
         if (['shangbole', 'gabriel', 'demulan', 'raven', 'spec_squad', 'zeppelin'].includes(id)) return 'black';
@@ -5789,7 +5903,7 @@ function fxAnchorPoint(unit, row, col) {
     let br = null;
     try { br = board.getBoundingClientRect(); } catch (e) { return fallback; }
     if (!br || !br.width) return fallback;
-    // 只能用"屏幕尺寸/布局尺寸"分别算横向和纵向的缩放:金铲铲场景下棋盘被
+    // 只能用"屏幕尺寸/布局尺寸"分别算横向和纵向的缩放:全产产场景下棋盘被
     // rotateX 压扁,纵向缩放远小于横向,统一用一个 s 会把锚点抬到棋子上面几十像素
     const sc = boardScreenScale(board, br);
     let r = null;
@@ -5935,6 +6049,7 @@ function haiyueUnitEl(u) {
 function haiyueAddMark(target) {
     if (!target || target._removing || target.currentHp <= 0) return;
     target._haiyueMarkTurns = 1;
+    if (gameState.gbMode) target._gbHaiyueMarkUntil = Date.now() + 8000;   // 全产产:印记 8 秒
     const el = haiyueUnitEl(target);
     if (el) el.classList.add('haiyue-marked');
     sendSkillFx('haiyueMark', null, target.row, target.col);
@@ -6374,6 +6489,8 @@ function yjTransform(u) {
     if (!u || u._yjTransformed) return;
     u._yjTransformed = true;
     u._yjTransformTurns = 2;
+    // 全产产没有回合推进:法天象地按秒算,固定 8 秒;普通模式仍按 2 个回合
+    u._gbYjUntil = (gameState && gameState.gbMode) ? Date.now() + 8000 : 0;
     u.maxHp = (u.maxHp || 0) + 4;
     u.currentHp = (u.currentHp || 0) + 4;
     u.attack = (u.attack || 0) + 2;
@@ -6391,6 +6508,7 @@ function yjRevert(u) {
     if (!u || !u._yjTransformed) return;
     u._yjTransformed = false;
     u._yjTransformTurns = 0;
+    u._gbYjUntil = 0;
     u.maxHp = Math.max(1, (u.maxHp || 4) - 4);
     u.currentHp = Math.min(u.currentHp, u.maxHp);
     u.attack = Math.max(0, (u.attack || 2) - 2);
@@ -6782,6 +6900,27 @@ function taiyiBombVisual(u, on) {
 function taiyiSkill1(u) {
     closeTaiyiSkillModal();
     if (!u || u._removing || u.currentHp <= 0) return;
+    // 全产产没有回合,改成「蓄力 3 秒后自动爆炸」
+    if (gameState.gbMode) {
+        if (u._tyS1Armed) return;               // 正在蓄力:等 3 秒自己炸
+        if ((u._tyS1Cd || 0) > 0) return;
+        u._tyS1Armed = true;
+        u._tyS1Power = 5;
+        taiyiBombVisual(u, true);
+        showHeroDeployText(u, '意外事故·蓄力', '#27ae60', 1200);
+        const _bid = (gameState._gbBattleId || 0);
+        try { clearTimeout(u._tyGbS1Timer); } catch (e) {}
+        u._tyGbS1Timer = setTimeout(function () {
+            const _bombOff = () => { if (u) { u._tyS1Armed = false; try { taiyiBombVisual(u, false); } catch (e) {} } };
+            if (!gameState.gbMode) return _bombOff();
+            if (!u || u._removing || u.currentHp <= 0) return _bombOff();
+            if ((gameState._gbBattleId || 0) !== _bid) return _bombOff();
+            u._tyS1Cd = 0;                      // 全产产不按回合算冷却,炸完直接重新蓄力
+            taiyiDetonate(u);
+        }, 3000);
+        try { if (typeof syncOnlineNow === 'function') syncOnlineNow(); } catch (e) {}
+        return;
+    }
     if (u._tyS1Armed) { taiyiDetonate(u); return; }
     if ((u._tyS1Cd || 0) > 0) return;
     u._tyS1Armed = true;
@@ -6910,9 +7049,58 @@ function taiyiGrab(u, t) {
         syncOnlineNow();
     }, 470);
 }
+// 7×7 绿色保护领域(普通模式按回合;全产产按 7 秒实时)
+function taiyiProtectField(u, on) {
+    const board = document.getElementById('gameBoard');
+    if (!board) return;
+    let field = document.getElementById('taiyiProtectField');
+    if (!on) { if (field) field.remove(); return; }
+    if (!field) {
+        field = document.createElement('div');
+        field.id = 'taiyiProtectField';
+        field.className = 'ty-protect-field';
+        board.appendChild(field);
+    }
+    field.style.width = (7 * cellW) + 'px';
+    field.style.height = (7 * cellH) + 'px';
+    field.style.left = ((u.col - 3) * cellW) + 'px';
+    field.style.top = ((u.row - 3) * cellH) + 'px';
+}
+
+// 全产产大招:没有回合,就是一个 7 秒实时窗口
+// 窗口内:队友死一个就复活一个(只限 1 个);太乙自己也占一个名额(这 7 秒内他死了也复活)
+const TAIYI_GB_ULT_MS = 7000;
+const TAIYI_GB_ULT_GAP_MS = 7000;
+function taiyiGbUlt(u) {
+    if (!u || u._removing || u.currentHp <= 0) return;
+    const now = Date.now();
+    if (now < (u._tyGbS3At || 0)) return;
+    u._tyGbS3At = now + TAIYI_GB_ULT_MS + TAIYI_GB_ULT_GAP_MS;
+    gameState.taiyiProtect = {
+        active: true,
+        gb: true,
+        ownerId: u.id,
+        team: u.team,
+        center: { row: u.row, col: u.col },
+        until: now + TAIYI_GB_ULT_MS,
+        allyLeft: 1,             // 一次只能复活一个队友
+        selfLeft: 1,             // 这 7 秒内自己也死了:也复活自己
+        allyRevivesLeft: 1
+    };
+    showHeroDeployText(u, '大变活人', '#27ae60', 1400);
+    try { taiyiProtectField(u, true); } catch (e) {}
+    try { clearTimeout(u._tyGbS3Timer); } catch (e) {}
+    u._tyGbS3Timer = setTimeout(function () {
+        const p = gameState.taiyiProtect;
+        if (p && p.gb && p.ownerId === u.id) { try { removeTaiyiProtect(); } catch (e) {} }
+    }, TAIYI_GB_ULT_MS);
+    try { if (typeof syncOnlineNow === 'function') syncOnlineNow(); } catch (e) {}
+}
+
 function taiyiSkill3(u) {
     closeTaiyiSkillModal();
     if (!u || u._removing || (u._tyS3Cd || 0) > 0) return;
+    if (gameState.gbMode) { taiyiGbUlt(u); return; }
     u._tyS3Cd = 3;
     gameState.taiyiProtect = {
         active: true,
@@ -6922,21 +7110,7 @@ function taiyiSkill3(u) {
         allyRevivesLeft: 3
     };
     showHeroDeployText(u, '大变活人', '#27ae60', 1400);
-    // 7×7 绿色保护领域
-    const board = document.getElementById('gameBoard');
-    if (board) {
-        let field = document.getElementById('taiyiProtectField');
-        if (!field) {
-            field = document.createElement('div');
-            field.id = 'taiyiProtectField';
-            field.className = 'ty-protect-field';
-            board.appendChild(field);
-        }
-        field.style.width = (7 * cellW) + 'px';
-        field.style.height = (7 * cellH) + 'px';
-        field.style.left = ((u.col - 3) * cellW) + 'px';
-        field.style.top = ((u.row - 3) * cellH) + 'px';
-    }
+    try { taiyiProtectField(u, true); } catch (e) {}
     syncOnlineNow();
 }
 function removeTaiyiProtect() {
@@ -6948,7 +7122,19 @@ function taiyiQueueRevive(unit) {
     const p = gameState.taiyiProtect;
     if (!p || !p.active || unit._taiyiRevived || unit._taiyiReviveQueued) return;
     const isOwner = unit.id === p.ownerId;
-    if (!isOwner) {
+    if (p.gb) {
+        // 全产产:7 秒实时窗口内有效;队友只能复活 1 个,太乙自己也占 1 个名额
+        if (p.until && Date.now() > p.until) return;
+        if (unit.team !== p.team) return;
+        if (isOwner) {
+            if (!p.selfLeft) return;
+            p.selfLeft = 0;
+        } else {
+            if (!p.allyLeft) return;
+            p.allyLeft = 0;
+            p.allyRevivesLeft = 0;
+        }
+    } else if (!isOwner) {
         if (unit.team !== p.team) return;
         if (Math.max(Math.abs(unit.row - p.center.row), Math.abs(unit.col - p.center.col)) > 3) return;
         if (p.allyRevivesLeft <= 0) return;
@@ -6962,7 +7148,10 @@ function taiyiQueueRevive(unit) {
         row: unit.row,
         col: unit.col,
         maxHp: unit.maxHp,
-        isOwner: isOwner
+        isOwner: isOwner,
+        // 全产产:复活要还原星级 / 装备,否则会变回一星裸卡
+        star: unit._gbStar || unit._gbParentStar || 1,
+        items: (unit._gbItems || []).slice()
     };
     unit._taiyiReviveQueued = true;
     setTimeout(() => {
@@ -6987,9 +7176,23 @@ function taiyiQueueRevive(unit) {
             }
         }
         if (!dest) return;
-        const nu = createUnitFromCard(cd, info.team, dest.row, dest.col);
+        let _card = cd;
+        try {
+            if (gameState.gbMode && info.star > 1 && window.__gbDebug && typeof window.__gbDebug.scaledCard === 'function') {
+                _card = window.__gbDebug.scaledCard(cd, info.star);
+            }
+        } catch (e) {}
+        const nu = createUnitFromCard(_card, info.team, dest.row, dest.col);
         nu.id = (info.cardId || 'revive') + '_taiyi_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        if (gameState.gbMode) {
+            nu._gbStar = info.star || 1;
+            try { if (typeof gbApplyCardAtkInterval === 'function') gbApplyCardAtkInterval(nu); } catch (e) {}
+            try { if (window.__gbDebug && typeof window.__gbDebug.cardTweaks === 'function') window.__gbDebug.cardTweaks(nu); } catch (e) {}
+        }
         nu.currentHp = info.isOwner ? nu.maxHp : Math.max(1, Math.ceil(nu.maxHp * 0.5));
+        if (gameState.gbMode && Array.isArray(info.items) && info.items.length) {
+            try { nu._gbItems = info.items.slice(); if (typeof gbApplyItemStats === 'function') gbApplyItemStats(nu); } catch (e) {}
+        }
         nu._revivedOnce = true;
         nu._taiyiRevived = true;
         noteFriendlyRevive(nu.team);
@@ -7034,7 +7237,7 @@ function createSkeletonBomb(unit, opts) {
     };
     gameState.skeletonBombs.push(b);
     renderSkeletonBombs();
-    // 金铲铲没有回合切换:炸弹 3 秒后自动引爆(跨回合的旧炸弹直接作废)
+    // 全产产没有回合切换:炸弹 3 秒后自动引爆(跨回合的旧炸弹直接作废)
     if (gameState.gbMode) {
         setTimeout(function () {
             try {
@@ -7089,7 +7292,7 @@ function explodeSkeletonBombs(team) {
 }
 
 
-// 单颗骷髅炸弹爆炸(金铲铲里到点自动炸;亡灵羁绊每档 +2 伤害)
+// 单颗骷髅炸弹爆炸(全产产里到点自动炸;亡灵羁绊每档 +2 伤害)
 function explodeOneSkeletonBomb(b, skipListUpdate) {
     if (!b) return;
     if (!skipListUpdate) {
@@ -7394,6 +7597,12 @@ function gbFire1(u, t) {
     showCritText(t.row, t.col, '震慑');
     if (t.currentHp <= 0) { removeUnit(t); clearHighlights(); gameState.selectedUnit = null; return; }
     t._blindedTurns = 1;
+    // 全产产没有回合切换,致盲必须按秒结束,否则单位会永久不出手
+    if (gameState.gbMode) {
+        let _bms = 4000;
+        try { if (typeof window.gbCcMs === 'function') _bms = window.gbCcMs(t, _bms); } catch (e) {}
+        t._gbBlindUntil = Date.now() + _bms;
+    }
     const el = gameState.board[t.row] && gameState.board[t.row][t.col] ? gameState.board[t.row][t.col].querySelector('.unit') : null;
     if (el) el.classList.add('gb-blinded');
     clearHighlights();
@@ -7614,8 +7823,8 @@ function attackUnit(target, skipBulletDelay) {
     }
     // 睡眠/麻醉/黑棒单位无法出手
     if (gameState.selectedUnit._asleep || gameState.selectedUnit._blackRod) return;
-    // 只能攻击建筑的单位(亡灵巨人等):非建筑目标一律无效
-    if (gameState.selectedUnit && gameState.selectedUnit.buildingOnly && target && !target.building) {
+    // 只能攻击建筑的单位(亡灵巨人等):非建筑目标一律无效(全产产没有建筑体系,放开)
+    if (!gameState.gbMode && gameState.selectedUnit && gameState.selectedUnit.buildingOnly && target && !target.building) {
         clearHighlights();
         gameState.selectedUnit = null;
         return;
@@ -7648,15 +7857,15 @@ function attackUnit(target, skipBulletDelay) {
         if (gameState.onlineMode && typeof onlineTeam !== 'undefined' && onlineTeam !== gameState.mirror.team) return;
         if (!attacker.joseph) return;
     }
-    // 觉醒公主:蓄力中不能攻击(金铲铲 8 秒实时 / 普通模式隔一个己方回合)
+    // 觉醒公主:蓄力中不能攻击(全产产 8 秒实时 / 普通模式隔一个己方回合)
     if (princessCharging(attacker)) {
-        // 金铲铲是自动出手:每拍都会走到这里,别每次弹字(会刷屏)
+        // 全产产是自动出手:每拍都会走到这里,别每次弹字(会刷屏)
         if (!gameState.gbMode) showHeroDeployText(attacker, '蓄力中', '#a55bff', 900);
         clearHighlights();
         gameState.selectedUnit = null;
         return;
     }
-    // === 处决:切比雪夫距离 ≤ executionRange 秒杀(金铲铲 7 秒冷却,不能连续斩) ===
+    // === 处决:切比雪夫距离 ≤ executionRange 秒杀(全产产 7 秒冷却,不能连续斩) ===
     if (attacker.executionRange) {
         const dist = Math.max(Math.abs(attacker.row - target.row), Math.abs(attacker.col - target.col));
         const _execReady = !gameState.gbMode || Date.now() >= (attacker._gbExecAt || 0);
@@ -7683,6 +7892,30 @@ function attackUnit(target, skipBulletDelay) {
             return;
         }
     }
+    // === 火力羁绊:攻击残血敌人直接斩杀(2/4/6 档 <20%/<25%/<35%),4 档起斩杀回复等量生命 ===
+    if (gameState.gbMode && (attacker._gbFireExecPct || 0) > 0 && target && !target._removing &&
+        target.currentHp > 0 && !target._gbHero && !target.heroUnit && !target.ghost) {
+        const _lowPct = target.currentHp / Math.max(1, target.maxHp || 1);
+        if (_lowPct < attacker._gbFireExecPct) {
+            const _execDmg = Math.max(1, Math.round(target.currentHp));
+            showCritText(target.row, target.col, '斩杀');
+            target.currentHp = 0;
+            try { removeUnit(target); } catch (e) {}
+            if (attacker._gbFireExecHeal) {
+                const _healTo = Math.min(attacker.maxHp || 1, (attacker.currentHp || 0) + _execDmg);
+                attacker.currentHp = _healTo;
+                try { updateUnitHp(attacker); } catch (e) {}
+                try { showHeroDeployText(attacker, '+' + _execDmg, '#2ecc71', 900); } catch (e) {}
+            }
+            gameState.attackedUnits.add(attacker.id);
+            attacker.lastMoveDist = 0;
+            try { checkGameOver(); } catch (e) {}
+            clearHighlights();
+            gameState.selectedUnit = null;
+            if (typeof syncOnlineNow === 'function') syncOnlineNow();
+            return;
+        }
+    }
 
     // 远程攻击:先发射子弹,命中后再结算伤害
     if (!skipBulletDelay) {
@@ -7691,6 +7924,8 @@ function attackUnit(target, skipBulletDelay) {
         const _gid = attacker.cardId;
         const _gbContact = !!(gameState.gbMode && (_gid in GB_CONTACT_ONLY || attacker.artwork in GB_CONTACT_ONLY));
         const _gbNoHit = !!(gameState.gbMode && (_gid in GB_NO_HIT_FX || attacker.artwork in GB_NO_HIT_FX));
+        // 天下无双状态:普攻改成近战冲撞(不弹道、不喷火)
+        const _gbMusouCharge = !!(gameState.gbMode && attacker.inMusou && attacker.cardId === 'madara');
         // 强制近战 / 自带特效的单位一律不走弹道(也不喷火)
         const _style = (_gbContact || _gbNoHit) ? null : _style0;
         const _fire = !_gbContact && !_gbNoHit && !!attacker.fireAttack;
@@ -7699,14 +7934,15 @@ function attackUnit(target, skipBulletDelay) {
         // 近战判定:只有自带近战攻击的单位,在近战范围内才算近战(远程单位贴脸也走远程子弹)
         const _meleeDist = attacker.meleeDiagonal ? _cheb : _dist;
         const _isMeleeHit = !!attacker.meleeAttack && _meleeDist <= (attacker.meleeRange || 1) && !target.flying;
-        // 金铲铲:没有子弹/喷火表现的接触型出手用「冲撞」表现
+        // 全产产:没有子弹/喷火表现的接触型出手用「冲撞」表现
         const _hasShotFx = !!(_style || _fire);
         const _teslaHidden = !!(attacker.tesla && attacker.teslaHidden);
         const _contactOnly = !_hasShotFx && !_teslaHidden && !_gbNoHit;
-        if (gameState.gbMode && (_isMeleeHit || _contactOnly)) {
+        if (gameState.gbMode && (_isMeleeHit || _contactOnly || _gbMusouCharge)) {
             try { gbMeleeLungeFx(attacker, target); } catch (e) {}
+            if (_gbMusouCharge) { try { gbMusouImpactFx(attacker, target); } catch (e) {} }
         }
-        if ((_style || _fire) && !_isMeleeHit && !(attacker.tesla && attacker.teslaHidden)) {
+        if ((_style || _fire) && !_isMeleeHit && !_gbMusouCharge && !(attacker.tesla && attacker.teslaHidden)) {
             if (_fire) fireFlameJet(attacker, target); else fireBullet(attacker, target, _style);
             const _fxDelay = (_style === 'bomb') ? Math.min(620, Math.max(320, 200 + _cheb * 60)) : 180;
             setTimeout(() => {
@@ -7773,7 +8009,7 @@ function attackUnit(target, skipBulletDelay) {
     const dist = Math.abs(attacker.row - target.row) + Math.abs(attacker.col - target.col);
 
 
-    // 金铲铲:攻城兵在对方没有建筑时放开限制,改为可以打人
+    // 全产产:攻城兵在对方没有建筑时放开限制,改为可以打人
     let _gbRelaxAttack = false;
     if (gameState.gbMode) {
         _gbRelaxAttack = !gameState.units.some(x => x && x.building && x.team !== attacker.team && !x.ghost && !x._removing && x.currentHp > 0);
@@ -7843,6 +8079,8 @@ function attackUnit(target, skipBulletDelay) {
             return;
         }
         target.grabbed = { by: attacker.id, turns: 3 };
+        // 全产产没有回合切换:用秒数自动松口,否则被咬住的单位整场不动
+        if (gameState.gbMode) target._gbGrabUntil = Date.now() + 3000;
         attacker._grabbing = true;
         attacker._grabTarget = target.id;
         updateGrabVisual(target);
@@ -7959,9 +8197,10 @@ function attackUnit(target, skipBulletDelay) {
         // 镜:第二次攻击本体+分身同时攻击(伤害翻倍)
         if (attacker.mirror && attacker._mirrorSecond) damage *= 2;
         // 首次远程暴击
-        if (attacker.rangedCrit && !attacker.rangedCritUsed) {
+        if (attacker.rangedCrit && (gameState.gbMode ? Date.now() >= (attacker._gbRangedCritAt || 0) : !attacker.rangedCritUsed)) {
             damage *= 2;
             attacker.rangedCritUsed = true;
+            if (gameState.gbMode) attacker._gbRangedCritAt = Date.now() + 3000;   // 全产产:暴击每 3 秒一次
             showCritText(target.row, target.col);
         }
         // 暴击(特勤兵首次必暴)
@@ -8080,7 +8319,7 @@ function attackUnit(target, skipBulletDelay) {
         showHeroDeployText(target, '保命装!', '#4aa8ff', 1500);
         actualDamage = 0;
     }
-    // 千手柱间格挡:普通模式每回合前两次受击;金铲铲改为 8 秒实时冷却(与技能一致)
+    // 千手柱间格挡:普通模式每回合前两次受击;全产产改为 8 秒实时冷却(与技能一致)
     {
         const _gbBlock = !!gameState.gbMode;
         let _canBlock = false;
@@ -8183,10 +8422,11 @@ function attackUnit(target, skipBulletDelay) {
         if (!_wasFrozen) buffSnowflakes(attacker.team);
     }
     if (actualDamage > 0 && h1000TryDodge(target)) actualDamage = 0;
-    if (target.supportTank && !target._tankScrapped) actualDamage = 0;
+    // 全产产:战车是有血量的普通单位,可以被打(普通模式仍无敌)
+    if (!gameState.gbMode && target.supportTank && !target._tankScrapped) actualDamage = 0;
     target.currentHp -= actualDamage;
     if (actualDamage > 0) chainEcho(target, actualDamage, attacker);
-    // 护士巨尸:造成多少伤害,己方大本营回复多少(金铲铲没有大本营 → 治疗血量最少的队友)
+    // 护士巨尸:造成多少伤害,己方大本营回复多少(全产产没有大本营 → 治疗血量最少的队友)
     if (attacker.nurseGiant && actualDamage > 0) {
         if (gameState.gbMode && typeof window.gbNurseHeal === 'function') {
             try { window.gbNurseHeal(attacker, actualDamage); } catch (e) {}
@@ -8215,7 +8455,7 @@ function attackUnit(target, skipBulletDelay) {
         target.poisonLevel = Math.max(target.poisonLevel || 0, target.poisonHits >= 5 ? 3 : (target.poisonHits >= 3 ? 2 : 1));
         target.poisonTurns = 3;
         updatePoisonVisual(target);
-        // 金铲铲:实时对战,毒改真实时间 3 秒、每秒 1 跳(伤害随星级提升)
+        // 全产产:实时对战,毒改真实时间 3 秒、每秒 1 跳(伤害随星级提升)
         if (gameState.gbMode && typeof window.gbApplyPoisonFrom === 'function') {
             try { window.gbApplyPoisonFrom(attacker, target, target.poisonLevel); } catch (e) {}
         }
@@ -8250,9 +8490,9 @@ function attackUnit(target, skipBulletDelay) {
         renderWindZones();
     }
 
-    // 防反:首次受真实伤害触发(赛伊德火弩、克莱尔反刺等)——金铲铲保留;普通单位的回合制还手走 triggerCounter
+    // 防反:首次受真实伤害触发(赛伊德火弩、克莱尔反刺等)——全产产保留;普通单位的回合制还手走 triggerCounter
     const _noCounter = target.frozen || target.treeBound || target._knockedDown || target.stunned || target._asleep || target._blackRod;
-    // 金铲铲:赛伊德的火弩防反改成 7 秒冷却(其他单位/普通模式维持原样)
+    // 全产产:赛伊德的火弩防反改成 7 秒冷却(其他单位/普通模式维持原样)
     const _saeedCdMode = !!(gameState.gbMode && target.counterBurn);
     const _counterReady = _saeedCdMode ? (Date.now() >= (target._gbCounterAt || 0)) : !target.counterUsed;
     if (target.counterAttack && _counterReady && actualDamage > 0 && !_noCounter) {
@@ -8266,7 +8506,7 @@ function attackUnit(target, skipBulletDelay) {
         if (target.counterBurn) {
             showSaeedArrowFx(target, attacker);
             if (gameState.gbMode) {
-                // 金铲铲:实时火焰(3×3、4 秒,每秒 1 点真伤;走出或熄灭后燃烧 3 秒)
+                // 全产产:实时火焰(3×3、4 秒,每秒 1 点真伤;走出或熄灭后燃烧 3 秒)
                 let _flamed = false;
                 try { _flamed = !!window.gbSaeedFlame(target, attacker); } catch (e) {}
                 if (!_flamed) { try { if (window.gbApplyBurn) window.gbApplyBurn(attacker, 3000, 1); } catch (e) {} }
@@ -8335,18 +8575,28 @@ function attackUnit(target, skipBulletDelay) {
         if (attacker.musouAttacks >= attacker.musouAttacksMax) {
             attacker.inMusou = false;
             attacker.moveRange -= attacker.musouMove;
-            attacker.attack = Math.floor(attacker.attack / 2);
+            // 星级下攻击是小数,用四舍五入还原,别用 floor 越打越低
+            attacker.attack = Math.round((attacker.attack / 2) * 10) / 10;
             const ue = gameState.board[attacker.row][attacker.col].querySelector('.unit');
             if (ue) ue.classList.remove('kai-ult', 'musou-form');
-            { showMeteorButton(attacker); attacker._musouMeteorDone = true; }
+            // 全产产:没有回合概念,8 次冲撞打完自动放陨石
+            if (gameState.gbMode) {
+                try { if (window.gbMusouImmuneOff) window.gbMusouImmuneOff(attacker); } catch (e) {}
+                showMeteorButton(attacker, true);
+            } else {
+                showMeteorButton(attacker);
+            }
+            attacker._musouMeteorDone = true;
             attacker.madaraEnergy = 0;
             renderEnergyBar(attacker, gameState.board[attacker.row][attacker.col].querySelector('.unit'));
             gameState.attackedUnits.add(attacker.id);
         }
     } else if (attacker.superKnight) {
-        // 超骑:每回合可攻击两次
-        attacker._skAttacks = (attacker._skAttacks || 0) + 1;
-        if (attacker._skAttacks >= 2) gameState.attackedUnits.add(attacker.id);
+        // 超骑:普通模式每回合可攻击两次;全产产没有回合,不限次数,靠自身攻速出手
+        if (!gameState.gbMode) {
+            attacker._skAttacks = (attacker._skAttacks || 0) + 1;
+            if (attacker._skAttacks >= 2) gameState.attackedUnits.add(attacker.id);
+        }
     } else if (attacker.mirror && !attacker._mirrorSecond) {
         // 镜:第一次攻击召唤分身,允许第二次(不标记)
         skillAttack = true;
@@ -8377,12 +8627,15 @@ function attackUnit(target, skipBulletDelay) {
         // 柱间:每回合一次普通攻击
         gameState.attackedUnits.add(attacker.id);
     } else if (attacker.princess) {
-        // 觉醒公主:攻击后进入蓄力(金铲铲 8 秒;普通模式隔一个己方回合)
+        // 觉醒公主:攻击后进入蓄力(全产产 8 秒;普通模式隔一个己方回合)
         startPrincessCharge(attacker);
         gameState.attackedUnits.add(attacker.id);
     } else if (attacker.supportTank) {
-        attacker._tankAttacks = (attacker._tankAttacks || 0) + 1;
-        if (attacker._tankAttacks >= 3) gameState.attackedUnits.add(attacker.id);
+        // 全产产没有回合切换:战车不设次数上限,靠自身攻速正常开火
+        if (!gameState.gbMode) {
+            attacker._tankAttacks = (attacker._tankAttacks || 0) + 1;
+            if (attacker._tankAttacks >= 3) gameState.attackedUnits.add(attacker.id);
+        }
     } else if (attacker.char2c) {
         // 夏尔2c:一回合可攻击4次
         attacker._char2cAttacks = (attacker._char2cAttacks || 0) + 1;
@@ -8510,9 +8763,11 @@ function attackUnit(target, skipBulletDelay) {
         }
     }
 
-    // 觉醒大皮卡:击杀敌人回复3生命(可超上限,最多超过6点)
+    // 觉醒大皮卡:击杀敌人回复生命(普通模式 3 点/超上限 6 点;全产产按星级 6/10/20)
     if (target.currentHp <= 0 && attacker.pekkaHeal && !target.galeSkillActive && !target.galeAnchor) {
-        healUnit(attacker, 3, 6, true);
+        const _pk = gbPekkaHealAmount(attacker);
+        if (_pk) healUnit(attacker, _pk, _pk, true);
+        else healUnit(attacker, 3, 6, true);
     }
 
     // 大雪怪:每受1伤召唤冰雪精灵
@@ -8556,6 +8811,16 @@ function attackUnit(target, skipBulletDelay) {
         attacker._baseHit = false;
         const forward = attacker.team === 'red' ? -1 : 1;
         let lineTargets = [];
+        // 全产产:豌豆不再是「正前方 3 列」,改成朝目标方向的射线,任何方向都能打;
+        // 路径上的敌人全部命中,再由这些敌人往四周触发闪电链。
+        let _peaAim = null;
+        if (gameState.gbMode) {
+            _peaAim = gbPeaAim(attacker, target);
+            if (_peaAim) {
+                lineTargets = _peaAim.hits.slice();
+                lineTargets.forEach(u => { if (!attacker.electricHit.includes(u.id)) attacker.electricHit.push(u.id); });
+            }
+        } else {
         // 正前方3列扫描(只收集,不立即伤害)
         for (let r = attacker.row + forward; attacker.team === 'red' ? r >= 0 : r < 30; r += forward) {
             for (let c = attacker.col - 1; c <= attacker.col + 1; c++) {
@@ -8568,6 +8833,7 @@ function attackUnit(target, skipBulletDelay) {
                     updateBaseHpDisplay();
                 }
             }
+        }
         }
         // 闪电链无限传播(距离≤4继续传播;每敌最多被锁定2次;被球击中的敌人不再被链锁定)
         let allChainTargets = [];
@@ -8590,10 +8856,15 @@ function attackUnit(target, skipBulletDelay) {
                 }
             });
         }
-        // 技能:10%概率扇形5闪电球
-        if (Math.random() < 0.1) {
+        // 技能:扇形闪电球大招 —— 星级越高触发概率越高(1/2/3 星 = 10%/20%/30%),每次散射 10 颗
+        const _peaStar = Math.max(1, Math.min(3, (attacker._gbStar || attacker._gbParentStar || 1) | 0));
+        if (Math.random() < 0.1 * _peaStar) {
+            if (gameState.gbMode && _peaAim) {
+                try { gbPeaFan(attacker, _peaAim); } catch (e) {}
+            } else {
             const toward = attacker.team === 'red' ? -1 : 1;
-            const dirs = [[toward,0],[toward,-1],[toward,1],[toward,-2],[toward,2]];
+            const dirs = [[toward,0],[toward,-1],[toward,1],[toward,-2],[toward,2],
+                [toward,-3],[toward,3],[toward,-4],[toward,4],[toward,-5]];
             const board = document.getElementById('gameBoard');
             dirs.forEach(d => {
                 const ball = document.createElement('div');
@@ -8612,16 +8883,17 @@ function attackUnit(target, skipBulletDelay) {
                 setTimeout(() => { ball.style.left = (bc*23+6)+'px'; ball.style.top = (br*23+6)+'px'; }, 50);
                 setTimeout(() => {
                     if (targetU) {
-                        targetU.currentHp -= 2;
+                        targetU.currentHp -= chainStarScale(attacker, 2);
                         updateUnitHp(targetU);
                         if (targetU.currentHp <= 0) removeUnit(targetU);
                     }
                     ball.remove();
                 }, 550);
             });
+            }
         }
         // 子弹+闪电链特效(顺序伤害)
-        showElectricBullet(attacker, lineTargets, allChainTargets);
+        showElectricBullet(attacker, lineTargets, allChainTargets, _peaAim);
     }
 
     // 溅射伤害
@@ -8658,6 +8930,10 @@ function attackUnit(target, skipBulletDelay) {
         target.burnDamage = attacker.burnDamage || 2;
         updateBurnVisual(target);
         showCritText(target.row, target.col, '火焰');
+        // 全产产:实时燃烧 3 秒、每秒 2 点真伤(可刷新,伤害随星级)
+        if (gameState.gbMode && typeof window.gbApplyBurnFrom === 'function') {
+            try { window.gbApplyBurnFrom(attacker, target, attacker.burnDamage || 2); } catch (e) {}
+        }
     }
 
     // 攻击者被反击致死/移除时,清掉残留选中,避免选中已死单位导致操作卡住
@@ -8671,6 +8947,7 @@ function attackUnit(target, skipBulletDelay) {
 
 // 攻击大本营
 function attackBase(isBlueBase) {
+    if (gameState && gameState.gbMode) return;   // 全产产没有大本营
     if (!gameState.selectedUnit) return;
     try { if (gameState.selectedUnit.cardId === 'undead_giant') sfxThrottled(gameState.selectedUnit, 'undead_giant_attack', 5000); } catch (e) {}
     // 马斑无双状态攻击大本营每回合限1次(攻击完后只能另找目标攻击)
@@ -8710,9 +8987,10 @@ function attackBase(isBlueBase) {
         damage = attacker.meleeAttack;
     } else {
         damage = attacker.attack;
-        if (attacker.rangedCrit && !attacker.rangedCritUsed) {
+        if (attacker.rangedCrit && (gameState.gbMode ? Date.now() >= (attacker._gbRangedCritAt || 0) : !attacker.rangedCritUsed)) {
             damage *= 2;
             attacker.rangedCritUsed = true;
+            if (gameState.gbMode) attacker._gbRangedCritAt = Date.now() + 3000;   // 全产产:暴击每 3 秒一次
             showCritText(baseRow, baseCol);
         }
         if (unitCritBonus(attacker) === 2) {
@@ -8791,6 +9069,9 @@ function attackBase(isBlueBase) {
 
 // 检查游戏结束
 function checkGameOver() {
+    // 全产产没有大本营:胜负只由 gbCheckMatchEnd(玩家/英雄血量)判定,
+    // 否则棋盘上单位顺手打到「基地格」就会误弹普通模式的「红方获胜」
+    if (gameState && gameState.gbMode) return;
     if (gameState.redBaseHp <= 0) {
         gameState.gameOver = true;
         gameState.winner = 'blue';
@@ -8804,6 +9085,7 @@ function checkGameOver() {
 
 // 显示游戏结束
 function showGameOver() {
+    if (gameState && gameState.gbMode) return;   // 全产产不走普通模式的「红方获胜」弹窗
     stopTimer();
     winnerText.textContent = gameState.winner === 'red' ? '红方获胜!' : '蓝方获胜!';
     gameOverModal.classList.remove('hidden');
@@ -8949,7 +9231,8 @@ function fishermanHook(fisher, target) {
             return;
         }
         const cell = gameState.board[fromR][fromC];
-        cell.removeChild(el);
+        // 拉钩动画期间单位可能已被别的特效挪走/重画,直接 removeChild 会抛错
+        if (el.parentNode) el.parentNode.removeChild(el);
         el.style.position = 'absolute';
         el.style.transform = 'none';
         el.style.left = (fromC * cellW + cellW / 2 - 10) + 'px';
@@ -9439,7 +9722,7 @@ function hasBasicAttack(u) {
 // 规则:被攻击方为技能输出型/阴兵不反击;敌方一回合最多反击同一攻击者1次;即使致命伤害也先反击再死亡
 function triggerCounter(attacker, target) {
     if (!target) return;
-    // 金铲铲模式:实时对战,普通单位不还手;技能型被动(电大点球/雷龙闪电链)保留
+    // 全产产模式:实时对战,普通单位不还手;技能型被动(电大点球/雷龙闪电链)保留
     if (gameState.gbMode && !target.lineAttack && !target.chainAttack) return;
     // 冰冻/树缠/击倒/睡眠/黑棒状态无法反击
     if (target.frozen || target.treeBound || target._knockedDown || target.stunned || target._asleep || target._blackRod) return;
@@ -9484,7 +9767,7 @@ function triggerCounter(attacker, target) {
                 setTimeout(() => doCounterDamage(true), 170);
                 return;
             }
-            // 金铲铲:只会近战的单位(骑兵等)反击也用撞击
+            // 全产产:只会近战的单位(骑兵等)反击也用撞击
             if (typeof gbIsContactUnit === 'function' && gbIsContactUnit(target)) {
                 try { gbMeleeLungeFx(target, attacker); } catch (e) {}
             }
@@ -9507,9 +9790,11 @@ function triggerCounter(attacker, target) {
             updateUnitHp(attacker);
             showCritText(attacker.row, attacker.col, '反击');
             if (attacker.currentHp <= 0) {
-                // 反击击杀:觉醒大皮卡也能回血(可超上限,最多超过6点)
+                // 反击击杀:觉醒大皮卡也能回血
                 if (target.pekkaHeal) {
-                    healUnit(target, 3, 6, true);
+                    const _pk = gbPekkaHealAmount(target);
+                    if (_pk) healUnit(target, _pk, _pk, true);
+                    else healUnit(target, 3, 6, true);
                 }
                 removeUnit(attacker);
             }
@@ -9731,7 +10016,7 @@ function autoWouldKill(attacker, target) {
     if (target.ghost) return false;
     if (target.madaraSolve && target._susanooActive) return false;
     if (target._stoneWallProtect) return false;
-    if (target.supportTank && !target._tankScrapped) return false;
+    if (!gameState.gbMode && target.supportTank && !target._tankScrapped) return false;
     if (target.shangbole) return false;
     if (target.dodge && !target.dodgeUsed) return false;
     if (target._possessed && target.zetsu && target.zetsu.revealed) return false;
@@ -9773,18 +10058,21 @@ function autoAttackOnce(unit) {
     if (!unit.attack && !unit.percentAttack && !unit.meleeAttack) return false;
     const tk = getTaunter(unit);
     const range = unit.attackRange || 1;
-    // 金铲铲:只能打建筑的兵种,在对方没有建筑时放开限制改为打人
+    // 全产产:只能打建筑的兵种,在对方没有建筑时放开限制改为打人
     let _gbRelaxBuilding = false;
     if (gameState.gbMode) {
         _gbRelaxBuilding = !gameState.units.some(x => x && x.building && x.team !== unit.team && !x.ghost && !x._removing && x.currentHp > 0);
     }
     let target = null, best = Infinity, bestSplash = -1;
-    const _reserved = gameState._autoKillReserved || null;
+    // SCP-049 免疫一切伤害:只在没有别的目标时当兜底,否则普攻会白费一次出手
+    let _immortalFoe = null, _immortalD = Infinity;
+    // 全产产是实时战斗,攻击分散在时间轴上,「预判必死就不打」会让没死的目标(闪避/护盾/回血)永久被忽略
+    const _reserved = gameState.gbMode ? null : (gameState._autoKillReserved || null);
     gameState.units.forEach(e => {
         if (e.team === unit.team || e.ghost || e._removing || e.currentHp <= 0) return;
         // 陨石:升空中的马斑 / 被包裹的敌人不可作为攻击目标
         if (isUnitUntargetable(e)) return;
-        // 金铲铲模式:英雄不参与战斗,永远不作为攻击目标
+        // 全产产模式:英雄不参与战斗,永远不作为攻击目标
         if (gameState.gbMode && e._gbHero) return;
         // 已经被队友的攻击预判为必死:不再浪费攻击
         if (_reserved && _reserved.has(e.id)) return;
@@ -9796,10 +10084,15 @@ function autoAttackOnce(unit) {
         if (e.flying && !canHitAirUnit(unit)) return;
         if (e.teslaHidden) return;
         if (isCellSmokedFor(e.row, e.col, unit.team)) return;
-        // 金铲铲:烟雾单向掩护 —— 烟里的单位从外面打不到,但烟里的单位能打外面
+        // 全产产:烟雾单向掩护 —— 烟里的单位从外面打不到,但烟里的单位能打外面
         if (gameState.gbMode && typeof window.gbCellSmoked === 'function' && window.gbCellSmoked(e.row, e.col)) return;
         const d = Math.max(Math.abs(e.row - unit.row), Math.abs(e.col - unit.col));
         if (d > range) return;
+        // SCP-049:打它等于白费一次出手,先记下来,实在没别的目标再打
+        if (gameState.gbMode && (e._gbImmortal || e.cardId === 'scp049')) {
+            if (d < _immortalD) { _immortalD = d; _immortalFoe = e; }
+            return;
+        }
         // 范围普攻(溅射):优先打能溅到最多敌人的那个目标,而不是最近的
         if (unit.splashRadius) {
             let sp = 0;
@@ -9814,6 +10107,8 @@ function autoAttackOnce(unit) {
         }
         if (d < best) { best = d; target = e; }
     });
+    // 场上只剩 SCP-049 能打:才勉强打它(反正不掉血,但至少要出手)
+    if (!target && _immortalFoe) { target = _immortalFoe; best = _immortalD; }
     if (!target) {
         if (!gameState.gbMode && autoBaseInRange(unit)) {
             gameState.selectedUnit = unit;
@@ -9907,7 +10202,8 @@ function autoAttackBeforeEndTurn(team) {
             if ((u.golem || u.golemMini) && !e.building) return;
             if (u.royalGiant && !e.building) return;
             if (u.balloon && !e.building) return;
-        if (u.buildingOnly && !e.building) return;
+            // 亡灵巨人等「只能打建筑」:全产产没有大本营/建筑体系,放开打普通单位
+            if (u.buildingOnly && !e.building && !gameState.gbMode) return;
             if (e.flying && !canHitAirUnit(u)) return;
             if (e.teslaHidden) return;
             if (isCellSmokedFor(e.row, e.col, team)) return;
@@ -10191,7 +10487,8 @@ function deepBlueHook(unit, target) {
             return;
         }
         const cell = gameState.board[fromR][fromC];
-        cell.removeChild(el);
+        // 拉钩动画期间单位可能已被别的特效挪走/重画,直接 removeChild 会抛错
+        if (el.parentNode) el.parentNode.removeChild(el);
         el.style.position = 'absolute';
         el.style.transform = 'none';
         el.style.left = (fromC * cellW + cellW / 2 - 10) + 'px';
@@ -10376,15 +10673,53 @@ function closeShangboleSkillModalFunc() {
     shangboleSkillModal.classList.add('hidden');
     gameState._shangboleSelected = null;
 }
+// 尚博勒子弹:金铲铲模式按形态给每回合弹量(手枪 5 发;狙击枪 2 发,三星 3 发)
+function gbSpAmmoMax(unit) {
+    if (!unit || !(gameState && gameState.gbMode)) return 0;
+    const star = unit._gbStar || 1;
+    if (unit._form === 'sniper') return star >= 3 ? 3 : 2;
+    return 5;
+}
+// 子弹打空:退回普通攻击(卡面基础普攻:攻3/攻距5/穿甲1/暴击30%)
+function gbSpEndForm(unit, announce) {
+    if (!unit || !unit._form) return;
+    const b = unit._spBase || { attack: 3, attackRange: 5, armorPen: 1, critChance: 0.3 };
+    unit.attack = b.attack;
+    unit.attackRange = b.attackRange;
+    unit.armorPen = b.armorPen;
+    unit.critChance = b.critChance;
+    unit._form = null;
+    unit._spAmmo = 0;
+    unit._spOutOfAmmo = true;   // 本回合子弹已打空,不能再切形态补弹
+    if (announce) { try { showHeroDeployText(unit, '子弹打空', '#888888', 900); } catch (e) {} }
+}
+
 // 形态切换:手枪/狙击枪(每回合攻击一次,无冷却)
 function shangboleSwitchForm(unit, form) {
+    // 子弹打空后本回合只能普通攻击,不允许再切形态回满
+    if (unit && gameState && gameState.gbMode && unit._spOutOfAmmo) return;
     if (form === 'pistol') {
-        unit.attack = 3; unit.armorPen = 2; unit.attackRange = 5; unit.critChance = 0.3;
+        unit.attack = Math.round(3 * shangboleFormMul(unit) * 10) / 10;
+        unit.armorPen = 2; unit.attackRange = 5; unit.critChance = 0.3;
         unit._form = 'pistol';
     } else {
-        unit.attack = 7; unit.armorPen = 999; unit.attackRange = 14; unit.critChance = 0;
+        unit.attack = Math.round(7 * shangboleFormMul(unit) * 10) / 10;
+        unit.armorPen = 999; unit.attackRange = 14; unit.critChance = 0;
         unit._form = 'sniper';
     }
+    // 全产产:记录基础普攻数值,并按形态补满子弹
+    if (gameState && gameState.gbMode) {
+        unit._spBase = { attack: Math.round(3 * shangboleFormMul(unit) * 10) / 10, attackRange: 5, armorPen: 1, critChance: 0.3 };
+        unit._spAmmo = gbSpAmmoMax(unit);
+    }
+}
+// 尚博勒形态攻击力(技能伤害)在全产产里要跟着星级涨;普通模式没有星级,恒为 1
+function shangboleFormMul(unit) {
+    if (!(gameState && gameState.gbMode) || !unit || !unit._gbStar) return 1;
+    try {
+        const m = (window.__gbDebug && window.__gbDebug.starMult && window.__gbDebug.starMult[unit._gbStar]) || 1;
+        return m || 1;
+    } catch (e) { return 1; }
 }
 // 慢行特区:8格选点部署视野精灵(每个尚博勒场上最多1个)
 function enterShangboleSpyMode(unit) {
@@ -10410,6 +10745,7 @@ function enterShangboleSpyMode(unit) {
 function deploySpyEye(unit, row, col) {
     unit._spyTargeting = false;
     unit._spyEyeUsedThisTurn = true;
+    if (gameState.gbMode) unit._gbSpyEyeAt = Date.now() + 8000;   // 全产产:视野 8 秒冷却
     clearHighlights();
     const spy = {
         id: 'spyeye_' + Date.now() + '_' + Math.random(), cardId: 'spy_eye', name: '视野',
@@ -10437,6 +10773,7 @@ function spyEyeAttack(spy, target) {
     showCritText(target.row, target.col, '视野');
     // 敌人下回合移动距离-2
     target._slowMove = 2;
+    if (gameState.gbMode && target) target._gbSlowUntil = Date.now() + 5000;   // 全产产:减速 5 秒
     const el = gameState.board[target.row] ? gameState.board[target.row][target.col].querySelector('.unit') : null;
     if (el) el.classList.add('slowed');
     removeUnit(spy);
@@ -10467,6 +10804,7 @@ function enterShangboleTeleportMode(unit) {
 function deployTeleporter(unit, row, col) {
     unit._teleportTargeting = false;
     unit._teleportUsedThisTurn = true;
+    if (gameState.gbMode) unit._gbTeleportAt = Date.now() + 8000;   // 全产产:传送 8 秒一次
     clearHighlights();
     const tp = {
         id: 'teleporter_' + Date.now() + '_' + Math.random(), cardId: 'teleporter', name: '传送',
@@ -10741,7 +11079,7 @@ function castEvilMoon(card, row, col) {
     const team = gameState.currentTurn;
     const allies = gameState.units.filter(u => u.team === team && !u._removing);
     const picked = allies.sort(() => Math.random() - 0.5).slice(0, 8);
-    const pool = cardLibrary.filter(c => c.cost >= 10 && !c.spell); // 排除法术卡
+    const pool = cardLibrary.filter(c => c.cost >= 10 && !c.spell && !c.gbOnly); // 排除法术卡
     if (pool.length === 0) { clearHighlights(); gameState.selectedUnit = null; return; }
     picked.forEach(u => {
         const nc = pool[Math.floor(Math.random() * pool.length)];
@@ -10972,6 +11310,19 @@ function drawFisherRope(fx, fy, tx, ty) {
 function spawnRoyalGuards(unit) {
     const cols = [unit.col - 5, unit.col - 3, unit.col - 1, unit.col + 1, unit.col + 3, unit.col + 5];
     const used = new Set();
+    // 全产产:卫兵数值 = 卡牌上标注的金铲铲数值(与卡包/商店/悬停显示一致,含星级)
+    const _gb = !!(gameState && gameState.gbMode);
+    const _star = unit._gbStar || unit._gbParentStar || 1;
+    let _atk = 3, _hp = 6;
+    if (_gb) {
+        try {
+            const _card = (typeof cardLibrary !== 'undefined' ? cardLibrary : []).find(c => c.id === 'royal_guard');
+            const _st = (typeof window.gbDisplayStats === 'function') ? window.gbDisplayStats(_card, _star) : null;
+            if (_st && _st.atk > 0 && _st.hp > 0) { _atk = _st.atk; _hp = _st.hp; }
+        } catch (e) {}
+    }
+    // 整张卡的所有卫兵挂在同一个 parentKey 上:卖的时候一起卖、结算只算 1 人口
+    const _parentKey = unit._gbKey || unit._gbAiKey || null;
     cols.forEach(c => {
         // 预定格被占/越界时就近找格
         const spot = nearbyFreeSpot(unit.row, c, used, unit.team);
@@ -10981,9 +11332,9 @@ function spawnRoyalGuards(unit) {
             id: 'royal_guard_' + Date.now() + '_' + Math.random(),
             cardId: 'royal_guard',
             name: '皇家卫兵',
-            attack: 3,
-            maxHp: 6,
-            currentHp: 6,
+            attack: _atk,
+            maxHp: _hp,
+            currentHp: _hp,
             armor: 0,
             armorPen: 0,
             moveRange: 5,
@@ -10993,8 +11344,11 @@ function spawnRoyalGuards(unit) {
             guardShield: 3,
             team: unit.team,
             row: spot.row,
-            col: spot.col
+            col: spot.col,
+            _gbParentKey: _parentKey,
+            _gbParentStar: _star
         };
+        if (_gb) g._gbStar = _star;
         gameState.units.push(g);
         renderUnit(g);
     });
@@ -11007,6 +11361,15 @@ function princeMaxAttacks(unit) {
 }
 
 // 小王子技能:召唤皇家护卫向前冲锋(竖向3×6推敌至终点+3伤),护卫留在场上
+// 小王子:技能伤害与召唤出的皇家护卫随星级放大
+// 全产产 1★×1 / 2★×1.8 / 3★×3.2;普通模式没有星级,恒为原值
+function princeStarMult(unit) {
+    if (!(gameState && gameState.gbMode) || !unit || !unit._gbStar) return 1;
+    const s = Math.max(1, Math.min(3, unit._gbStar | 0));
+    const m = (typeof window.gbUnitStarMult === 'function') ? window.gbUnitStarMult(unit) : ({ 1: 1, 2: 1.8, 3: 3.2 })[s];
+    return m || 1;
+}
+
 function princeSkill(unit) {
     if ((unit._princeSkillCd || 0) > 0) {
         showHeroDeployText(unit, '技能冷却中', '#888888', 1000);
@@ -11019,11 +11382,12 @@ function princeSkill(unit) {
     const inPath = u => cols.includes(u.col) && proj(u.row) >= 1 && proj(u.row) <= 6;
     clearHighlights();
     gameState.selectedUnit = null;
-    // 造成3点伤害(路径内地面敌人,不可对空)
+    // 造成3点伤害(路径内地面敌人,不可对空),伤害随星级提升
+    const _pDmg = Math.max(1, Math.round(3 * princeStarMult(unit)));
     gameState.units.slice().forEach(e => {
         if (e.team === unit.team || e.ghost || e._removing || e.flying) return;
         if (inPath(e)) {
-            e.currentHp -= 3;
+            e.currentHp -= _pDmg;
             updateUnitHp(e);
             showCritText(e.row, e.col, '护卫冲锋');
             if (e.currentHp <= 0) removeUnit(e);
@@ -11151,15 +11515,20 @@ function princeGuardLanding(unit, dir, cols, occ) {
     }
     return null;
 }
-// 生成皇家护卫单位(留在场上)
+// 生成皇家护卫单位(留在场上);属性与星级标记跟随小王子
 function createPrinceGuard(unit, row, col) {
+    const _m = princeStarMult(unit);
+    // 全产产:一星护卫 攻3 / 血20,升星按星级倍率往上提;普通模式保持原来的 攻2 / 血6
+    const _gb = !!(gameState && gameState.gbMode);
+    const _atk = _gb ? Math.max(1, Math.round(3 * _m)) : 2;
+    const _hp = _gb ? Math.max(1, Math.round(20 * _m)) : 6;
     const g = {
         id: 'prince_guard_' + Date.now() + '_' + Math.random(),
         cardId: 'prince_guard',
         name: '皇家护卫',
-        attack: 2,
-        maxHp: 6,
-        currentHp: 6,
+        attack: _atk,
+        maxHp: _hp,
+        currentHp: _hp,
         armor: 1,
         armorPen: 0,
         moveRange: 3,
@@ -11169,6 +11538,11 @@ function createPrinceGuard(unit, row, col) {
         row: row,
         col: col
     };
+    // 全产产:护卫图标左上角同样显示星级
+    if (gameState && gameState.gbMode && unit._gbStar) {
+        g._gbStar = unit._gbStar;
+        g._gbOwnerKey = unit._gbKey || unit._gbOwnerKey;
+    }
     gameState.units.push(g);
     renderUnit(g);
 }
@@ -11207,7 +11581,7 @@ function activateEliteKnightSkill(k) {
     k._tauntActive = true;
     k._knightShield = 3;
     k._tauntSkillCd = 2;
-    // 金铲铲:嘲讽只持续 4 秒
+    // 全产产:嘲讽只持续 4 秒
     if (gameState.gbMode) k._gbTauntUntil = Date.now() + 4000;
     // 快照:释放时7×7范围内的敌人被嘲讽(永久直到骑士死亡,无论骑士移动到哪里)
     k._tauntedIds = [];
@@ -11395,6 +11769,13 @@ function yoggFrenzy(yogg) {
 
 // 大雪怪:每受1伤在周围3×3召唤一个冰雪精灵
 function spawnIceSprites(unit, damage) {
+    // 全产产:冰雪精灵 5 血 1 攻、冰冻 3 秒;大雪怪升星时精灵跟着升星(攻血按星级、冰冻每星 +1 秒)
+    const _gb = !!(gameState && gameState.gbMode);
+    const _star = _gb ? Math.max(1, Math.min(3, (unit && unit._gbStar) || 1)) : 0;
+    const _mult = _gb ? ({ 1: 1, 2: 1.8, 3: 3.2 }[_star] || 1) : 1;
+    const _spriteAtk = _gb ? Math.max(1, Math.round(1 * _mult)) : 1;
+    const _spriteHp = _gb ? Math.max(1, Math.round(5 * _mult)) : 1;
+    const _spriteFreezeMs = _gb ? (3000 + (_star - 1) * 1000) : 0;
     for (let dmg = 0; dmg < damage; dmg++) {
         const dirs = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
         const shuffled = dirs.sort(() => Math.random() - 0.5);
@@ -11405,11 +11786,13 @@ function spawnIceSprites(unit, damage) {
             if (isBlueBase(nr, nc) || isRedBase(nr, nc)) continue;
             const sprite = {
                 id: 'sprite_' + Date.now() + '_' + Math.random(),
-                name: '冰雪精灵', attack: 1, maxHp: 1, currentHp: 1,
+                name: '冰雪精灵', attack: _spriteAtk, maxHp: _spriteHp, currentHp: _spriteHp,
                 moveRange: 11, attackRange: 2, team: unit.team,
                 row: nr, col: nc, artwork: 'ice-sprite', freeze: true, oneShot: true,
                 armor: 0
             };
+            // 全产产:精灵跟着大雪怪同星级(图标左上角也会显示星数),冰冻时长单独记
+            if (_gb) { sprite._gbStar = _star; sprite._freezeMs = _spriteFreezeMs; }
             gameState.units.push(sprite);
             renderUnit(sprite);
             break;
@@ -11727,6 +12110,7 @@ function lvbuSkill1(lvbu) {
     if (hit) {
         lvbu._enchant = true;
         lvbu._enchantTurns = 2;
+        if (gameState.gbMode) lvbu._gbEnchantUntil = Date.now() + 9000;   // 全产产:附魔持续 9 秒
     }
     showHeroDeployText(lvbu, '方天画斩', '#c0392b', 1200);
     clearHighlights();
@@ -11758,6 +12142,7 @@ function lvbuSkill2(lvbu) {
     }
     if (count > 0) {
         lvbu._lvbuShield = (lvbu._lvbuShield || 0) + Math.min(6, count) * 2;
+        if (gameState.gbMode) lvbu._gbLvbuShieldAt = Date.now() + 2000;   // 全产产:2 秒后一半护盾转血
         const el = gameState.board[lvbu.row][lvbu.col].querySelector('.unit');
         if (el) el.classList.add('guard-shield');
     }
@@ -12704,16 +13089,25 @@ function removeUnit(unit) {
         }
     } catch (e) {}
     // 支援战车:不可被击败(除非 4 兵全灭后的自毁)
-    if (unit.supportTank && !unit._tankScrapped) return;
+    if (!gameState.gbMode && unit.supportTank && !unit._tankScrapped) return;   // 全产产里战车照常阵亡
     // 英雄:任何攻击/技能/秒杀都不能击败英雄本体
     if (unit.heroUnit && !unit._allowHeroDeath) {
         if (!(unit.currentHp > 0)) unit.currentHp = unit.maxHp || 1;
         return;
     }
-    // 金铲铲海克斯:己方单位阵亡 → 魂之挽歌(全队攻击 +1,整局累计)
+    // SCP-049:不死之身,不能被击败(离场只由回合结束的整场清理负责)
+    if (unit._gbImmortal) {
+        if (!(unit.currentHp > 0)) unit.currentHp = unit.maxHp || 1;
+        return;
+    }
+    // 全产产海克斯:己方单位阵亡 → 魂之挽歌(全队攻击 +1,整局累计)
     if (gameState.gbMode && !unit._hexDeathCounted && typeof window.gbOnUnitDeath === 'function') {
         unit._hexDeathCounted = true;
         try { window.gbOnUnitDeath(unit); } catch (e) {}
+    }
+    // 全产产亡灵羁绊:成员阵亡原地复活(20%/35%/50% 血量,召唤物不复活,每场一次)
+    if (gameState.gbMode && typeof window.gbUndeadRevive === 'function') {
+        try { if (window.gbUndeadRevive(unit)) return; } catch (e) {}
     }
     // 神风特攻机:阵亡时先俯冲自爆,炸完再真正移除
     if (unit.kamikaze && !unit._kamikazeDived) {
@@ -12728,7 +13122,7 @@ function removeUnit(unit) {
     // 暗夜女巫阵亡:上下左右各召唤1只蝙蝠
     if (unit.nightWitch && !unit._batsSpawned) {
         unit._batsSpawned = true;
-        summonNightBats(unit, [[-1, 0], [1, 0], [0, -1], [0, 1]]);
+        summonNightBats(unit, nightBatOffsets(unit, 'death'));
     }
     // 精英哥布林:最后一只阵亡 → 原地留旗(旗帜到期后整队复活一次)
     if (unit.goblinSquadMember && !unit._goblinFlagged) {
@@ -12812,7 +13206,7 @@ gameState.units.forEach(u => {
 if (unit.balloon && !unit._balloonExploded) {
     unit._balloonExploded = true;
     if (gameState.gbMode) {
-        // 金铲铲:亡语改为在原地留一颗炸弹,3 秒后炸(3×3)
+        // 全产产:亡语改为在原地留一颗炸弹,3 秒后炸(3×3)
         showCritText(unit.row, unit.col, '留炸弹!');
         createSkeletonBomb(unit, { radius: 1, baseDmg: 3 + (unit._gbUndeadTier || 0), kind: 'balloon' });
     } else {
@@ -12895,11 +13289,17 @@ if (unit.eliteKnight) {
     if (unit._possessed && unit.zetsu) {
         const z = unit.zetsu;
         const _zRow = unit.row, _zCol = unit.col, _zHp = Math.max(1, z.currentHp), _zTeam = unit.team;
+        // 黑绝的装备跟着回本体(宿主身上那份由 releaseZetsu 摘掉)
+        const _zItems = Array.isArray(unit._zetsuItems) ? unit._zetsuItems.slice() : [];
         // 延后到宿主移除之后再生成黑绝,避免新单位被当成宿主一起删掉
         setTimeout(() => {
             const zUnit = { id: 'black_zetsu_' + Date.now() + '_' + Math.random(), cardId: 'black_zetsu', name: '黑绝', attack: 2, maxHp: 7, currentHp: _zHp, armor: 0, moveRange: 10, attackRange: 2, artwork: 'black_zetsu', team: _zTeam, row: _zRow, col: _zCol, blackZetsu: true, _possessed: false, zetsu: null,
-                // 金铲铲:解除附身后的黑绝本场不再附身,靠自己的技能打
+                // 全产产:解除附身后的黑绝本场不再附身,靠自己的技能打
                 _gbStar: unit._zetsuStar || 0, _gbPossessLocked: !!unit._zetsuStar };
+            if (_zItems.length) {
+                zUnit._gbItems = _zItems.slice();
+                try { if (typeof window.gbApplyItemStats === 'function') window.gbApplyItemStats(zUnit); } catch (e) {}
+            }
             gameState.units.push(zUnit);
             renderUnit(zUnit);
         }, 0);
@@ -12965,12 +13365,12 @@ if (unit.eliteKnight) {
     gameState.units = gameState.units.filter(function(u) { return u.id !== unit.id; });
 }
 // 更新单位血量显示
-// 金铲铲单位血量整体放大,固定血量阈值(如死门凯 5 血爆衣)需要同步放大
+// 全产产单位血量整体放大,固定血量阈值(如死门凯 5 血爆衣)需要同步放大
 function gbScaleHp(v) {
     const m = (gameState && gameState.gbMode) ? (gameState._gbHpMult || 1) : 1;
     return Math.max(1, Math.round(v * m));
 }
-// 金铲铲:给单位挂上「技能伤害加成」拦截器
+// 全产产:给单位挂上「技能伤害加成」拦截器
 // 技能窗口内(施法后约 2.6 秒),施法者对敌方造成的伤害会追加 _gbSkillDmgBonus
 // 护盾外观(血手等装备)
 function gbShieldVisual(u) {
@@ -12980,6 +13380,7 @@ function gbShieldVisual(u) {
         if (!el) return;
         if ((u._gbShield || 0) > 0.5) el.classList.add('gb-shielded');
         else el.classList.remove('gb-shielded');
+        try { gbUpdateShieldBar(u, el); } catch (e) {}
     } catch (e) {}
 }
 
@@ -12992,6 +13393,8 @@ function gbHookSkillDamage(u) {
         enumerable: true,
         get: function () { return _hp; },
         set: function (v) {
+            // SCP-049:不死之身,任何伤害/秒杀都不掉血(只允许回血)
+            if (u._gbImmortal && v < _hp) v = _hp;
             try {
                 const src = gameState._gbSkillSrc;
                 if (src && src !== u && src.team !== u.team && v < _hp && !gameState._gbBasicAtk) {
@@ -13006,6 +13409,20 @@ function gbHookSkillDamage(u) {
                         const raw = Math.max(0, _hp - v);
                         v = _hp - Math.max(0, Math.round(raw * (1 + _pct) * (1 - _res)));
                     }
+                    // 忍者:技能暴击(2/4/6 档 +15%/+25%/+40%,4 档起暴击倍率 2.5)
+                    if ((src._gbSkillCrit || 0) > 0 && Date.now() <= (gameState._gbSkillWin || 0)) {
+                        if (Math.random() < src._gbSkillCrit) {
+                            const _rawC = Math.max(0, _hp - v);
+                            const _mult = Math.max(2, src._gbSkillCritMult || 2);
+                            v = _hp - _rawC * _mult;
+                            try { showCritText(u.row, u.col); } catch (e) {}
+                        }
+                    }
+                    // 忍者 6 档:技能穿甲 +1(按「抵消 1 点护甲」结算)
+                    if ((src._gbSkillPen || 0) > 0 && Date.now() <= (gameState._gbSkillWin || 0)) {
+                        const _pen = Math.min(src._gbSkillPen, Math.max(0, Math.floor(u.armor || 0)));
+                        if (_pen > 0) v = v - _pen;
+                    }
                 }
             } catch (e) {}
             // 海克斯:守夜人(受伤 -20%)/ 处刑者(残血增伤)/ 死战不退(首次致命留 1 血)
@@ -13017,6 +13434,11 @@ function gbHookSkillDamage(u) {
             // 护盾:先扣盾再掉血(血手等装备)
             try {
                 if (gameState.gbMode && v < _hp) {
+                    // 巨兽羁绊:护盾存在期间额外 10% 免伤(盾破就没了)
+                    if ((u._gbShield || 0) > 0 && (u._gbShieldDR || 0) > 0) {
+                        const _d0 = _hp - v;
+                        v = _hp - _d0 * (1 - u._gbShieldDR);
+                    }
                     const sh = u._gbShield || 0;
                     if (sh > 0) {
                         const dmg = _hp - v;
@@ -13028,13 +13450,19 @@ function gbHookSkillDamage(u) {
                     }
                 }
             } catch (e) {}
+            // 巨兽羁绊:血量首次掉到最大生命 50% 及以下时,再发一次等额护盾(每场一次)
+            try {
+                if (gameState.gbMode && v < _hp && typeof window.gbMonsterShieldRefund === 'function') {
+                    window.gbMonsterShieldRefund(u, v);
+                }
+            } catch (e) {}
             _hp = v;
         }
     });
 }
-// ===== 觉醒公主:蓄力(金铲铲 8 秒实时 / 普通模式隔一个己方回合) =====
+// ===== 觉醒公主:蓄力(全产产 8 秒实时 / 普通模式隔一个己方回合) =====
 const PRINCESS_CHARGE_MS = 8000;
-// 冰系冰冻:金铲铲里改为 3 秒实时,到点由 gbExpireTimedEffects 解除
+// 冰系冰冻:全产产里改为 3 秒实时,到点由 gbExpireTimedEffects 解除
 const GB_FREEZE_MS = 3000;
 function princessCharging(u) {
     if (!u || !u.princess) return false;
@@ -13049,6 +13477,8 @@ function startPrincessCharge(u) {
 // 冰冻统一入口(保留原有 _wasFrozen / 小雪花加成语义)
 // 冰冻时长:寒冰射手每次攻击 0.5 秒,其余默认 3 秒
 function freezeMsByAttacker(a) {
+    // 冰雪精灵:冰冻时长由召唤它的大雪怪星级决定(3 秒起,每星 +1 秒)
+    if (a && a._freezeMs) return a._freezeMs;
     return (a && a.cardId === 'ice_shooter') ? 500 : GB_FREEZE_MS;
 }
 
@@ -13095,6 +13525,44 @@ function hpSegApply(hpBar, maxHp, widthPx) {
     segEl.style.backgroundSize = (100 / segs).toFixed(4) + '% 100%';
 }
 
+// 全产产:护盾在血条里画成白色一段(接在血量右边,最多补到 100%)
+function gbUpdateShieldBar(unit, uel) {
+    try {
+        if (!unit) return;
+        const el = uel || document.querySelector('.unit[data-unit-id="' + unit.id + '"]');
+        if (!el) return;
+        // 老元素没有这段就补一个(血条是 renderUnit 建的)
+        const bar = el.querySelector('.unit-hp-bar');
+        if (!bar) return;
+        let sh = bar.querySelector('.unit-hp-shield');
+        if (!sh) {
+            sh = document.createElement('div');
+            sh.className = 'unit-hp-shield';
+            bar.appendChild(sh);
+        }
+        const maxHp = Math.max(1, unit.maxHp || 1);
+        // 护盾最多按「一倍血量」显示,再多也不撑爆血条
+        const shield = Math.max(0, Math.min(maxHp, unit._gbShield || 0));
+        const total = maxHp + shield;
+        // 血条总长 = 血 + 盾:有盾时血条整体变长(每格 5 血的格子也跟着变多)
+        const factor = Math.min(2, total / maxHp);
+        bar.style.setProperty('--gb-hpw', factor.toFixed(3));
+        const fill = bar.querySelector('.unit-hp-fill');
+        const hpPct = Math.max(0, Math.min(100, (unit.currentHp / total) * 100));
+        if (fill) fill.style.width = hpPct + '%';
+        const shPct = Math.max(0, Math.min(100 - hpPct, (shield / total) * 100));
+        if (shPct > 0.6) {
+            sh.style.display = 'block';
+            sh.style.left = hpPct + '%';
+            sh.style.width = shPct + '%';
+        } else {
+            sh.style.display = 'none';
+        }
+        // 分格线:按「总血量 / 5」重算,一格仍是 5 点血
+        try { hpSegApply(bar, Math.round(total), (parseFloat(getComputedStyle(bar).width) || 13)); } catch (e) {}
+    } catch (e) {}
+}
+
 function updateUnitHp(unit) {
     // 石墙守护:无敌期间任何伤害都恢复(冰冻等效果不受影响)
     if (unit._stoneWallProtect && unit.currentHp < unit._stoneWallHpBase) {
@@ -13112,8 +13580,11 @@ function updateUnitHp(unit) {
         hpFill.style.width = `${percentage}%`;
         hpFill.style.background = (uel && uel.classList.contains('blue')) ? '#3498db' : '#e74c3c';
     }
+    // 全产产:护盾画成白色一段,接在血量条右侧
+    if (gameState.gbMode) gbUpdateShieldBar(unit, uel);
     // 血量上限会随装备/增益变化,分格数量跟着更新
-    if (uel) hpSegApply(uel.querySelector('.unit-hp-bar'), unit.maxHp, gameState.gbMode ? 22 : 28);
+    // 全产产的分格在 gbUpdateShieldBar 里按「血 + 盾」重算,这里别再按纯血量覆盖回去
+    if (uel && !gameState.gbMode) hpSegApply(uel.querySelector('.unit-hp-bar'), unit.maxHp, 28);
     // 最后一排的血条要放到头顶,否则会被棋盘 overflow 裁掉
     if (uel && Array.isArray(gameState.board)) {
         const onLastRow = unit.row === gameState.board.length - 1;
@@ -13133,8 +13604,13 @@ function updateUnitHp(unit) {
 }
 
 // 渲染单位
+// 空中单位图标是否为精灵图(精灵图逐帧重绘极慢,不做浮动动画),按 artwork 缓存
+const _gbAirSpriteCache = {};
+
 function renderUnit(unit) {
     const cell = gameState.board[unit.row][unit.col];
+    // 全产产:手动 push 出来的亲卫队/召唤物不会走 createUnitFromCard,这里补装技能伤害拦截器
+    try { if (gameState.gbMode) gbHookSkillDamage(unit); } catch (e) {}
 
     // 清理旧位置残留的单位 DOM(直接改坐标后渲染会留旧图标)
     // 顺带记录旧格子:直接改 row/col 再 renderUnit 的单位(位移技/冲锋等)也要平移过渡,不能瞬移
@@ -13153,7 +13629,7 @@ function renderUnit(unit) {
         }
     });
 
-    // 移除已存在的单位(同格重绘:金铲铲里要把正在滑动的位移接过去,否则会瞬间跳到格心)
+    // 移除已存在的单位(同格重绘:全产产里要把正在滑动的位移接过去,否则会瞬间跳到格心)
     let _sameCellRect = null;
     const existingUnit = cell.querySelector('.unit');
     if (existingUnit) {
@@ -13175,7 +13651,7 @@ function renderUnit(unit) {
     if (unit._knockedDown) unitElement.classList.add('knocked-down');
     unitElement.dataset.unitId = unit.id;
 
-    // 金铲铲:图标左上角标注星级(1/2/3 颗星),一眼看出强度
+    // 全产产:图标左上角标注星级(1/2/3 颗星),一眼看出强度
     if (gameState.gbMode && unit._gbStar) {
         const _stars = Math.max(1, Math.min(3, unit._gbStar | 0));
         const starEl = document.createElement('div');
@@ -13211,6 +13687,12 @@ function renderUnit(unit) {
         const hpPct = (unit.currentHp / unit.maxHp) * 100;
         hpFill.style.background = unit.team === 'blue' ? '#3498db' : '#e74c3c';
         hpBar.appendChild(hpFill);
+        // 全产产:护盾单独一段白色血条(接在当前血量右边)
+        if (gameState.gbMode) {
+            const hpShield = document.createElement('div');
+            hpShield.className = 'unit-hp-shield';
+            hpBar.appendChild(hpShield);
+        }
         const hpSeg = document.createElement('div');
         hpSeg.className = 'unit-hp-seg';
         hpBar.appendChild(hpSeg);
@@ -13250,8 +13732,30 @@ function renderUnit(unit) {
     if (unit.ghost && !unit._gbHero) unitElement.classList.add('skull-ghost');
 
     cell.appendChild(unitElement);
-    // 金铲铲:掘地矿工在地下时保持隐藏(重绘也不能冒出来)
+    // 全产产:掘地矿工在地下时保持隐藏(重绘也不能冒出来)
     try { if (unit._gbDigging) unitElement.classList.add('gb-burrowed'); } catch (e) {}
+    // 全产产:装备角标挂在单位元素内部,重画后补回来(这样移动时角标跟着走)
+    try {
+        if (gameState.gbMode && typeof window.gbAttachItemBadges === 'function') window.gbAttachItemBadges(unit);
+    } catch (e) {}
+    // 全产产:空中单位的图标稍微浮在格子上方并轻轻上下浮动,和地面单位区分
+    try {
+        if (gameState.gbMode && unit.flying && !unit._gbHero && !unit._madaraAirborne && !unit.inMusou) {
+            unitElement.classList.add('gb-airborne');
+            // 精灵图图标(background-size 用百分比从大图里裁)逐帧重绘极慢:
+            // 齐柏林飞艇实测 16 个同时浮动时掉到 2fps,这类只抬升不做浮动。
+            try {
+                const _artKey = 'k' + (unit.artwork || '');
+                let _spriteIcon = _gbAirSpriteCache[_artKey];
+                if (_spriteIcon === undefined) {
+                    const _af = getComputedStyle(unitElement, '::after');
+                    _spriteIcon = /%/.test(_af.backgroundSize || '');
+                    _gbAirSpriteCache[_artKey] = _spriteIcon;
+                }
+                if (_spriteIcon) unitElement.classList.add('gb-airborne-static');
+            } catch (e) {}
+        }
+    } catch (e) {}
     if (!_slideFrom && _sameCellRect && gameState.gbMode) {
         try { slideUnitSmooth(unitElement, unit, unit.row, unit.col, _sameCellRect); } catch (e) {}
     }
@@ -13324,10 +13828,20 @@ function showHeroDeployText(unit, message, color, duration) {
 
 // 雷斯亲卫队
 function summonLeisiGuards(leisi) {
-    // 金铲铲:雷斯亲卫队减为 2 个(左右各一个盾兵);普通模式仍是 4 个
+    // 全产产:雷斯亲卫队减为 2 个(左右各一个盾兵);普通模式仍是 4 个
     var _leisiOffsets = gameState.gbMode
         ? [[0,-1,'leisi_shield',2,4,2],[0,1,'leisi_inf',3,3,1]]
         : [[0,-2,'leisi_inf',3,3,1],[0,-1,'leisi_shield',2,4,2],[0,1,'leisi_shield',2,4,2],[0,2,'leisi_inf',3,3,1]];
+    // 全产产:数值重做(盾兵 血15 / 步兵 血13 攻4)并按本体星级成长
+    var _lgStar = Math.max(1, Math.min(3, (leisi._gbStar || 1) | 0));
+    var _lgMul = 1;
+    if (gameState.gbMode) {
+        try { _lgMul = (window.__gbDebug && window.__gbDebug.starMult && window.__gbDebug.starMult[_lgStar]) || 1; } catch (e) { _lgMul = 1; }
+        _leisiOffsets = [
+            [0,-1,'leisi_shield',2,15,2],
+            [0,1,'leisi_inf',4,13,1]
+        ];
+    }
     var usedSpots = new Set();
     _leisiOffsets.forEach(function(p) {
         // 预定格被占/越界时就近找格,不再直接丢人
@@ -13336,9 +13850,80 @@ function summonLeisiGuards(leisi) {
         usedSpots.add(spot.row + ',' + spot.col);
         var nr = spot.row, nc = spot.col;
         var isShield=p[2]==='leisi_shield';
-        var guard={id:p[2]+'_'+Date.now()+'_'+Math.random(),name:isShield?'亲卫队盾兵':'步兵亲卫队',attack:p[3],maxHp:p[4],currentHp:p[4],armor:p[5],armorPen:0,moveRange:4,attackRange:5,team:leisi.team,row:nr,col:nc,artwork:isShield?'leisi-shield':'leisi-inf',guard:true,leisiMaster:leisi.id,_gbOwnerKey:leisi._gbKey||leisi._gbAiKey||null};
+        var _a = gameState.gbMode ? Math.max(1, Math.round(p[3] * _lgMul * 10) / 10) : p[3];
+        var _h = gameState.gbMode ? Math.max(1, Math.round(p[4] * _lgMul)) : p[4];
+        var guard={id:p[2]+'_'+Date.now()+'_'+Math.random(),name:isShield?'亲卫队盾兵':'步兵亲卫队',attack:_a,maxHp:_h,currentHp:_h,armor:p[5],armorPen:0,moveRange:4,attackRange:5,team:leisi.team,row:nr,col:nc,artwork:isShield?'leisi-shield':'leisi-inf',guard:true,leisiMaster:leisi.id,_gbOwnerKey:leisi._gbKey||leisi._gbAiKey||null};
+        if (gameState.gbMode) { guard._gbStar = _lgStar; guard._gbParentStar = _lgStar; }
         gameState.units.push(guard);renderUnit(guard);
     });
+}
+
+// 全产产·赛伊德新技能:在身边召唤阿萨拉喷火兵 / 阿萨拉士兵 / 阿萨拉盾兵(亲卫队盾兵)
+// 星级跟随赛伊德;三个都阵亡后技能才进入 15 秒冷却
+function saeedSummonSquad(saeed) {
+    if (!saeed || saeed._removing || saeed.currentHp <= 0) return [];
+    if (!gameState.gbMode) return [];
+    const star = saeed._gbStar || 1;
+    // STAR_MULT 在 gb.js 的 IIFE 里,game.js 拿不到,统一走 __gbDebug.starMult
+    let m = 1;
+    try { m = (window.__gbDebug && window.__gbDebug.starMult && window.__gbDebug.starMult[star]) || 1; } catch (e) { m = 1; }
+    const owner = saeed._gbKey || saeed._gbAiKey || null;
+    const used = new Set();
+    const made = [];
+    const spot = (dr, dc) => nearbyFreeSpot(saeed.row + dr, saeed.col + dc, used, saeed.team, 6);
+    const pushCardUnit = (cardId, dr, dc) => {
+        const cd = (typeof cardLibrary !== 'undefined' ? cardLibrary : []).find(c => c.id === cardId);
+        if (!cd) return;
+        const sp = spot(dr, dc);
+        if (!sp) return;
+        used.add(sp.row + ',' + sp.col);
+        let _card = cd;
+        try {
+            if (window.__gbDebug && typeof window.__gbDebug.scaledCard === 'function') _card = window.__gbDebug.scaledCard(cd, star);
+        } catch (e) {}
+        const u = createUnitFromCard(_card, saeed.team, sp.row, sp.col);
+        u._gbStar = star;
+        u._gbOwnerKey = owner;
+        u.summonerId = saeed.id;
+        u._gbSaeedSummon = true;   // 回合结束清场用
+        try { if (typeof gbApplyCardAtkInterval === 'function') gbApplyCardAtkInterval(u); } catch (e) {}
+        try { if (window.__gbDebug && typeof window.__gbDebug.cardTweaks === 'function') window.__gbDebug.cardTweaks(u); } catch (e) {}
+        gameState.units.push(u);
+        renderUnit(u);
+        made.push(u);
+    };
+    // 盾兵:雷斯亲卫队盾兵同款模板,攻击/生命按星级放大
+    const pushShieldGuard = (dr, dc) => {
+        const sp = spot(dr, dc);
+        if (!sp) return;
+        used.add(sp.row + ',' + sp.col);
+        const g = {
+            id: 'saeed_guard_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            cardId: 'leisi_shield',
+            name: '阿萨拉盾兵',
+            attack: Math.max(1, Math.round(2 * m * 10) / 10),
+            maxHp: Math.max(1, Math.round(15 * m)),
+            currentHp: Math.max(1, Math.round(15 * m)),
+            armor: 2, armorPen: 0,
+            moveRange: 4, attackRange: 5,
+            team: saeed.team, row: sp.row, col: sp.col,
+            artwork: 'leisi-shield',
+            guard: true,
+            leisiMaster: saeed.id,
+            _gbOwnerKey: owner,
+            summonerId: saeed.id,
+            _gbSaeedSummon: true,
+            _gbStar: star
+        };
+        gameState.units.push(g);
+        renderUnit(g);
+        made.push(g);
+    };
+    pushCardUnit('asala_flamer', -1, 0);
+    pushCardUnit('asala_soldier', 1, 0);
+    pushShieldGuard(0, -1);
+    try { if (typeof syncOnlineNow === 'function') syncOnlineNow(); } catch (e) {}
+    return made;
 }
 
 // 条子召唤警察
@@ -13386,18 +13971,39 @@ function animateCopReturn(cop, car) {
 
 // 召唤典狱长亲卫队
 function summonWardenGuards(warden) {
-    // 金铲铲:亲卫队减为 2 个(左右各一个);普通模式仍是 4 个
+    // 全产产:亲卫队减为 2 个(左右各一个);普通模式仍是 4 个
     const offsets = gameState.gbMode
         ? [[0,-1],[0,1]]
         : [[0,-2],[0,-1],[0,2],[0,1]];  // 左2、左1、右2、右1
     const team = warden.team;
     const isRaven = warden.summonGuardType === 'raven_guard';
-    const guardStats = isRaven ? {
-        name: '渡鸦亲卫队', attack: 5, maxHp: 4, currentHp: 4,
-        armor: 1, armorPen: 1, moveRange: 4, attackRange: 2, artwork: 'raven-guard'
+    // 全产产:亲卫队数值重做并按本体星级成长;普通模式保持原样
+    const _gbGuard = !!gameState.gbMode;
+    const _gStar = Math.max(1, Math.min(3, (warden._gbStar || 1) | 0));
+    let _gMul = 1;
+    if (_gbGuard) {
+        try { _gMul = (window.__gbDebug && window.__gbDebug.starMult && window.__gbDebug.starMult[_gStar]) || 1; } catch (e) { _gMul = 1; }
+    }
+    const _gBase = _gbGuard
+        ? (isRaven
+            ? { name: '渡鸦亲卫队', attack: 6, maxHp: 16, armor: 1, armorPen: 1, moveRange: 4, attackRange: 2, artwork: 'raven-guard' }
+            : { name: '亲卫队', attack: 2, maxHp: 17, armor: 1, moveRange: 3, attackRange: 5, critChance: 0.5, artwork: 'guard' })
+        : (isRaven
+            ? { name: '渡鸦亲卫队', attack: 5, maxHp: 4, armor: 1, armorPen: 1, moveRange: 4, attackRange: 2, artwork: 'raven-guard' }
+            : { name: '亲卫队', attack: 2, maxHp: 5, armor: 1, moveRange: 3, attackRange: 4, critChance: 0.5, artwork: 'guard' });
+    const guardStats = _gbGuard ? {
+        name: _gBase.name,
+        attack: Math.max(1, Math.round(_gBase.attack * _gMul * 10) / 10),
+        maxHp: Math.max(1, Math.round(_gBase.maxHp * _gMul)),
+        currentHp: Math.max(1, Math.round(_gBase.maxHp * _gMul)),
+        armor: _gBase.armor, armorPen: _gBase.armorPen || 0,
+        moveRange: _gBase.moveRange, attackRange: _gBase.attackRange,
+        critChance: _gBase.critChance || 0, artwork: _gBase.artwork
     } : {
-        name: '亲卫队', attack: 2, maxHp: 5, currentHp: 5,
-        armor: 1, moveRange: 3, attackRange: 4, critChance: 0.5, artwork: 'guard'
+        name: _gBase.name, attack: _gBase.attack, maxHp: _gBase.maxHp, currentHp: _gBase.maxHp,
+        armor: _gBase.armor, armorPen: _gBase.armorPen || 0,
+        moveRange: _gBase.moveRange, attackRange: _gBase.attackRange,
+        critChance: _gBase.critChance || 0, artwork: _gBase.artwork
     };
     const guardUsed = new Set();
     offsets.forEach(([dr, dc]) => {
@@ -13414,6 +14020,8 @@ function summonWardenGuards(warden) {
             _gbOwnerKey: warden._gbKey || warden._gbAiKey || null,
             ...guardStats
         };
+        // 全产产:亲卫队图标也要显示星级
+        if (_gbGuard) { guard._gbStar = _gStar; guard._gbParentStar = _gStar; }
         gameState.units.push(guard);
         renderUnit(guard);
     });
@@ -13436,7 +14044,7 @@ function showHalfHpText(unit) {
     cell.appendChild(text);
     setTimeout(() => { if (text.parentNode) text.remove(); }, 2000);
     if (unit.halfHpSmoke) {
-        // 金铲铲:以自身为中心 5×5(半径 2);普通模式按卡面半径
+        // 全产产:以自身为中心 5×5(半径 2);普通模式按卡面半径
         const _smokeR = gameState.gbMode ? 2 : unit.halfHpSmoke;
         deploySmoke(unit.row, unit.col, _smokeR, unit.team);
     }
@@ -13457,7 +14065,7 @@ function updateFrozenVisual(unit) {
 // 更新燃烧视觉效果
 // 霸体:免疫冰冻(马斑无双状态等)
 function isImmuneToFreeze(unit) {
-    if (unit && unit.yangjian && unit._yjTransformed && (unit._gbYjUntil || 0) > Date.now()) return true;   // 法天象地(金铲铲)
+    if (unit && unit.yangjian && unit._yjTransformed && (unit._gbYjUntil || 0) > Date.now()) return true;   // 法天象地(全产产)
     return !!unit.inMusou || (unit.madaraSolve && unit._susanooActive) || (unit.sasuke && unit._sasukeSusanoo);
 }
 
@@ -14017,7 +14625,7 @@ function healFairyJump(attacker, target) {
 // 霸体免疫击退
 function isImmuneToKnockback(unit) {
     if (unit && unit._gbItemFlags && unit._gbItemFlags.mountain) return true;   // 山岳之靴
-    if (unit && unit.yangjian && unit._yjTransformed && (unit._gbYjUntil || 0) > Date.now()) return true;   // 法天象地(金铲铲霸体)
+    if (unit && unit.yangjian && unit._yjTransformed && (unit._gbYjUntil || 0) > Date.now()) return true;   // 法天象地(全产产霸体)
     return !!unit.heroUnit || !!unit.inMusou || (unit.yangjian && unit._yjTransformed) || (unit.madaraSolve && unit._susanooActive) || (unit.sasuke && unit._sasukeSusanoo);
 }
 // 须佐连锁推:推 unit 沿 (dr,dc) 1格,挡路单位连锁推开(霸体/建筑免疫)
@@ -14042,14 +14650,18 @@ function susanooPush(unit, dr, dc) {
 // 击飞:无视中间障碍,强制飞到方向 dist 格外(落点无效则向前回溯找最近可站格)
 function flingUnit(unit, dr, dc, dist) {
     if (!unit || unit._removing || unit.ghost || isImmuneToKnockback(unit) || unit.building) return false;
+    // 棋盘边界:全产产是 15×15。原来硬用 BOARD_ROWS(28)/BOARD_COLS(24),
+    // 飞出去的行/列会超出真实棋盘,gameState.board[nr] 是 undefined → 击飞直接报错失敗
+    const _maxR = (gameState && gameState.gbMode) ? 14 : BOARD_ROWS - 1;
+    const _maxC = (gameState && gameState.gbMode) ? 14 : BOARD_COLS - 1;
     let nr = unit.row + dr * dist, nc = unit.col + dc * dist;
-    nr = Math.max(0, Math.min(BOARD_ROWS - 1, nr));
-    nc = Math.max(0, Math.min(BOARD_COLS - 1, nc));
+    nr = Math.max(0, Math.min(_maxR, nr));
+    nc = Math.max(0, Math.min(_maxC, nc));
     while (nr !== unit.row || nc !== unit.col) {
         if (!isBlueBase(nr, nc) && !isRedBase(nr, nc) && !gameState.units.some(u => u.id !== unit.id && u.row === nr && u.col === nc)) break;
         nr -= dr; nc -= dc;
     }
-    if (nr !== unit.row || nc !== unit.col) {
+    if ((nr !== unit.row || nc !== unit.col) && gameState.board[nr] && gameState.board[nr][nc]) {
         const oldCell = gameState.board[unit.row][unit.col];
         const newCell = gameState.board[nr][nc];
         const fromR = unit.row, fromC = unit.col;
@@ -14280,7 +14892,7 @@ function renderSasukeFlames() {
                 const cover = document.createElement('div');
                 cover.className = 'black-flame';
                 if (r === fz.row && c === fz.col) cover.classList.add('black-flame-core');
-                // 金铲铲:换成逼真的分层黑炎(普通模式维持原样式)
+                // 全产产:换成逼真的分层黑炎(普通模式维持原样式)
                 if (gameState.gbMode) {
                     cover.classList.add('black-flame-gb');
                     cover.style.setProperty('--fd', (-Math.random() * 1.2).toFixed(2) + 's');
@@ -14888,9 +15500,22 @@ function mirrorSkillEnd(mirror) {
 }
 
 // 三个火枪手:②号在部署格,①号左下,③号右下(被占则就近)
-function spawnThreeMusketeers(row, col, team) {
+function spawnThreeMusketeers(row, col, team, parentKey, star) {
     const sid = "m3_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
     const used = new Set();
+    // 全产产:每个火枪手的数值 = 卡面金铲铲数值(按星级),不再是普通模式的 3/6
+    const _gb = !!(gameState && gameState.gbMode);
+    const _star = star || 1;
+    let _atk3 = 3, _hp3 = 6, _mel3 = 4;
+    if (_gb) {
+        try {
+            const _card = (typeof cardLibrary !== "undefined" ? cardLibrary : []).find(c => c.id === "three_musketeers");
+            const _st = (typeof window.gbDisplayStats === "function") ? window.gbDisplayStats(_card, _star) : null;
+            if (_st && _st.atk > 0 && _st.hp > 0) { _atk3 = _st.atk; _hp3 = _st.hp; }
+            const _m = (window.__gbDebug && window.__gbDebug.starMult && window.__gbDebug.starMult[_star]) || 1;
+            _mel3 = Math.max(1, Math.round(4 * _m));
+        } catch (e) {}
+    }
     const spots = [
         { label: "2", row: row, col: col },
         { label: "1", row: row + 1, col: col - 1 },
@@ -14906,11 +15531,13 @@ function spawnThreeMusketeers(row, col, team) {
             name: "火枪手" + sp.label,
             artwork: "musketeer" + sp.label,
             team: team, row: spot.row, col: spot.col,
-            attack: 3, maxHp: 6, currentHp: 6, armor: 0, armorPen: 0,
+            attack: _atk3, maxHp: _hp3, currentHp: _hp3, armor: 0, armorPen: 0,
             moveRange: 4, attackRange: 5,
-            meleeAttack: 4, meleeRange: 1, meleeDiagonal: true,
-            threeMusketeerMember: true, squadId: sid
+            meleeAttack: _mel3, meleeRange: 1, meleeDiagonal: true,
+            threeMusketeerMember: true, squadId: sid,
+            _gbParentKey: parentKey || null, _gbParentStar: star || 1
         };
+        if (_gb) u._gbStar = _star;
         gameState.units.push(u);
         renderUnit(u);
     });
@@ -14952,7 +15579,7 @@ function freezeEnemiesInIce(ice) {
         const d = Math.max(Math.abs(u.row - ice.row), Math.abs(u.col - ice.col));
         if (d <= 2) {
             u.frozen = true;
-            // 金铲铲没有回合切换:冰冻改为 4 秒
+            // 全产产没有回合切换:冰冻改为 4 秒
             if (gameState.gbMode) u._gbFrozenUntil = Date.now() + 4000;
             updateFrozenVisual(u);
             buffSnowflakes(ice.team);
@@ -15020,7 +15647,18 @@ function thawIfBurned(unit) {
 // ===== 黑绝机制 =====
 // 附身:加成队友
 function possessUnit(card, host) {
-    // 金铲铲:按黑绝星级给不同加成(一星 +3/+8,二星 +5/+11,三星 +8/+20,暴击 +10%/星)
+    // 全产产:黑绝身上的装备也一起带过去(解除附身时再还回黑绝)
+    // 必须先合并装备再算附身数值,否则装备重算会把附身加成冲掉
+    if (gameState.gbMode && card && host) {
+        const zItems = Array.isArray(card._gbItems) ? card._gbItems.slice() : [];
+        host._zetsuItems = zItems;
+        if (zItems.length) {
+            host._gbItems = (Array.isArray(host._gbItems) ? host._gbItems.slice() : []).concat(zItems);
+            try { if (typeof window.gbApplyItemStats === 'function') window.gbApplyItemStats(host); } catch (e) {}
+            try { if (window.__gbDebug && window.__gbDebug.renderBadges) window.__gbDebug.renderBadges(); } catch (e) {}
+        }
+    }
+    // 全产产:按黑绝星级给不同加成(一星 +3/+8,二星 +5/+11,三星 +8/+20,暴击 +10%/星)
     const _star = (gameState.gbMode && card && card._gbStar) ? card._gbStar : 0;
     const buff = _star
         ? { atk: _star >= 3 ? 8 : (_star === 2 ? 5 : 3),
@@ -15053,6 +15691,18 @@ function releaseZetsu(unit) {
     unit._possessed = false;
     unit._zetsuBuff = null;
     unit.zetsu = null;
+    // 全产产:把黑绝的装备从宿主身上摘走,属性按宿主自己的装备重算
+    if (Array.isArray(unit._zetsuItems) && unit._zetsuItems.length && Array.isArray(unit._gbItems)) {
+        const rest = unit._gbItems.slice();
+        unit._zetsuItems.forEach(id => {
+            const i = rest.indexOf(id);
+            if (i >= 0) rest.splice(i, 1);
+        });
+        unit._gbItems = rest;
+        try { if (typeof window.gbApplyItemStats === 'function') window.gbApplyItemStats(unit); } catch (e) {}
+        try { if (window.__gbDebug && window.__gbDebug.renderBadges) window.__gbDebug.renderBadges(); } catch (e) {}
+    }
+    unit._zetsuItems = null;
     updateUnitHp(unit);
     const el = gameState.board[unit.row] && gameState.board[unit.row][unit.col] ? gameState.board[unit.row][unit.col].querySelector('.unit') : null;
     if (el) { el.classList.remove('zetsu-possessed', 'zetsu-revealed'); }
@@ -15151,7 +15801,7 @@ function applyWitherEffect(unit, attacker) {
         unit.witherTurns = 3;
         updateWitherVisual(unit);
     }
-    // 金铲铲:实时对战,改为真实时间 3 秒、每秒 1 点真伤(伤害随星级提升)
+    // 全产产:实时对战,改为真实时间 3 秒、每秒 1 点真伤(伤害随星级提升)
     if (gameState.gbMode && typeof window.gbApplyWitherFrom === 'function') {
         try { window.gbApplyWitherFrom(attacker, unit); } catch (e) {}
     }
@@ -15349,13 +15999,7 @@ function showShinraVisual(row, col, radius, team) {
     orb.style.left = (wrapW / 2) + 'px';
     orb.style.top = (wrapH / 2 - orbSize * 0.10) + 'px';
     wrap.appendChild(orb);
-    // 贴地扩散的冲击环(倾斜成椭圆,和球体形成立体感)
-    for (let i = 0; i < 3; i++) {
-        const ring = document.createElement('div');
-        ring.className = 'shinra-ring';
-        ring.style.animationDelay = (i * 0.38) + 's';
-        wrap.appendChild(ring);
-    }
+    // 不再画外层白色圆环:只保留半透明球体 + 尘粒,画面更淡
     // 灰白尘粒向外飘散
     for (let i = 0; i < 26; i++) {
         const p = document.createElement('div');
@@ -15430,7 +16074,7 @@ function shinraTensei(pain) {
     showShinraVisual(pain.row, pain.col, radius, pain.team);
     pain._shinraHits = 0;
     if (gameState.gbMode) {
-        // 金铲铲:持续 5 秒,每 0.5 秒 2 点(穿甲1);释放期间佩恩定身,离开范围的敌人不再受伤
+        // 全产产:持续 5 秒,每 0.5 秒 2 点(穿甲1);释放期间佩恩定身,离开范围的敌人不再受伤
         const ticks = 10, gap = 500, per = 2;
         pain._gbRootedUntil = Date.now() + ticks * gap;
         for (let t = 0; t < ticks; t++) {
@@ -15508,7 +16152,7 @@ function applyBlackRod(unit) {
     if (!unit || unit._removing || unit.ghost) return;
     if (tryUnitDodge(unit)) return;
     unit._blackRod = true;
-    // 金铲铲里没有回合切换:黑棒固定插住 3 秒(不能移动/攻击/反击)
+    // 全产产里没有回合切换:黑棒固定插住 3 秒(不能移动/攻击/反击)
     if (gameState.gbMode) unit._gbBlackRodUntil = Date.now() + 3000;
     renderBlackRod(unit);
     showCritText(unit.row, unit.col, "黑棒");
@@ -15601,7 +16245,7 @@ function banshoTenin(pain) {
 
 // ===== 马斑技能(重做) =====
 // 马斑命中施加燃烧:普通模式持续2回合,每回合1点真实伤害
-// 金铲铲:改成实时 3 秒、每秒 1 点真伤(可刷新,伤害随星级)
+// 全产产:改成实时 3 秒、每秒 1 点真伤(可刷新,伤害随星级)
 function applyMadaraBurn(u, src) {
     if (!u || u._removing || u.ghost) return;
     u.burnTurns = 2;
@@ -16553,7 +17197,87 @@ function showMinerTunnel(miner) {
     }
 }
 
-function showElectricBullet(unit, lineTargets, allChainTargets) {
+// 电大技能伤害(闪电链 / 扇形闪电球)按星级放大:
+// 全产产 1★×1 / 2★×1.8 / 3★×3.2;普通模式没有星级,恒为原值
+function chainStarScale(unit, base) {
+    const b = Math.max(1, Math.round(base || 1));
+    if (!(gameState && gameState.gbMode) || !unit) return b;
+    const m = (typeof window.gbUnitStarMult === 'function') ? window.gbUnitStarMult(unit) : 1;
+    return Math.max(b, Math.round(b * m));
+}
+
+// 全产产:豌豆的射线判定。从豌豆朝目标方向一路扫到棋盘外,
+// 路径格上的敌人全部收集(任何方向都行),同时算出子弹飞行的终点与总长度。
+function gbPeaAim(attacker, target) {
+    if (!attacker || !target) return null;
+    const dr = target.row - attacker.row, dc = target.col - attacker.col;
+    const len = Math.max(Math.abs(dr), Math.abs(dc));
+    if (!len) return null;
+    const uy = dr / len, ux = dc / len;
+    const hits = [];
+    const seen = new Set();
+    let end = { r: attacker.row, c: attacker.col };
+    let steps = 0;
+    const size = (gameState.board && gameState.board.length) || 20;
+    for (let t = 1; t <= size * 2; t++) {
+        const r = Math.round(attacker.row + uy * t);
+        const c = Math.round(attacker.col + ux * t);
+        if (!isValidPosition(r, c)) break;
+        end = { r: r, c: c };
+        steps = t;
+        gameState.units.forEach(e => {
+            if (!e || e === attacker || e.team === attacker.team) return;
+            if (e.ghost || e._removing || e.currentHp <= 0) return;
+            if (e.row !== r || e.col !== c) return;
+            if (seen.has(e.id)) return;
+            seen.add(e.id);
+            hits.push(e);
+        });
+    }
+    return { hits: hits, end: end, dist: Math.max(1, steps), uy: uy, ux: ux };
+}
+
+// 全产产:10% 触发的 5 连闪电球,沿当前射击方向左右散开(不再固定朝前)
+function gbPeaFan(attacker, aim) {
+    if (!attacker || !aim) return;
+    const board = document.getElementById('gameBoard');
+    if (!board) return;
+    const base = Math.atan2(aim.uy, aim.ux);
+    const size = (gameState.board && gameState.board.length) || 20;
+    [-0.9, -0.7, -0.5, -0.3, -0.1, 0.1, 0.3, 0.5, 0.7, 0.9].forEach(off => {
+        const a = base + off;
+        const uy = Math.sin(a), ux = Math.cos(a);
+        let hitU = null, er = attacker.row, ec = attacker.col;
+        for (let t = 1; t <= size * 2; t++) {
+            const r = Math.round(attacker.row + uy * t);
+            const c = Math.round(attacker.col + ux * t);
+            if (!isValidPosition(r, c)) break;
+            er = r; ec = c;
+            const eu = gameState.units.find(e => e && e.row === r && e.col === c && e.team !== attacker.team && !e.ghost && !e._removing && e.currentHp > 0);
+            if (eu) { hitU = eu; break; }
+        }
+        const ball = document.createElement('div');
+        ball.className = 'electric-bullet';
+        ball.style.left = (attacker.col * cellW + cellW / 2) + 'px';
+        ball.style.top = (attacker.row * cellH + cellH / 2) + 'px';
+        ball.style.transition = 'all 0.5s linear';
+        board.appendChild(ball);
+        setTimeout(() => {
+            ball.style.left = (ec * cellW + cellW / 2) + 'px';
+            ball.style.top = (er * cellH + cellH / 2) + 'px';
+        }, 50);
+        setTimeout(() => {
+            if (hitU && !hitU._removing) {
+                hitU.currentHp -= chainStarScale(attacker, 2);
+                try { updateUnitHp(hitU); } catch (e) {}
+                if (hitU.currentHp <= 0) { try { removeUnit(hitU); } catch (e) {} }
+            }
+            try { ball.remove(); } catch (e) {}
+        }, 550);
+    });
+}
+
+function showElectricBullet(unit, lineTargets, allChainTargets, aim) {
     const board = document.getElementById('gameBoard');
     const cs = cellW;
     const forward = unit.team === 'red' ? -1 : 1;
@@ -16566,8 +17290,10 @@ function showElectricBullet(unit, lineTargets, allChainTargets) {
     board.appendChild(bullet);
 
     // 飞向路径末端
+    // 全产产:按射线终点飞(任何方向);普通模式仍是飞向对面底边
     let destR = unit.team === 'red' ? 0 : 29, destC = unit.col;
-    const totalDist = Math.abs(destR - unit.row);
+    if (aim && aim.end) { destR = aim.end.r; destC = aim.end.c; }
+    const totalDist = aim ? Math.max(1, aim.dist) : Math.abs(destR - unit.row);
 
     setTimeout(() => {
         bullet.style.transition = 'all 0.8s linear';
@@ -16606,7 +17332,7 @@ function showElectricBullet(unit, lineTargets, allChainTargets) {
             board.appendChild(line);
             setTimeout(() => line.remove(), 700);
             // 链伤害在线出现时造成
-            pTo.currentHp -= unit.chainDamage;
+            pTo.currentHp -= chainStarScale(unit, unit.chainDamage || 1);
             updateUnitHp(pTo);
             if (pTo.currentHp <= 0) removeUnit(pTo);
         }, delay);
@@ -16615,7 +17341,7 @@ function showElectricBullet(unit, lineTargets, allChainTargets) {
     setTimeout(() => { bullet.remove(); }, 1000);
 }
 
-// 地爆天星黑球落点:本局棋盘正中央(普通 24×28 → 11,13;金铲铲 15×15 → 7,7)
+// 地爆天星黑球落点:本局棋盘正中央(普通 24×28 → 11,13;全产产 15×15 → 7,7)
 function chibakuCenter() {
     const rows = (gameState.board && gameState.board.length) || 28;
     const cols = (gameState.board && gameState.board[0] && gameState.board[0].length) || 24;
@@ -16696,7 +17422,7 @@ function showWoodDragonVisual(m, target) {
     setTimeout(() => { if (d.parentNode) d.remove(); }, 1500);
 }
 
-// 英雄保护:英雄(含金铲铲玩家英雄)不会被技能命中/选中,只有疯狂大炮例外
+// 英雄保护:英雄(含全产产玩家英雄)不会被技能命中/选中,只有疯狂大炮例外
 function isHeroShieldedFrom(unit, attacker) {
     if (!unit) return false;
     if (!unit.heroUnit && !unit._gbHero) return false;
@@ -16707,7 +17433,7 @@ function isHeroShieldedFrom(unit, attacker) {
 function chibakuTensei(pain) {
     // 持续技能动画标记:回合结束前优先放完(防动画中途跳回合导致单位异常)
     gameState._chibakuAnimating = true;
-    // 战斗结束(金铲铲结算/下一回合)会让令牌失效,动画回调不再往棋盘上摆残影
+    // 战斗结束(全产产结算/下一回合)会让令牌失效,动画回调不再往棋盘上摆残影
     gameState._chibakuToken = (gameState._chibakuToken || 0) + 1;
     const _chiToken = gameState._chibakuToken;
     // 联机:地爆天星动画同步
@@ -16726,7 +17452,7 @@ function chibakuTensei(pain) {
     setTimeout(() => { ball.style.left = bx + 'px'; ball.style.top = by + 'px'; }, 100);
 
     // 收集敌方,移入board层飞行
-    // 英雄站大本营/金铲铲出生位,不能被吸(只有疯狂大炮例外)
+    // 英雄站大本营/全产产出生位,不能被吸(只有疯狂大炮例外)
     const enemies = gameState.units.filter(e => e.team !== pain.team && !isHeroShieldedFrom(e, pain));
     if (enemies.length === 0) { setTimeout(() => ball.remove(), 4000); return; }
     const flyTime = 3200; // 飞行时间
@@ -17204,7 +17930,7 @@ function beeHormoneShoot(medic, target) {
 }
 // 蜂巢烟雾弹:8格内选点 → 5×5 烟雾
 function beeSmokeBombMode(medic) {
-    // 金铲铲:烟雾弹没有视野/命中意义,禁用
+    // 全产产:烟雾弹没有视野/命中意义,禁用
     if (gameState.gbMode) return;
     closeBeeMedicSkillModalFunc();
     if (!medic || medic._beeS2Used) return;
@@ -17222,7 +17948,7 @@ function beeSmokeBombMode(medic) {
 }
 function beeDeploySmokeBomb(medic, row, col) {
     if (!medic) return;
-    // 金铲铲:自动施放,3×3、不占回合次数
+    // 全产产:自动施放,3×3、不占回合次数
     const _gb = !!gameState.gbMode;
     medic._beeS2Mode = false;
     if (!_gb) medic._beeS2Used = true;
@@ -17275,7 +18001,7 @@ function beeDeploySmokeBomb(medic, row, col) {
 // 烟幕:前方 5×13 大范围烟雾(无人机飞过逐步展开,不能配合激素枪)
 function beeSmokeScreen(medic) {
     if (!medic) return;
-    // 金铲铲:自动施放,3 列 × 6 行竖向烟幕,不占回合次数
+    // 全产产:自动施放,3 列 × 6 行竖向烟幕,不占回合次数
     const _gb = !!gameState.gbMode;
     closeBeeMedicSkillModalFunc();
     if (!_gb && (medic._beeS3Cd || 0) > 0) return;
@@ -17558,6 +18284,7 @@ function zepDropBomb(zep, building) {
     showZepBombFx(building.row, building.col);
     zepApplyDamage(building, 5, zep);
     building._disabledTurns = Math.max(building._disabledTurns || 0, 1);
+    if (gameState.gbMode) building._gbDisabledUntil = Date.now() + 5000;   // 全产产:建筑失效 5 秒
     gameState.units.slice().forEach(e => {
         if (e === building || e.team === zep.team || e.ghost || e._removing) return;
         if (Math.max(Math.abs(e.row - building.row), Math.abs(e.col - building.col)) <= 1) {
@@ -18059,7 +18786,7 @@ function hashiSkill3(u) {
 // ===== 脑机特工:H47 / H800 附带部署 + 近战击倒 + 麻醉毒针 =====
 function cyberAgentFree(r, c) {
     if (!isValidPosition(r, c)) return false;
-    if (!(gameState.board[r] && gameState.board[r][c])) return false;   // 金铲铲棋盘 15×15
+    if (!(gameState.board[r] && gameState.board[r][c])) return false;   // 全产产棋盘 15×15
     if (isBlueBase(r, c) || isRedBase(r, c)) return false;
     if (gameState.units.some(u => u.row === r && u.col === c && !u._removing)) return false;
     return true;
@@ -18203,6 +18930,12 @@ function fireAgentNeedle(agent, target) {
     // 绿色小箭矢(沿用吹箭哥布林的特效)
     if (typeof showBulletFx === "function") showBulletFx(agent.row, agent.col, target.row, target.col, "spike", agent, target);
     target._asleep = true;
+    // 全产产没有回合切换,麻醉按秒醒来(否则整场不动)
+    if (gameState.gbMode) {
+        let _sms = 4000;
+        try { if (typeof window.gbCcMs === 'function') _sms = window.gbCcMs(target, _sms); } catch (e) {}
+        target._gbSleepUntil = Date.now() + _sms;
+    }
     showCritText(target.row, target.col, "麻醉");
     renderSleepZzz(target);
     const el = gameState.board[target.row] && gameState.board[target.row][target.col] ? gameState.board[target.row][target.col].querySelector(".unit") : null;
@@ -18237,6 +18970,11 @@ function findBatSpot(r0, c0, used) {
 }
 function summonNightBats(witch, offsets) {
     if (!witch || witch._removing) return;
+    const _st = gbSummonStarOf(witch);
+    const _mul = gbSummonStatMul(_st);
+    // 蝙蝠数值:1★ 攻1/血3,星级越高越强(与卡牌星级倍率一致)
+    const _atk = Math.max(1, Math.round(1 * _mul * 10) / 10);
+    const _hp = Math.max(1, Math.round(3 * _mul));
     const used = new Set();
     offsets.forEach(off => {
         const spot = findBatSpot(witch.row + off[0], witch.col + off[1], used);
@@ -18249,13 +18987,14 @@ function summonNightBats(witch, offsets) {
             artwork: "night_bat",
             team: witch.team,
             row: spot.row, col: spot.col,
-            attack: 1, maxHp: 1, currentHp: 1,
+            attack: _atk, maxHp: _hp, currentHp: _hp,
             moveRange: 7, attackRange: 1,
             meleeAttack: 1, meleeRange: 1, meleeDiagonal: true,
             flying: true, armor: 0, armorPen: 0,
             nightBat: true,
             summonerId: witch.id
         };
+        if (_st) bat._gbStar = _st;
         gameState.units.push(bat);
         renderUnit(bat);
     });
@@ -18265,7 +19004,7 @@ function summonNightBats(witch, offsets) {
 function nightWitchTurnEnd(team) {
     gameState.units.slice().forEach(u => {
         if (u.nightWitch && u.team === team && !u._removing && u.currentHp > 0) {
-            summonNightBats(u, [[0, -1], [0, 1]]);
+            summonNightBats(u, nightBatOffsets(u, 'turn'));
         }
     });
 }
@@ -18285,6 +19024,10 @@ function warlordDeckFor(team) {
 
 function applyWarlordBuff(warlord) {
     const team = warlord.team;
+    // 全产产:标记本轮已加过,避免「上阵时战吼」与「回合开始战吼」同一轮重复加
+    if (gameState.gbMode && typeof window.gbRoundNow === 'function') {
+        try { warlord._bcLastRound = window.gbRoundNow(); } catch (e) {}
+    }
     const friends = () => gameState.units.filter(u => u && u.team === team && !u.ghost && !u._removing && u.currentHp > 0 && !u._gbHero);
     // 1.5 秒红色呼吸特效(先不加成)
     friends().forEach(u => {
@@ -18293,7 +19036,7 @@ function applyWarlordBuff(warlord) {
     });
     if (typeof syncOnlineNow === "function") syncOnlineNow();
     setTimeout(() => {
-        // 金铲铲:战吼按军阀星级放大 —— 一星 +3/+3,二星 +4/+4,三星 +6/+6(普通模式仍是 +1/+1)
+        // 全产产:战吼按军阀星级放大 —— 一星 +3/+3,二星 +4/+4,三星 +6/+6(普通模式仍是 +1/+1)
         const add = (gameState.gbMode && warlord._gbStar)
             ? (warlord._gbStar >= 3 ? 6 : (warlord._gbStar === 2 ? 4 : 3))
             : 1;
@@ -18311,7 +19054,7 @@ function applyWarlordBuff(warlord) {
             if (typeof u.meleeAttack === "number" && u.meleeAttack > 0) u.meleeAttack += add;
             u.maxHp = (u.maxHp || 1) + add;
             u.currentHp = (u.currentHp || 1) + add;
-            // 记录来自战吼的加成,金铲铲里拖回上阵台再放上来要带上(不会二次叠加)
+            // 记录来自战吼的加成,全产产里拖回上阵台再放上来要带上(不会二次叠加)
             u._bcAtk = (u._bcAtk || 0) + add;
             u._bcHp = (u._bcHp || 0) + add;
             try { if (typeof gbNoteBattlecry === 'function') gbNoteBattlecry(u); } catch (e) {}
@@ -18342,7 +19085,7 @@ function showWarlordBuffText(u, add) {
 
 // ===== 加速部队特勤组 =====
 // 通用「就近找空格」:目标格被占/越界时,在附近找可用格
-// 金铲铲棋盘只有 15×15(BOARD_ROWS 仍是 28),所以除了 isValidPosition 还要确认格子在 DOM 里
+// 全产产棋盘只有 15×15(BOARD_ROWS 仍是 28),所以除了 isValidPosition 还要确认格子在 DOM 里
 // team 给了就限制在该方半场,避免亲卫队被挤到对面
 function nearbyFreeSpot(r0, c0, used, team, maxRad) {
     const ROWS = (gameState.board && gameState.board.length) || BOARD_ROWS;
@@ -18382,7 +19125,7 @@ function nearbyFreeSpot(r0, c0, used, team, maxRad) {
 
 function specFree(r, c, used, team) {
     if (!isValidPosition(r, c)) return false;
-    if (!(gameState.board[r] && gameState.board[r][c])) return false;   // 金铲铲棋盘 15×15,常量仍是 28
+    if (!(gameState.board[r] && gameState.board[r][c])) return false;   // 全产产棋盘 15×15,常量仍是 28
     if (isBlueBase(r, c) || isRedBase(r, c)) return false;
     if (gameState.units.some(u => u.row === r && u.col === c && !u._removing)) return false;
     if (used.has(r + "," + c)) return false;
@@ -18391,10 +19134,17 @@ function specFree(r, c, used, team) {
 function specFindSpot(r0, c0, used, team) {
     return nearbyFreeSpot(r0, c0, used, team || null, 4);
 }
-function spawnSpecSquad(row, col, team) {
+function spawnSpecSquad(row, col, team, star, parentKey) {
     const sid = "spec_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
     if (!gameState.specSquads) gameState.specSquads = {};
     gameState.specSquads[sid] = { soldiers: [], tankId: null, team: team };
+    // 全产产:兵与战车随母卡星级放大(1★ 兵 攻4/血17、战车 攻3/血30);普通模式保持原样
+    const _gb = !!(gameState && gameState.gbMode);
+    const _sm = _gb ? ([1, 1, 1.8, 3.2][star || 1] || 1) : 1;
+    const _soldierHp = _gb ? Math.max(1, Math.round(17 * _sm)) : 6;
+    const _soldierAtk = _gb ? Math.max(1, Math.round(4 * _sm)) : 4;
+    const _tankHp = _gb ? Math.max(1, Math.round(30 * _sm)) : 999;
+    const _tankAtk = _gb ? Math.max(1, Math.round(3 * _sm)) : 3;
     const used = new Set();
     const corners = [[0, 0], [0, 2], [2, 0], [2, 2]];
     corners.forEach((off, idx) => {
@@ -18407,9 +19157,10 @@ function spawnSpecSquad(row, col, team) {
             name: "加速部队兵",
             artwork: "spec_squad",
             team: team, row: spot.row, col: spot.col,
-            attack: 4, maxHp: 6, currentHp: 6, armor: 1, armorPen: 2,
+            attack: _soldierAtk, maxHp: _soldierHp, currentHp: _soldierHp, armor: 1, armorPen: 2,
             moveRange: 4, attackRange: 7, critChance: 0.33,
-            specSoldier: true, squadId: sid, _specFirstCrit: true
+            specSoldier: true, squadId: sid, _specFirstCrit: true,
+            _gbParentKey: parentKey || null, _gbParentStar: star || 1
         };
         gameState.units.push(soldier);
         renderUnit(soldier);
@@ -18423,9 +19174,10 @@ function spawnSpecSquad(row, col, team) {
             name: "支援战车",
             artwork: "support_tank",
             team: team, row: tankSpot.row, col: tankSpot.col,
-            attack: 3, maxHp: 999, currentHp: 999, armor: 0, armorPen: 1,
+            attack: _tankAtk, maxHp: _tankHp, currentHp: _tankHp, armor: 0, armorPen: 1,
             moveRange: 5, attackRange: 5,
-            supportTank: true, squadId: sid, _tankAttacks: 0, invulnerable: true
+            supportTank: true, squadId: sid, _tankAttacks: 0, invulnerable: !_gb,
+            _gbParentKey: parentKey || null, _gbParentStar: star || 1
         };
         gameState.units.push(tank);
         renderUnit(tank);
@@ -18436,6 +19188,8 @@ function spawnSpecSquad(row, col, team) {
 function specCheckTank(squadId) {
     const sq = gameState.specSquads && gameState.specSquads[squadId];
     if (!sq) return;
+    // 全产产:战车不再随兵阵亡自毁,自己按 30 血(随星级)作战到死
+    if (gameState && gameState.gbMode) return;
     const alive = gameState.units.some(u => u.squadId === squadId && u.specSoldier && !u._removing && u.currentHp > 0);
     if (alive) return;
     const tank = gameState.units.find(u => u.id === sq.tankId);
@@ -18567,10 +19321,13 @@ function goblinFindSpot(r0, c0, used, team) {
     return spot;
 }
 // 生成小队:部署格=左上角;右侧/下方越界或占用则就近放
-function spawnGoblinSquad(row, col, team, squadId) {
+function spawnGoblinSquad(row, col, team, squadId, statOv, parentKey, star) {
     const id = squadId || ("goblin_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6));
     if (!gameState.goblinSquads) gameState.goblinSquads = {};
     if (!gameState.goblinSquads[id]) gameState.goblinSquads[id] = { id: id, team: team, revived: false };
+    if (parentKey) gameState.goblinSquads[id].parentKey = parentKey;
+    if (star) gameState.goblinSquads[id].parentStar = star;
+    if (statOv && gameState.goblinSquads[id]) gameState.goblinSquads[id].statOv = statOv;
     // 蓝方朝自己大本营(向上)铺开,红方向下;贴边时反向铺,绝不越过分界线
     const ROWS = (gameState.board && gameState.board.length) || BOARD_ROWS;
     const COLS = (gameState.board && gameState.board[0] && gameState.board[0].length) || BOARD_COLS;
@@ -18594,6 +19351,7 @@ function spawnGoblinSquad(row, col, team, squadId) {
         const spot = goblinFindSpot(ar + off[0], ac + off[1], used, team);
         if (!spot) return;
         used.add(spot.row + "," + spot.col);
+        const _hp = (statOv && statOv.hp) || 2;
         const g = {
             id: "gob_" + id + "_" + idx + "_" + Math.random().toString(36).slice(2, 5),
             cardId: "elite_goblin",
@@ -18601,24 +19359,49 @@ function spawnGoblinSquad(row, col, team, squadId) {
             artwork: "elite_goblin",
             team: team,
             row: spot.row, col: spot.col,
-            attack: 2, maxHp: 2, currentHp: 2,
+            attack: 2, maxHp: _hp, currentHp: _hp,
             moveRange: 7, attackRange: 2,
             armor: 0, armorPen: 0,
             goblinSquadMember: true,
-            squadId: id
+            squadId: id,
+            _gbParentKey: parentKey || gameState.goblinSquads[id].parentKey || null,
+            _gbParentStar: star || gameState.goblinSquads[id].parentStar || 1
         };
         gameState.units.push(g);
         renderUnit(g);
     });
     if (typeof syncOnlineNow === "function") syncOnlineNow();
 }
+// 全产产:旗帜插下到复活的间隔(毫秒)
+const GB_GOBLIN_FLAG_MS = 3000;
+
 // 最后一只哥布林死亡:原地插旗
 function createGoblinFlag(row, col, team, squadId) {
     if (!gameState.flags) gameState.flags = [];
     if (gameState.flags.some(f => f.row === row && f.col === col)) return;
-    gameState.flags.push({ row: row, col: col, team: team, squadId: squadId, turnsLeft: 1 });
+    const gb = !!(gameState && gameState.gbMode);
+    const flag = { row: row, col: col, team: team, squadId: squadId, turnsLeft: 1 };
+    if (gb) flag.gbReviveAt = Date.now() + GB_GOBLIN_FLAG_MS;
+    gameState.flags.push(flag);
     renderGoblinFlags();
     if (typeof showCritText === "function") showCritText(row, col, "旗帜");
+    // 全产产没有回合:旗帜插下后 3 秒自动复活整队
+    if (gb) setTimeout(() => { try { gbGoblinFlagExpire(flag); } catch (e) {} }, GB_GOBLIN_FLAG_MS);
+}
+
+// 全产产:旗帜到期复活(旗帜存在 3 秒)
+function gbGoblinFlagExpire(flag) {
+    if (!flag) return;
+    if (!gameState.flags || gameState.flags.indexOf(flag) < 0) return;
+    const squad = gameState.goblinSquads ? gameState.goblinSquads[flag.squadId] : null;
+    const alive = gameState.units.some(u => u.squadId === flag.squadId && !u._removing && u.currentHp > 0);
+    gameState.flags = gameState.flags.filter(x => x !== flag);
+    renderGoblinFlags();
+    if (squad && !squad.revived && !alive) {
+        squad.revived = true;
+        spawnGoblinSquad(flag.row, flag.col, flag.team, flag.squadId, squad.statOv || null, squad.parentKey || null, squad.parentStar || 1);
+        if (typeof showCritText === "function") showCritText(flag.row, flag.col, "复活");
+    }
 }
 function renderGoblinFlags() {
     document.querySelectorAll(".goblin-flag").forEach(el => el.remove());
@@ -18633,7 +19416,8 @@ function renderGoblinFlags() {
 // 回合结束:旗帜到期 → 以旗帜为左上角复活四只
 function processGoblinFlags(prevTurn) {
     if (!gameState.flags || !gameState.flags.length) return;
-    const expire = gameState.flags.filter(f => f.team === prevTurn);
+    // 全产产的旗帜按 3 秒实时复活,不走回合结算
+    const expire = gameState.flags.filter(f => f.team === prevTurn && !f.gbReviveAt);
     if (!expire.length) return;
     expire.forEach(f => {
         const squad = gameState.goblinSquads ? gameState.goblinSquads[f.squadId] : null;
@@ -18643,18 +19427,55 @@ function processGoblinFlags(prevTurn) {
         renderGoblinFlags();
         if (squad && !squad.revived && !alive) {
             squad.revived = true;
-            spawnGoblinSquad(f.row, f.col, f.team, f.squadId);
+            spawnGoblinSquad(f.row, f.col, f.team, f.squadId, squad.statOv || null, squad.parentKey || null, squad.parentStar || 1);
         }
     });
     renderGoblinFlags();
 }
 
+// ===== 女巫召唤:星级 → 召唤数量 / 召唤物数值 =====
+// 全产产模式召唤物星级跟随召唤者;普通模式没有星级,按 0 处理(沿用旧行为)
+function gbSummonStarOf(src) {
+    try {
+        if (typeof gameState !== 'undefined' && gameState && gameState.gbMode && src && src._gbStar) {
+            return Math.max(1, Math.min(3, src._gbStar | 0));
+        }
+    } catch (e) {}
+    return 0;
+}
+// 召唤物数值倍率:1★ 用基础值,2★/3★ 跟卡牌星级倍率一致
+function gbSummonStatMul(star) {
+    if (!star || star <= 1) return 1;
+    let m = 0;
+    try { m = (typeof STAR_MULT !== 'undefined' && STAR_MULT[star]) || 0; } catch (e) {}
+    return m || (star >= 3 ? 3.2 : 1.8);
+}
+// 骷髅召唤位置:1★ 左右各一个,2★ 上下左右四个,3★ 六个(四正 + 对角两个)
+function witchSkeletonOffsets(witch) {
+    const st = gbSummonStarOf(witch);
+    if (!st) return [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    if (st >= 3) return [[0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, 1]];
+    if (st === 2) return [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    return [[0, -1], [0, 1]];
+}
+// 蝙蝠召唤位置:1★ 一只,2★ 左右两只,3★ 四只;普通模式 kind='death' 沿用四方召唤
+function nightBatOffsets(witch, kind) {
+    const st = gbSummonStarOf(witch);
+    const four = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    if (!st) return kind === 'death' ? four : [[0, -1], [0, 1]];
+    if (st >= 3) return four;
+    if (st === 2) return [[0, -1], [0, 1]];
+    return [[0, -1]];
+}
+
 // ===== 觉醒女巫 =====
-const SKELETON_TOKEN_CARD = { id: 'skeleton_token', name: '骷髅', attack: 1, hp: 1, moveRange: 9, attackRange: 1, artwork: 'skeleton' };
+const SKELETON_TOKEN_CARD = { id: 'skeleton_token', name: '骷髅', attack: 1, hp: 3, moveRange: 9, attackRange: 1, artwork: 'skeleton' };
 
 function witchSummonSkeletons(witch) {
     if (!witch || witch._removing || witch.currentHp <= 0) return;
-    const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    const dirs = witchSkeletonOffsets(witch);
+    const _st = gbSummonStarOf(witch);
+    const _mul = gbSummonStatMul(_st);
     const isFree = (r, c) => isValidPosition(r, c)
         && !isBlueBase(r, c) && !isRedBase(r, c)
         && !(r === witch.row && c === witch.col)
@@ -18689,6 +19510,14 @@ function witchSummonSkeletons(witch) {
         sk.id = "skel_" + witch.id + "_" + Date.now() + "_" + idx;
         sk.skeleton = true;
         sk.summonerId = witch.id;
+        // 骷髅数值:1★ 攻1/血3,星级越高越强(与卡牌星级倍率一致)
+        if (_st) {
+            sk.attack = Math.max(1, Math.round((SKELETON_TOKEN_CARD.attack || 1) * _mul * 10) / 10);
+            const _hp = Math.max(1, Math.round((SKELETON_TOKEN_CARD.hp || 3) * _mul));
+            sk.maxHp = _hp;
+            sk.currentHp = _hp;
+            sk._gbStar = _st;
+        }
         gameState.units.push(sk);
         renderUnit(sk);
         count++;
@@ -18776,6 +19605,17 @@ function castHurricane(card, row, col) {
 }
 
 // ===== 风暴龙王 =====
+// 觉醒大皮卡:击杀回血。普通模式固定 3 点(最多超上限 6 点);
+// 全产产按星级:1★ 6 点、2★ 10 点、3★ 20 点,上限同步抬到「血量上限 + 该数值」
+function gbPekkaHealAmount(unit) {
+    if (!unit) return 0;
+    if (!(gameState && gameState.gbMode)) return 0;
+    const st = unit._gbStar || unit._gbParentStar || 0;
+    if (!st) return 0;
+    if (st >= 3) return 20;
+    return st === 2 ? 10 : 6;
+}
+
 function healUnit(unit, amount, maxExtra, showText) {
     if (!unit || unit._removing || unit.currentHp <= 0) return 0;
     let amt = amount;
@@ -19441,7 +20281,8 @@ function seedTransform(unit) {
     if (typeof runDeployEffects === 'function') runDeployEffects(nu);
     if (nu.joseph) spawnJosephCamera(nu);
     // 觉醒皇家卫队:变身时同样召唤6名卫兵,本体消失
-    if (nu.royalGuard) {
+    if (nu.royalGuard && !nu._royalSplit) {
+        nu._royalSplit = true;
         spawnRoyalGuards(nu);
         const gcell = gameState.board[nu.row] && gameState.board[nu.row][nu.col];
         const gel = gcell ? gcell.querySelector('.unit') : null;
@@ -19535,6 +20376,119 @@ function fireCharShell(u, row, col) {
     m.addEventListener('click', (e) => { if (e.target === m) closeChar2cModal(); });
 })();
 
+// ===== 蓝鹰直升机:双发火箭弹 =====
+const HELI_ROCKET_RADIUS = 1;      // 3×3 爆炸
+const HELI_ROCKET_RANGE = 6;       // 可选 6 格内的敌人
+const HELI_USES_PER_TURN = 2;      // 每回合 2 次
+function heliUsesLeft(u) {
+    if (!u) return 0;
+    return Math.max(0, HELI_USES_PER_TURN - (u._heliUses || 0));
+}
+function openHeliModal(u) {
+    if (!u || u._removing || u.currentHp <= 0) return;
+    gameState._heliSelected = u;
+    const b = document.getElementById('heliSkill1Btn');
+    if (b) {
+        const left = heliUsesLeft(u);
+        b.textContent = '双发火箭弹 (' + left + '/' + HELI_USES_PER_TURN + ')';
+        b.disabled = left <= 0;
+    }
+    const m = document.getElementById('heliModal');
+    if (m) m.classList.remove('hidden');
+}
+function closeHeliModal() {
+    const m = document.getElementById('heliModal');
+    if (m) m.classList.add('hidden');
+    gameState._heliSelected = null;
+}
+function heliRocketMode(u) {
+    closeHeliModal();
+    if (!u || u._removing || u.currentHp <= 0 || heliUsesLeft(u) <= 0) return;
+    u._heliRocketMode = true;
+    gameState.selectedUnit = u;
+    clearHighlights();
+    gameState.units.forEach(e => {
+        if (!e || e.team === u.team || e.ghost || e._removing || e.currentHp <= 0 || e.building) return;
+        if (Math.max(Math.abs(e.row - u.row), Math.abs(e.col - u.col)) > HELI_ROCKET_RANGE) return;
+        const cell = gameState.board[e.row] && gameState.board[e.row][e.col];
+        if (cell) cell.classList.add('sasuke-ult-target');
+    });
+    showHeroDeployText(u, '双发火箭弹', '#3498db', 1100);
+}
+// 火箭弹爆炸:3×3,穿甲
+function heliRocketBlast(team, row, col, dmg, armorPen) {
+    gameState.units.slice().forEach(e => {
+        if (!e || e.team === team || e.ghost || e._removing || e.currentHp <= 0) return;
+        if (Math.max(Math.abs(e.row - row), Math.abs(e.col - col)) > HELI_ROCKET_RADIUS) return;
+        const d = Math.max(0, dmg - Math.max(0, (e.armor || 0) - (armorPen || 0)));
+        if (d <= 0) return;
+        e.currentHp -= d;
+        updateUnitHp(e);
+        showCritText(e.row, e.col, String(d));
+        if (e.currentHp <= 0) removeUnit(e);
+    });
+}
+// 火箭弹飞行 + 爆炸特效
+function showHeliRocketFx(fr, fc, tr, tc) {
+    const board = document.getElementById('gameBoard');
+    if (!board) return;
+    const sx = fc * cellW + cellW / 2, sy = fr * cellH + cellH / 2;
+    const tx = tc * cellW + cellW / 2, ty = tr * cellH + cellH / 2;
+    const rocket = document.createElement('div');
+    rocket.className = 'heli-rocket';
+    rocket.style.left = (sx - 7) + 'px';
+    rocket.style.top = (sy - 3) + 'px';
+    rocket.style.transform = 'rotate(' + (Math.atan2(ty - sy, tx - sx) * 180 / Math.PI) + 'deg)';
+    board.appendChild(rocket);
+    const smoke = document.createElement('div');
+    smoke.className = 'heli-rocket-smoke';
+    smoke.style.left = (sx - 8) + 'px';
+    smoke.style.top = (sy - 8) + 'px';
+    board.appendChild(smoke);
+    requestAnimationFrame(() => {
+        rocket.style.left = (tx - 7) + 'px';
+        rocket.style.top = (ty - 3) + 'px';
+        smoke.style.left = (tx - 8) + 'px';
+        smoke.style.top = (ty - 8) + 'px';
+        smoke.style.opacity = '0';
+    });
+    setTimeout(() => {
+        rocket.remove();
+        smoke.remove();
+        const boom = document.createElement('div');
+        boom.className = 'heli-boom';
+        boom.style.left = ((tc - HELI_ROCKET_RADIUS) * cellW) + 'px';
+        boom.style.top = ((tr - HELI_ROCKET_RADIUS) * cellH) + 'px';
+        boom.style.width = ((HELI_ROCKET_RADIUS * 2 + 1) * cellW) + 'px';
+        boom.style.height = ((HELI_ROCKET_RADIUS * 2 + 1) * cellH) + 'px';
+        boom.innerHTML = '<div class="heli-boom-core"></div><div class="heli-boom-ring"></div><div class="heli-boom-ring d2"></div>';
+        board.appendChild(boom);
+        setTimeout(() => boom.remove(), 720);
+    }, 360);
+}
+// 发射一发火箭弹(普通模式手动/全产产自动共用)
+function heliRocketStrike(fromRow, fromCol, row, col, dmg, armorPen, team) {
+    try { showHeliRocketFx(fromRow, fromCol, row, col); } catch (e) {}
+    setTimeout(() => { try { heliRocketBlast(team, row, col, dmg, armorPen); } catch (e) {} }, 380);
+}
+function fireHeliRocket(u, target) {
+    if (!u || !target || u._removing || heliUsesLeft(u) <= 0) return;
+    u._heliRocketMode = false;
+    u._heliUses = (u._heliUses || 0) + 1;
+    heliRocketStrike(u.row, u.col, target.row, target.col, 4, 1, u.team);
+    clearHighlights();
+    gameState.selectedUnit = null;
+    if (typeof syncOnlineNow === 'function') syncOnlineNow();
+}
+(function wireHeliModal() {
+    const m = document.getElementById('heliModal');
+    if (!m) return;
+    const g = id => document.getElementById(id);
+    if (g('heliSkill1Btn')) g('heliSkill1Btn').addEventListener('click', () => { const u = gameState._heliSelected; if (u) heliRocketMode(u); });
+    if (g('closeHeliModal')) g('closeHeliModal').addEventListener('click', closeHeliModal);
+    m.addEventListener('click', (e) => { if (e.target === m) closeHeliModal(); });
+})();
+
 function deploySmoke(centerRow, centerCol, radius, team) {
     const _gb = !!(gameState && gameState.gbMode);
     for (let r = centerRow - radius; r <= centerRow + radius; r++) {
@@ -19554,7 +20508,7 @@ function deploySmoke(centerRow, centerCol, radius, team) {
     }
     updateSmokeVisibility();
     const zone = { row: centerRow, col: centerCol, radius: radius, team: team, turns: _gb ? 999 : 3 };
-    // 金铲铲没有回合概念:烟雾按实时秒数过期
+    // 全产产没有回合概念:烟雾按实时秒数过期
     if (_gb) {
         zone._gbExpireAt = Date.now() + (GB_SMOKE_MS || 8000);
         setTimeout(() => { try { gbPurgeSmoke(); } catch (e) {} }, (GB_SMOKE_MS || 8000) + 80);
@@ -19562,7 +20516,7 @@ function deploySmoke(centerRow, centerCol, radius, team) {
     gameState.smokeZones.push(zone);
 }
 
-// 金铲铲:清理到期的烟雾(烟雾弹/烟幕/蜂巢烟雾)
+// 全产产:清理到期的烟雾(烟雾弹/烟幕/蜂巢烟雾)
 const GB_SMOKE_MS = 5000;
 function gbPurgeSmoke() {
     if (!gameState || !gameState.gbMode) return;
@@ -19580,7 +20534,7 @@ function gbPurgeSmoke() {
 // 更新烟雾中单位的可见性(烟幕归属方可见全部单位,对方看不到任何单位)
 function updateSmokeVisibility() {
     const viewTeam = (gameState.onlineMode && typeof onlineTeam !== 'undefined' && onlineTeam) ? onlineTeam : gameState.currentTurn;
-    // 金铲铲:烟雾只是淡淡一层,双方都能看见里面的兵(只封目标,不封视野)
+    // 全产产:烟雾只是淡淡一层,双方都能看见里面的兵(只封目标,不封视野)
     if (gameState.gbMode) {
         gameState.units.forEach(unit => {
             const el = document.querySelector(`.unit[data-unit-id="${unit.id}"]`);
@@ -19612,6 +20566,9 @@ function applyOnHitEffects(atk, hit) {
         hit.burnDamage = atk.burnDamage || 2;
         updateBurnVisual(hit);
         showCritText(hit.row, hit.col, '火焰');
+        if (gameState.gbMode && typeof window.gbApplyBurnFrom === 'function') {
+            try { window.gbApplyBurnFrom(atk, hit, atk.burnDamage || 2); } catch (e) {}
+        }
     }
     // 凋零毒
     if (atk.wither) applyWitherEffect(hit, atk);
@@ -19856,14 +20813,14 @@ function drawGaleRope(gale) {
 }
 
 
-// ===== 金铲铲:克莱尔「紧急回避装置」=====
+// ===== 全产产:克莱尔「紧急回避装置」=====
 // 技能持续 7 秒,持续结束才进入 15 秒冷却(t=22s 才能再放)。
 // 持续期间阵亡 → 拉回技能起始格并开始 8 秒复活;复活期间不能移动/攻击,
 // 累计吃到 7 点伤害则直接死亡、无法复活。(普通模式逻辑不动)
 const GB_GALE_ACTIVE_MS = 7000;
 const GB_GALE_REVIVE_MS = 8000;
 const GB_GALE_REVIVE_KILL = 7;
-const GB_GALE_CD_MS = 15000;
+const GB_GALE_CD_MS = 10000;   // 全产产:疾风技能冷却 10 秒
 
 function gbGaleRemoveRope() {
     try { document.querySelectorAll('.gale-rope').forEach(r => r.remove()); } catch (e) {}
@@ -20089,7 +21046,7 @@ function clearHighlights() {
 
 // 检查是否有效位置
 function isValidPosition(row, col) {
-    // 金铲铲模式棋盘为 15×15
+    // 全产产模式棋盘为 15×15
     if (gameState && gameState.gbMode) return row >= 0 && row < 15 && col >= 0 && col < 15;
     return row >= 0 && row < BOARD_ROWS && col >= 0 && col < BOARD_COLS;
 }
@@ -20109,6 +21066,7 @@ function isCellSmokedFor(row, col, team) {
 
 // 大本营伤害:若己方场上存在美须藤,由其按出现顺序承担(护甲生效,溢出传给下一株/大本营)
 function damageBase(isBlueBase, amount) {
+    if (gameState && gameState.gbMode) return;   // 全产产没有大本营
     if (amount <= 0) return;
     const team = isBlueBase ? 'blue' : 'red';
     let remaining = amount;
@@ -20231,7 +21189,7 @@ function endTurn() {
     gameState._chainCasting = null;
     gameState._chainPick = [];
     // 回合结束:关闭所有技能弹窗/清空选中(防对方回合残留误操作)
-    ['deepBlueSkillModal','lvbuSkillModal','yoggSkillModal','guySkillModal','shangboleSkillModal','sasukeSkillModal','painSkillModal','madaraSkillModal','kamikazeModal','heroSkillModal','doriaSkillModal','heroSkillModal','doriaSkillModal','beeMedicModal','zeppelinModal','hashiramaModal','haiyueModal','yangjianModal','taiyiModal','gabrielModal','agentSkillModal','reviveModal','stormDragonModal','josephModal','char2cModal'].forEach(id => { const m = document.getElementById(id); if (m) m.classList.add('hidden'); });
+    ['deepBlueSkillModal','lvbuSkillModal','yoggSkillModal','guySkillModal','shangboleSkillModal','sasukeSkillModal','painSkillModal','madaraSkillModal','kamikazeModal','heroSkillModal','doriaSkillModal','heroSkillModal','doriaSkillModal','beeMedicModal','zeppelinModal','hashiramaModal','haiyueModal','yangjianModal','taiyiModal','gabrielModal','agentSkillModal','reviveModal','stormDragonModal','josephModal','char2cModal','heliModal'].forEach(id => { const m = document.getElementById(id); if (m) m.classList.add('hidden'); });
     gameState._deepBlueSelected = null; gameState._lvbuSelected = null; gameState._guySelected = null; gameState._yoggSelected = null; gameState._shangboleSelected = null; gameState._sasukeSelected = null; gameState._painSelected = null; gameState._madaraSelected = null; gameState._beeMedicSelected = null; gameState._zepSelected = null; gameState._hashiSelected = null; gameState._stormSelected = null;
     // 战车:结束回合重置锁定模式
     gameState.units.forEach(u => { u._targeting = false; u._witherTargeting = false; u._witherCharged = false; u._zetsuSkillUsed = false; u._zetsuTargeting = false; u._sasukeUltTargeting = false; u._sasukeFlameStage = 0; });
@@ -20987,6 +21945,7 @@ function endTurn() {
         if (u.princess && u.team === prevTurn && (u._princessCd || 0) > 0) u._princessCd--;
         if (u.cordelius && u.team === prevTurn) { u._shadowUsed = false; u._shadowMode = false; }
         if (u.char2c && u.team === prevTurn) { u._char2cAttacks = 0; u._charSkillUsed = false; u._charSkillMode = false; }
+        if (u.heliRockets && u.team === prevTurn) { u._heliUses = 0; u._heliRocketMode = false; }
         if (u._aiSkilledThisTurn && u.team === prevTurn) u._aiSkilledThisTurn = false;
         if (u.stormDragon && u.team === prevTurn) {
             u._stormS1Used = false;
@@ -21237,7 +22196,7 @@ function closeDeployModalFunc() {
 
 // 渲染卡包界面
 function renderCardCollection() {
-    // 金铲铲卡池视图:只显示铲铲能用的牌 + 铲铲数值
+    // 全产产卡池视图:只显示铲铲能用的牌 + 铲铲数值
     if (window._gbCardPoolView) { try { renderGbCardPool(); return; } catch (e) {} }
     const _gbTabs = document.getElementById('gbPoolTabs');
     if (_gbTabs) _gbTabs.classList.add('hidden');
@@ -21294,7 +22253,7 @@ function renderCardCollection() {
     });
 }
 
-// ===== 卡包:金铲铲卡池视图 =====
+// ===== 卡包:全产产卡池视图 =====
 function gbPoolList() {
     try {
         if (window.__gbDebug && typeof window.__gbDebug.pool === 'function') return window.__gbDebug.pool();
@@ -21319,19 +22278,41 @@ function gbStarMult(star) {
     return ({ 1: 1, 2: 1.8, 3: 3.2 })[star] || 1;
 }
 
-// 金铲铲数值:攻击 ×星级,生命 ×星级 ×4.4(与 GB_HP_MULT 一致)
+// 全产产数值:统一走 gb.js 的 gbDisplayStats(和真正上场后的单位完全一致)
+// 注意:不能用 gameState._gbHpMult 当基准 —— 退出全产产后它会被重置为 1,
+// 导致在主页打开「卡包 → 全产产卡池」时血量显示成普通模式的数值
 function gbCardStats(card, star) {
     const st = star || 1;
-    const base = (gameState && gameState._gbHpMult) || 4.4;
+    try {
+        if (typeof window.gbDisplayStats === 'function') {
+            const r = window.gbDisplayStats(card, st);
+            if (r && typeof r.atk === 'number' && typeof r.hp === 'number') {
+                return { star: st, atk: r.atk, hp: r.hp };
+            }
+        }
+    } catch (e) {}
+    // 兼底:gb.js 还没加载时的手算版本(基准固定 4.4,不随对局状态变)
+    const base = 4.4;
     const sm = gbStarMult(st);
     let _atkBase = card.attack || 0;
     try {
         if (window.__gbDebug && typeof window.__gbDebug.atkBase === 'function') _atkBase = window.__gbDebug.atkBase(card);
     } catch (e) {}
+    let _hpBonus = 0;
+    try {
+        if (window.gbCardTweaks && typeof window.gbCardTweaks.hpBonus === 'function') _hpBonus = window.gbCardTweaks.hpBonus(card.id, st) || 0;
+    } catch (e) {}
+    let _hpBaseOverride = null;
+    try {
+        if (typeof window.gbHpBaseOf === 'function') _hpBaseOverride = window.gbHpBaseOf(card.id);
+    } catch (e) {}
+    const _hp = (typeof _hpBaseOverride === 'number')
+        ? Math.max(1, Math.round(_hpBaseOverride * sm))
+        : Math.max(1, Math.round((card.hp || 1) * sm * base));
     return {
         star: st,
         atk: Math.round(_atkBase * sm * 10) / 10,
-        hp: Math.max(1, Math.round((card.hp || 1) * sm * base))
+        hp: _hp + _hpBonus
     };
 }
 
@@ -21370,6 +22351,8 @@ function gbTraitsOfCard(card) {
             const def = traits[id];
             let ok = false;
             try { ok = def.member ? !!def.member(card) : false; } catch (e) { ok = false; }
+            // 只有玩家英雄单位卡(蒋介石/希特勒/守护者)不显示羁绊;卡包金卡照常显示全部
+            if (ok && card.heroUnit) ok = false;
             if (card.id === 'normal_person') ok = true;   // 非常普通的人:视作所有羁绊成员
             if (ok) out.push({ name: def.name, color: def.color || '#7f8c8d', tiers: def.tiers || [] });
         });
@@ -21398,7 +22381,7 @@ function renderGbCardPool() {
         if (ca !== cb) return ca - cb;
         return (a.cost || 0) - (b.cost || 0);
     });
-    if (totalEl) totalEl.textContent = '金铲铲卡池：' + pool.length + ' 张(' + starName + '数值)';
+    if (totalEl) totalEl.textContent = '全产产卡池：' + pool.length + ' 张(' + starName + '数值)';
     pool.forEach(card => {
         const cost = gbCardCost(card);
         const st = gbCardStats(card, star);
@@ -21428,14 +22411,12 @@ function renderGbCardPool() {
 function gbCardTraitsHTML(card) {
     const list = gbTraitsOfCard(card);
     if (!list.length) return '<div class="gb-card-traits"><span class="gb-card-trait none">无羁绊</span></div>';
-    const show = list.slice(0, 4).map(t =>
+    // 卡包要把羁绊显示全,不能再截断成前 4 个 + 「+N」
+    const show = list.map(t =>
         '<span class="gb-card-trait" style="--tc:' + t.color + '" title="' +
         t.name + ' ' + (t.tiers || []).join('/') + '">' + t.name + '</span>'
     ).join('');
-    const more = list.length > 4
-        ? '<span class="gb-card-trait more" title="' + list.slice(4).map(t => t.name).join(' / ') + '">+' + (list.length - 4) + '</span>'
-        : '';
-    return '<div class="gb-card-traits">' + show + more + '</div>';
+    return '<div class="gb-card-traits">' + show + '</div>';
 }
 
 // 装备页:基础件在上,合成件在下,合成件显示配方
@@ -21443,7 +22424,7 @@ function renderGbItems(totalEl) {
     const list = gbItemListAll();
     const bases = list.filter(it => it.base);
     const combos = list.filter(it => it.recipe && !it.base);
-    if (totalEl) totalEl.textContent = '金铲铲装备：' + bases.length + ' 基础 + ' + combos.length + ' 合成';
+    if (totalEl) totalEl.textContent = '全产产装备：' + bases.length + ' 基础 + ' + combos.length + ' 合成';
     bases.concat(combos).forEach(it => {
         const d = document.createElement('div');
         d.className = 'card-item gb-item-card' + (it.recipe && !it.base ? ' gb-item-combo' : '');
@@ -21463,7 +22444,7 @@ function renderGbItems(totalEl) {
 // 海克斯页:按白银 / 黄金 / 棱彩分组,显示效果
 function renderGbHexes(totalEl) {
     const list = gbHexListAll();
-    if (totalEl) totalEl.textContent = '金铲铲海克斯：' + list.length + ' 个';
+    if (totalEl) totalEl.textContent = '全产产海克斯：' + list.length + ' 个';
     const tiers = [['silver', '白银'], ['gold', '黄金'], ['prism', '棱彩']];
     tiers.forEach(pair => {
         const tier = pair[0], name = pair[1];
@@ -21485,7 +22466,7 @@ function renderGbHexes(totalEl) {
     });
 }
 
-// 金铲铲数值版卡牌信息(覆盖普通数值)
+// 全产产数值版卡牌信息(覆盖普通数值)
 function showGbCardInfo(card, star) {
     showCardInfo(card);
     const st = gbCardStats(card, star || 1);
@@ -21494,6 +22475,16 @@ function showGbCardInfo(card, star) {
         const hpLabel = document.querySelector('#cardHp').parentElement.querySelector('.label');
         if (hpLabel) hpLabel.textContent = '生命值(铲铲' + st.star + '星):';
         cardHp.textContent = st.hp + (card.armor ? ` (护甲 ${card.armor})` : '');
+    } catch (e) {}
+    // 全产产专属攻距 +1
+    try {
+        const _rb = (window.gbCardTweaks && window.gbCardTweaks.rangeBonus && window.gbCardTweaks.rangeBonus[card.id]) || 0;
+        if (_rb && typeof cardRange !== 'undefined') {
+            const _r = (card.attackRange || 0) + _rb;
+            cardRange.textContent = card.meleeAttack
+                ? `远:${_r}格 ${card.attack}伤  近:${card.meleeRange}格 ${card.meleeAttack}伤`
+                : _r;
+        }
     } catch (e) {}
     try { cardCost.textContent = gbCardCost(card); } catch (e) {}
     try {
@@ -21539,7 +22530,7 @@ function showCardInfo(card) {
     if (card.aoeAttack) features.push('前方3格AoE+燃烧');
     if (card.madaraMaxEnergy) features.push(`能量${card.madaraMaxEnergy}格→天下无双/陨石`);
     if (card.kaiShurikenRange) features.push(`双攻/飞镖弹射${card.kaiShurikenMax}人+回血`);
-    if (card.lineAttack) features.push(`直线3列射击/闪电链${card.chainDamage}伤`);
+    if (card.lineAttack) features.push(`直线3列射击/闪电链${card.chainDamage}伤 / 大招散射10颗闪电球(1-3星触发率10%/20%/30%)`);
     if (card.hero) features.push('金卡');
     if (card.tankSpawn) features.push('召唤战车×2(攻3/护甲2/血6,限老太周围4格)');
     if (card.erin) features.push('双发连击/黄圈/计数技能/保命装');
@@ -22437,7 +23428,7 @@ function startGame() {
     gameState._guySelected = null;
     gameState.abilityPhase = 0;
     // 关闭所有弹窗(防残留)
-    ['deployModal','spellModal','deepBlueSkillModal','lvbuSkillModal','yoggSkillModal','guySkillModal','shangboleSkillModal','sasukeSkillModal','painSkillModal','madaraSkillModal','kamikazeModal','heroSkillModal','doriaSkillModal','heroSkillModal','doriaSkillModal','beeMedicModal','zeppelinModal','hashiramaModal','haiyueModal','yangjianModal','stormDragonModal','josephModal','char2cModal'].forEach(id => { const m = document.getElementById(id); if (m) m.classList.add('hidden'); });
+    ['deployModal','spellModal','deepBlueSkillModal','lvbuSkillModal','yoggSkillModal','guySkillModal','shangboleSkillModal','sasukeSkillModal','painSkillModal','madaraSkillModal','kamikazeModal','heroSkillModal','doriaSkillModal','heroSkillModal','doriaSkillModal','beeMedicModal','zeppelinModal','hashiramaModal','haiyueModal','yangjianModal','stormDragonModal','josephModal','char2cModal','heliModal'].forEach(id => { const m = document.getElementById(id); if (m) m.classList.add('hidden'); });
 
     // 后手补偿:蓝方(后手)拥有能量卡标记(0费,整局一次,+1能量)——不污染卡组,红方(先手)永远看不到
     gameState._blueEnergyCardLeft = gameState.maxEnergy < 500;
@@ -22486,7 +23477,7 @@ function startGame() {
 function fitGameScreen() {
     const screen = document.getElementById("gameScreen");
     if (!screen) return;
-    // 金铲铲模式用自己的侧栏适配(避免窗口缩放把它覆盖)
+    // 全产产模式用自己的侧栏适配(避免窗口缩放把它覆盖)
     if (gameState.gbMode) return;
     if (screen.classList.contains("hidden")) return;
     const vw = window.innerWidth;
@@ -23006,7 +23997,7 @@ document.getElementById('modeBackBtn').addEventListener('click', () => {
 
 function pickAIDeck() {
     // 英雄卡不进入 AI 卡组(AI 不能把英雄当普通卡牌出)
-    const pool = cardLibrary.filter(c => !c.trainingOnly && !c.heroUnit);
+    const pool = cardLibrary.filter(c => !c.trainingOnly && !c.heroUnit && !c.gbOnly);
     const shuffle = [...pool].sort(() => Math.random() - 0.5);
     const low = shuffle.filter(c => c.cost <= 3);
     const mid = shuffle.filter(c => c.cost >= 4 && c.cost <= 6);
@@ -23045,43 +24036,49 @@ function aiBestClusterCell(u, range) {
 // AI尝试使用技能(每回合每个单位最多一次)
 function aiUseSkill(u) {
     if (!u || u._removing || u._aiSkilledThisTurn) return false;
-    const mark = () => { u._aiSkilledThisTurn = true; return true; };
-    if (u.eliteKnight && !u._tauntSkillCd) {
+    // 全产产:每个技能各自算冷却(技能槽名 gbx:<slot>),避免一个技能把整轮的技能额度占掉
+    const _gbCd = !!gameState.gbMode;
+    const slotReady = (name) => {
+        if (!_gbCd) return true;
+        try { return (typeof skillCdLeftMs === 'function') ? skillCdLeftMs(u, 'gbx:' + name) <= 0 : true; } catch (e) { return true; }
+    };
+    const mark = (slot) => { u._aiSkilledThisTurn = true; u._aiSkillSlot = slot || 'x'; return true; };
+    if (u.eliteKnight && !u._tauntSkillCd && slotReady('k1')) {
         activateEliteKnightSkill(u);
-        return mark();
+        return mark('k1');
     }
     if (u.doomShroom && !u._doomExploded) {
         doomShroomExplode(u);
-        return mark();
+        return mark('d1');
     }
     if (u.eliteIce && !u._iceSkillActive) {
         activateEliteIceSkill(u);
-        return mark();
+        return mark('i1');
     }
     if (u.gabriel) {
         // 一技能:致盲最近的敌人(6格内)
-        if (!u._gbS1Used) {
+        if (!u._gbS1Used && slotReady('s1')) {
             let t = null, best = Infinity;
             gameState.units.forEach(e => {
                 if (e.team === u.team || e.ghost || e._removing) return;
                 const d = Math.max(Math.abs(e.row - u.row), Math.abs(e.col - u.col));
                 if (d <= 6 && d < best) { best = d; t = e; }
             });
-            if (t) { gbFire1(u, t); return mark(); }
+            if (t) { gbFire1(u, t); return mark('s1'); }
         }
         // 二技能:朝敌人最密集处丢液氮罐
-        if (!u._gbS2Used) {
+        if (!u._gbS2Used && slotReady('s2')) {
             const tgt = aiBestClusterCell(u, 7);
-            if (tgt) { gbThrowCan(u, tgt.row, tgt.col); return mark(); }
+            if (tgt) { gbThrowCan(u, tgt.row, tgt.col); return mark('s2'); }
         }
         // 三技能:榴弹轰炸敌群
-        if ((u._gbS3Cd || 0) <= 0 && (u._gbS3Left || 0) > 0) {
+        if ((u._gbS3Cd || 0) <= 0 && (u._gbS3Left || 0) > 0 && slotReady('s3')) {
             const tgt = aiBestClusterCell(u, 8);
-            if (tgt) { gbGrenade(u, tgt.row, tgt.col); return mark(); }
+            if (tgt) { gbGrenade(u, tgt.row, tgt.col); return mark('s3'); }
         }
         return false;
     }
-    if (u.fisherman && !u._fisherTargeting) {
+    if (u.fisherman && !u._fisherTargeting && slotReady('f1')) {
         // 渔夫:拉最近敌人到身前
         let nearest = null, best = Infinity;
         gameState.units.forEach(e => {
@@ -23093,7 +24090,7 @@ function aiUseSkill(u) {
             u._fisherTargeting = true;
             fishermanHook(u, nearest);
             u._fisherTargeting = false;
-            return mark();
+            return mark('f1');
         }
         return false;
     }
@@ -23469,7 +24466,7 @@ battleDeckGrid.addEventListener('click', (e) => {
     closeDeployModalFunc();
 });
 
-// 卡包排序:按费用 / 按稀有度 / 金铲铲卡池
+// 卡包排序:按费用 / 按稀有度 / 全产产卡池
 window._gbCardPoolView = false;
 function setSortActive(which) {
     const costBtn = document.getElementById('sortByCostBtn');
@@ -23757,10 +24754,17 @@ function skillCdApply(u, name, turns) {
     if (!u._skillReady) u._skillReady = {};
     // 羁绊(忍者)+ 海克斯(冷却核心/时间领主)可缩短实时技能冷却
     const _cut = (u._gbCdCutMs || 0) + (u._gbItemCdMs || 0) + (gameState._gbHexCdCutMs || 0);
-    const _floor = Math.max(1500, gameState._gbHexCdFloorMs || 1500);
-    const _cdMs = Math.max(_floor, skillCdDurationMs(turns) - _cut);
+    const _cdMs = skillCdClampMs(skillCdDurationMs(turns), _cut);
     u._skillReady[name] = Date.now() + _cdMs;
     paintSkillCdBadge(u);
+}
+// 冷却缩减不能无限叠加:最低保留基础冷却的 50%(8 秒技能最快 4 秒),避免技能像没有冷却一样连放
+function skillCdClampMs(baseMs, cutMs) {
+    const base = Math.max(1500, Math.round(baseMs || 8000));
+    const cut = Math.max(0, Math.round(cutMs || 0));
+    const _floor = Math.max(1500, gameState._gbHexCdFloorMs || 1500);
+    const _min = Math.max(_floor, Math.round(base * 0.5));
+    return Math.max(_min, Math.min(base, base - cut));
 }
 function paintSkillCdBadge(u) {
     try {
