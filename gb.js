@@ -467,7 +467,7 @@
         if (!img) {
             img = document.createElement('img');
             img.className = 'gb-scene-img';
-            img.src = 'images/gb-arena-bg.png';
+            img.src = 'images/gb-arena-bg.png?v=2';   // 带版本参数:换图或首次上传后能绕开浏览器对旧 404 的缓存
             img.alt = '';
             img.draggable = false;
         }
@@ -626,6 +626,8 @@
             if (!c0) return;
             const w = c0.offsetWidth, h = c0.offsetHeight;
             if (w > 0 && h > 0) { cellW = w; cellH = h; }
+            // 格子尺寸变了,血条宽度缓存跟着失效(不然分格线宽度会算旧值)
+            if (typeof gbHpBarWidthReset === 'function') gbHpBarWidthReset();
         } catch (e) {}
     }
 
@@ -636,6 +638,8 @@
             'erinRings', 'missileMarks', 'craters', 'shells', 'flags', 'knightZones',
             'rageZones', 'spikeNets', 'skeletonBombs', 'graveyard', 'nitroZones'].forEach(k => {
         });
+        // 空军吹飞:还在天上的单位直接作废,别让定时器把单位塞进下一场
+        try { if (typeof gbBlowAwayCleanup === 'function') gbBlowAwayCleanup(); } catch (e) {}
         // 雷电蛙:残留的黄色光球与三角电场一起清掉
         try { document.querySelectorAll('#gameBoard .gb-frog-orb, #gameBoard .gb-frog-zone polygon, #gameBoard .gb-frog-zone polyline').forEach(e => e.remove()); } catch (e) {}
         (function () {
@@ -1430,7 +1434,7 @@
             icon: '空',
             color: '#3498db',
             tiers: [2, 4, 6],
-            desc: '移速 +1/+1/+2,攻击 +1/+2/+4,开局随机吹飞 1 个敌方单位',
+            desc: '移速 +1/+1/+2,攻击 +1/+2/+4,开局随机吹飞 1/2/3 个敌方单位:吹飞到空中 2 秒后落回原格(原格被占就落旁边空格),2/4/6 档吹飞伤害 3/10/15、落地伤害 4/10/20',
             // 名单固定(按 2026-11-25 的判定结果锁定),之后不再按「是否飞行」自动判定
             member: function (c) {
                 if (!c) return false;
@@ -1821,11 +1825,103 @@
         }
         return tier;
     }
+    // ---------- 空军吹飞:不秒杀,垂直飞出屏幕 4 秒后落回 ----------
+    const GB_BLOW_FLY_MS = 2000;
+    // 档位伤害:2 档 吹5/落5,4 档 吹10/落10,6 档 吹15/落20
+    function gbBlowAwayDmg(tier) {
+        if (tier >= 6) return { fly: 15, land: 20 };
+        if (tier >= 4) return { fly: 10, land: 10 };
+        return { fly: 3, land: 4 };
+    }
+    // 落点:优先原格,被占就找最近的空格(逐圈向外,同圈随机)
+    function gbBlowLandSpot(r, c) {
+        const occupied = (rr, cc) => {
+            if (rr < 0 || rr >= SIZE || cc < 0 || cc >= SIZE) return true;
+            return gameState.units.some(u => u && !u._removing && u.currentHp > 0 && u.row === rr && u.col === cc);
+        };
+        if (!occupied(r, c)) return { r: r, c: c };
+        for (let rad = 1; rad <= 4; rad++) {
+            const cands = [];
+            for (let dr = -rad; dr <= rad; dr++) {
+                for (let dc = -rad; dc <= rad; dc++) {
+                    if (Math.max(Math.abs(dr), Math.abs(dc)) !== rad) continue;
+                    const rr = r + dr, cc = c + dc;
+                    if (!occupied(rr, cc)) cands.push({ r: rr, c: cc });
+                }
+            }
+            if (cands.length) return cands[Math.floor(Math.random() * cands.length)];
+        }
+        return { r: r, c: c };
+    }
+    // 落地:结算落地伤害 → 放回棋盘 → 从上方掉的动画
+    function gbBlowReturnUnit(u, fromR, fromC, landDmg) {
+        if (!u) return;
+        try {
+            if (u._removing || u.currentHp <= 0) return;
+            // 先算落点再入列:否则单位自己会被当成「原格被占」,白让一格
+            const spot = gbBlowLandSpot(fromR, fromC);
+            u.row = spot.r; u.col = spot.c;
+            if (!gameState.units.includes(u)) gameState.units.push(u);
+            u._removing = false;
+            u._gbBlownAway = false;
+            try { renderUnit(u); } catch (e) {}
+            if (landDmg > 0) {
+                try { u.currentHp = u.currentHp - landDmg; } catch (e) {}
+                try { updateUnitHp(u); } catch (e) {}
+            }
+            const el = document.querySelector('.unit[data-unit-id="' + u.id + '"]');
+            if (el) {
+                // 铲铲里 .unit 的 transform 带 !important,动画盖不过它,只能用内联 important
+                const sc = gameState.gbMode ? 2 : 1;
+                try {
+                    el.style.setProperty('transform', 'translate(-50%, -520%) scale(' + (sc * 0.55) + ')', 'important');
+                    el.style.opacity = '0';
+                    void el.offsetWidth;
+                    el.style.transition = 'transform .5s cubic-bezier(.25,.85,.35,1), opacity .32s ease-out';
+                    el.style.setProperty('transform', 'translate(-50%, -50%) scale(' + sc + ')', 'important');
+                    el.style.opacity = '1';
+                    setTimeout(() => {
+                        try {
+                            el.style.transition = '';
+                            el.style.opacity = '';
+                            el.style.removeProperty('transform');
+                        } catch (e) {}
+                    }, 560);
+                } catch (e) {}
+            }
+            try { showCritText(u.row, u.col, '落地'); } catch (e) {}
+            if (u.currentHp <= 0) { try { removeUnit(u); } catch (e) {} }
+        } catch (e) {}
+    }
+    // 回合结束/开战时清掉还在天上的单位,避免定时器把单位插进下一场战斗
+    function gbBlowAwayCleanup() {
+        (GB._blowTimers || []).forEach(t => { try { clearTimeout(t); } catch (e) {} });
+        GB._blowTimers = [];
+        (GB._blownUnits || []).forEach(u => {
+            if (!u) return;
+            try {
+                u._gbBlownAway = false;
+                if (!gameState.units.includes(u) && !u._removing) {
+                    u._removing = true;
+                }
+            } catch (e) {}
+        });
+        GB._blownUnits = [];
+    }
+    try {
+        window.gbBlowAwayCleanup = gbBlowAwayCleanup;
+        window.gbBlowAwayDmg = gbBlowAwayDmg;
+        window.gbBlowLandSpot = gbBlowLandSpot;
+        window.gbBlowReturnUnit = gbBlowReturnUnit;
+    } catch (e) {}
+
     // 吹飞单个单位:留幻影做上升特效,本体立刻摘出棋盘状态(不算阵亡)
-    function gbBlowOneUnit(t, delayMs) {
+    function gbBlowOneUnit(t, delayMs, tier) {
         if (!t) return;
         const board = document.getElementById('gameBoard');
-        const el = document.querySelector('.unit[data-unit-id=\"' + t.id + '\"]');
+        const el = document.querySelector('.unit[data-unit-id="' + t.id + '"]');
+        const fromR = t.row, fromC = t.col;
+        const dmg = gbBlowAwayDmg(tier || 2);
         let ghost = null;
         if (board && el && board.offsetWidth) {
             try {
@@ -1843,13 +1939,27 @@
                 board.appendChild(ghost);
             } catch (e) { ghost = null; }
         }
-        t._removing = true;
+        // 吹飞伤害:先把人打痛,打死了就正常阵亡,不再飞
+        if (dmg.fly > 0) {
+            try { t.currentHp = t.currentHp - dmg.fly; } catch (e) {}
+            try { updateUnitHp(t); } catch (e) {}
+        }
+        if (t.currentHp <= 0) {
+            if (ghost) { try { ghost.remove(); } catch (e) {} }
+            try { removeUnit(t); } catch (e) {}
+            return;
+        }
+        // 摘出棋盘:只标「在空中」,不打 _removing(否则落地时会被当成已死掉)
+        t._gbBlownAway = true;
         gameState.units = gameState.units.filter(x => x !== t);
         if (el && el.parentNode) el.parentNode.removeChild(el);
+        if (!Array.isArray(GB._blownUnits)) GB._blownUnits = [];
+        if (!Array.isArray(GB._blowTimers)) GB._blowTimers = [];
+        GB._blownUnits.push(t);
         const fire = () => {
             if (!board || !board.offsetWidth) return;
             try {
-                const cell = (gameState.board[t.row] || [])[t.col];
+                const cell = (gameState.board[fromR] || [])[fromC];
                 const cx = cell ? (cell.offsetLeft + cell.offsetWidth / 2) : 0;
                 const cy = cell ? (cell.offsetTop + cell.offsetHeight / 2) : 0;
                 const tor = document.createElement('div');
@@ -1865,11 +1975,20 @@
                 setTimeout(() => { try { tor.remove(); } catch (e) {} }, 1700);
                 if (ghost) setTimeout(() => { try { ghost.classList.add('gb-blown'); } catch (e) {} }, 460);
                 if (ghost) setTimeout(() => { try { ghost.remove(); } catch (e) {} }, 1600);
-                try { showCritText(t.row, t.col, '吹飞'); } catch (e) {}
+                try { showCritText(fromR, fromC, '吹飞'); } catch (e) {}
             } catch (e) {}
         };
         if (delayMs) setTimeout(fire, delayMs); else fire();
+        // 2 秒后落回:落到原格,被占就落最近的空格,并结算落地伤害
+        const tid = setTimeout(() => {
+            try {
+                GB._blownUnits = (GB._blownUnits || []).filter(x => x !== t);
+                gbBlowReturnUnit(t, fromR, fromC, dmg.land);
+            } catch (e) {}
+        }, (delayMs || 0) + GB_BLOW_FLY_MS);
+        GB._blowTimers.push(tid);
     }
+    try { window.gbBlowOneUnit = gbBlowOneUnit; } catch (e) {}
     function gbAirforceBlowAway(team) {
         const tier = gbAirTierOf(team);
         if (tier < 2) return [];
@@ -1887,7 +2006,7 @@
             const tmp = foes[i]; foes[i] = foes[j]; foes[j] = tmp;
         }
         const picks = foes.slice(0, Math.min(count, foes.length));
-        picks.forEach((u, i) => { try { gbBlowOneUnit(u, i * 420); } catch (e) {} });
+        picks.forEach((u, i) => { try { gbBlowOneUnit(u, i * 420, tier); } catch (e) {} });
         return picks;
     }
     window.gbAirforceBlowAway = gbAirforceBlowAway;
@@ -3213,9 +3332,11 @@
                 if (Math.max(Math.abs(dr), Math.abs(dc)) > steps) continue;
                 const r = u.row + dr, c = u.col + dc;
                 if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) continue;
-                if (gameState.units.some(x => x.row === r && x.col === c)) continue;
+                // 排除自己/已死/正在移除的单位占位,否则死人的格子会一直算「有人」
+                if (gameState.units.some(x => x !== u && !x._removing && x.currentHp > 0 && x.row === r && x.col === c)) continue;
                 const d = Math.max(Math.abs(r - target.row), Math.abs(c - target.col));
                 if (d < bestD) { bestD = d; bestCell = { r: r, c: c }; }
+                else if (!bestCell && d === bestD) { bestCell = { r: r, c: c }; }   // 被队友挤住:同距挪一格让路
             }
         }
         if (!bestCell) return;
@@ -3224,6 +3345,39 @@
         gameState.selectedUnit = null;
     }
 
+    // 兜底解卡:单位连续很多拍既打不出手也不移动时,强制往旁边挪一格(优先朝敌人的方向),
+    // 否则被队友/障碍挤住的目标会永久「站着看戏」
+    function gbForceShuffle(u) {
+        if (!u || u.building) return false;
+        const cands = [];
+        for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+                if (!dr && !dc) continue;
+                const r = u.row + dr, c = u.col + dc;
+                if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) continue;
+                if (gameState.units.some(x => x !== u && !x._removing && x.currentHp > 0 && x.row === r && x.col === c)) continue;
+                cands.push({ r: r, c: c });
+            }
+        }
+        if (!cands.length) return false;
+        // 优先朝最近的敌人靠
+        let pick = cands[0], bestD = Infinity;
+        const foes = gameState.units.filter(e => e && e.team !== u.team && !e._gbHero && !e._removing && e.currentHp > 0);
+        if (foes.length) {
+            cands.forEach(o => {
+                const d = Math.min.apply(null, foes.map(e => Math.max(Math.abs(e.row - o.r), Math.abs(e.col - o.c))));
+                if (d < bestD) { bestD = d; pick = o; }
+            });
+        } else {
+            pick = cands[Math.floor(Math.random() * cands.length)];
+        }
+        gameState.selectedUnit = u;
+        try { moveUnit(pick.r, pick.c); } catch (e) {}
+        gameState.selectedUnit = null;
+        return true;
+    }
+    try { window.gbForceShuffleDbg = gbForceShuffle; } catch (e) {}
+    try { window.gbStepCellsDbg = gbStepCells; window.gbStepMoveDbg = gbStepMove; window.gbTryAttackDbg = gbTryAttack; window.gbBlockedDbg = gbBlocked; } catch (e) {}
     // 掘地矿工:钻地移动(地下不可被选中、免疫技能与溅射),到目标旁边才现身
     function gbShowMinerTunnel(u, tr, tc, ms) {
         try {
@@ -4502,6 +4656,10 @@
                 const bestPos = gbBestStand(u, _spec, search);
                 const _tries = u._gbPosTries || 0;
                 if (bestPos && bestPos.score > curPos && GB.tickCount < 112 && _tries < 6) {
+                    // 连续走位太久还没出手:说明站位怎么调都不满意,放弃技能让普攻接管,
+                    // 否则一堆单位会为了「罩住更多人」原地来回蹭,看起来像站着看戏
+                    u._gbPosStreak = (u._gbPosStreak || 0) + 1;
+                    if (u._gbPosStreak > 8) { u._gbPosStreak = 0; u._gbPosTries = 6; }
                     if (gbApproach(u, bestPos.r, bestPos.c)) {
                         u._gbPosTries = _tries + 1;
                         u._gbPosWaits = 0;
@@ -5034,10 +5192,21 @@
         if (e.summonerId) return true;
         return false;
     }
-    // 049 的目标优先级:非召唤物/非亲卫队 > 平均数值(生命+攻击)/2 最高 > 离得近的
+    // 049 的目标优先级:非召唤物/非亲卫队 > 战力最高 > 离得近的
+    // 战力 = 实际血量 + DPS(攻击/攻击间隔) + 护甲穿甲 + 射程 + 星级权重。
+    // 只看「生命+攻击」会让高护甲/高攻速的强卡被低星单位反超。
     function gb049AvgStat(e) {
         if (!e) return 0;
-        return ((e.maxHp || 1) + (e.attack || 0)) / 2;
+        const hp = Math.max(1, e.maxHp || 1);
+        const atk = Math.max(0, e.attack || 0);
+        const star = Math.max(1, Math.min(3, (e._gbStar || e._gbParentStar || 1) | 0));
+        let iv = e._gbAtkInterval || e.attackInterval || 1000;
+        if (!(iv > 120)) iv = 1000;
+        const dps = atk * (1000 / iv);
+        const arm = (e.armor || 0) + (e.armorPen || 0) * 0.6;
+        const rng = Math.max(0, Math.min(6, (e.attackRange || 1) - 1));
+        // 星级单列一项权重:三星一定压过一星,和玩家直觉一致
+        return hp * 0.5 + dps * 4 + arm * 2.5 + rng * 0.8 + (star - 1) * 5;
     }
     function gb049PickTarget(u) {
         let best = null, bestSummon = 2, bestAvg = -Infinity, bestD = Infinity;
@@ -5057,6 +5226,22 @@
         return best;
     }
     window.gb049PickTarget = gb049PickTarget;
+    // 排查用:列出候选评分表(谁被选、为什么)
+    window.gb049Candidates = function (u) {
+        if (!u) u = (gameState.units || []).find(x => x && (x.cardId === 'scp049' || x.scp049));
+        if (!u) return [];
+        const out = [];
+        (gameState.units || []).forEach(e => {
+            if (!e || e.team === u.team || e.ghost || e._removing || e.currentHp <= 0) return;
+            out.push({
+                id: e.cardId || e.name, star: e._gbStar || e._gbParentStar || 1,
+                hp: Math.round(e.maxHp || 0), atk: Math.round((e.attack || 0) * 10) / 10,
+                score: Math.round(gb049AvgStat(e) * 10) / 10,
+                summonish: gb049IsSummonish(e), hero: !!(e._gbHero || e.heroUnit)
+            });
+        });
+        return out.sort((a, b) => b.score - a.score);
+    };
     window.gb049AvgStat = gb049AvgStat;
     // 转化中的地面标记(3 秒倒计时)
     function gb049ShowPending(r, c) {
@@ -5188,8 +5373,13 @@
             // SCP-049 不死:只剩它一个也当作这一方已经全灭(判对面赢)
             const redAlive = redMin.filter(u => !gbIs049(u));
             const blueAlive = blueMin.filter(u => !gbIs049(u));
+            // 空军吹飞:还在天上的单位仍算存活,不然「只剩被吹飞的人」会直接判负
+            const _blownNow = Array.isArray(GB._blownUnits) ? GB._blownUnits : [];
+            const _airOf = (team) => _blownNow.filter(u => u && u.team === team && u.currentHp > 0).length;
+            const redReal = redAlive.length + _airOf('red');
+            const blueReal = blueAlive.length + _airOf('blue');
             // 一方兵全灭 → 结算;超时也结算
-            if (redAlive.length === 0 || blueAlive.length === 0 || GB.tickCount > 150) {
+            if (redReal === 0 || blueReal === 0 || GB.tickCount > 150) {
                 gbFinishRound();
                 return;
             }
@@ -5348,7 +5538,13 @@
                     const _st = gbSplashBestStand(u);
                     if (_st && _st.score >= 2 && _st.score > _curSp && gbApproach(u, _st.r, _st.c)) return;
                 }
-                if (u.joseph ? gbTryJosephAttack(u) : gbTryAttack(u)) return;
+                if (u.joseph ? gbTryJosephAttack(u) : gbTryAttack(u)) { u._gbIdleAtk = 0; return; }
+                // 连续 8 拍既没出手也没走到位:强制挪一格解卡,避免「站着看戏」
+                u._gbIdleAtk = (u._gbIdleAtk || 0) + 1;
+                if (u._gbIdleAtk >= 8) {
+                    u._gbIdleAtk = 0;
+                    try { if (gbForceShuffle(u)) return; } catch (e) {}
+                }
                 try { u.miner ? gbMinerMove(u) : gbStepMove(u); } catch (e) {}
             });
         } catch (e) {
@@ -5359,6 +5555,8 @@
     // ---------- 回合结算 ----------
     function gbFinishRound() {
         if (GB.phase === 'result' || GB.phase === 'over') return;   // 防重复结算(tick / 定时器 / 大炮同时触发)
+        // 结算演出(金色光球削英雄血)不是真伤害,这段时间静音伤害飘字,否则满屏数字
+        GB._dmgMuteUntil = Date.now() + 4200;
         clearInterval(GB.combatTimer);
         GB.combatTimer = null;
         try { clearInterval(GB.princeTimer); } catch (e) {}
@@ -7254,11 +7452,150 @@
                 dot.title = def.name;
                 hx.appendChild(dot);
             });
+            if (!p.human && p.alive) {
+                d.classList.add('gb-clickable');
+                nm.classList.add('gb-clickable');
+                d.title = (d.title || p.name) + ' · 点击查看他的棋盘';
+                d.addEventListener('click', () => gbOpenEnemyBoard(p.id));
+            }
             d.appendChild(nm); d.appendChild(hx); d.appendChild(bar); d.appendChild(hp);
             wrap.appendChild(d);
         });
         box.appendChild(wrap);
     }
+
+    // ---------- 对手棋盘预览:布阵阶段点敌人名称查看 ----------
+    function gbEnemyPreviewInfo(playerId) {
+        if (gbIs8p()) {
+            const p = playerId ? gbPlayerById(playerId) : (GB.opponent ? gbPlayerById(GB.opponent) : null);
+            if (!p || !p.alive) return null;
+            return {
+                pid: p.id,
+                name: p.name,
+                army: Array.isArray(p.army) ? p.army : [],
+                hp: p.hp, maxHp: p.maxHp || 100,
+                hexes: (gbPlayerHexes(p) || []).map(id => (gbHexDef(id) || {}).name).filter(Boolean)
+            };
+        }
+        return {
+            pid: null,
+            name: (GB.aiHeroCard && GB.aiHeroCard.name) ? GB.aiHeroCard.name : '对手',
+            army: Array.isArray(GB.aiArmy) ? GB.aiArmy : [],
+            hp: GB.aiHp, maxHp: 50,
+            hexes: []
+        };
+    }
+    function gbEnemyArtBg(card) {
+        const art = (card && card.artwork) || '';
+        return art ? 'url("images/' + art + '.png"), url("tubiao/' + art + '.png")' : '';
+    }
+    function gbRenderEnemyBoard(info) {
+        const board = document.getElementById('gbEnemyBoard');
+        if (!board || !info) return;
+        board.innerHTML = '';
+        const lineupCount = Math.min(MAX_BOARD, 3 + (GB.round || 1));
+        let lineup = [];
+        try { lineup = gbAiBestLineup(info.army, lineupCount) || []; } catch (e) { lineup = info.army.slice(0, lineupCount); }
+        const bench = info.army.filter(a => lineup.indexOf(a) < 0);
+        const cells = [];
+        for (let r = 0; r < SIZE; r++) {
+            for (let cc = 0; cc < SIZE; cc++) {
+                const d = document.createElement('div');
+                d.className = 'gb-enemy-cell' + (((r + cc) % 2) ? ' light' : '') + (r <= ZONE.blue[1] ? ' blue-zone' : (r >= ZONE.red[0] ? ' red-zone' : ''));
+                cells.push(d);
+                board.appendChild(d);
+            }
+        }
+        // 上场单位摆在前三排,每排最多 8 个,居中
+        lineup.forEach((a, i) => {
+            const row = Math.floor(i / 8);
+            const inRow = Math.min(8, lineup.length - row * 8);
+            const startCol = Math.max(0, Math.round((SIZE - inRow) / 2));
+            const col = startCol + (i % 8);
+            if (row > 2 || col >= SIZE) return;
+            const cell = cells[row * SIZE + col];
+            if (!cell) return;
+            const card = gbAiCardById(a.cardId);
+            const u = document.createElement('div');
+            u.className = 'gb-enemy-unit';
+            // 用 art-xxx + card-artwork 复用现成图标样式:图片/纯色/文字图标都能正确显示
+            const artCls = 'card-artwork art-' + ((card && card.artwork) || '');
+            const inner = document.createElement('div');
+            inner.className = artCls;
+            u.appendChild(inner);
+            const star = a.star || 1;
+            u.title = (card ? card.name : a.cardId) + ' ★' + star + ((a.items && a.items.length) ? ' · 装备 ' + a.items.length + ' 件' : '');
+            if (star > 1) {
+                const s = document.createElement('i');
+                s.className = 'gb-eu-star';
+                s.textContent = '★'.repeat(star);
+                u.appendChild(s);
+            }
+            cell.appendChild(u);
+        });
+        const benchBox = document.getElementById('gbEnemyBench');
+        if (!benchBox) return;
+        benchBox.innerHTML = '';
+        if (!bench.length) {
+            benchBox.innerHTML = '<span class="gb-enemy-empty">上阵台没有其他单位</span>';
+            return;
+        }
+        bench.forEach(a => {
+            const card = gbAiCardById(a.cardId);
+            const d = document.createElement('div');
+            d.className = 'gb-enemy-bench-card';
+            const inner2 = document.createElement('div');
+            inner2.className = 'card-artwork art-' + ((card && card.artwork) || '');
+            d.appendChild(inner2);
+            const star = a.star || 1;
+            d.title = (card ? card.name : a.cardId) + ' ★' + star + ((a.items && a.items.length) ? ' · 装备 ' + a.items.length + ' 件' : '');
+            const st = document.createElement('i');
+            st.className = 'gb-eb-star';
+            st.textContent = '★'.repeat(star);
+            d.appendChild(st);
+            if (a.items && a.items.length) {
+                const it = document.createElement('i');
+                it.className = 'gb-eb-item';
+                it.textContent = a.items.length;
+                d.appendChild(it);
+            }
+            benchBox.appendChild(d);
+        });
+    }
+    function gbOpenEnemyBoard(playerId) {
+        const modal = document.getElementById('gbEnemyModal');
+        if (!modal) return;
+        if (GB.phase !== 'prep') { toast('只能在布阵阶段查看对手棋盘'); return; }
+        const info = gbEnemyPreviewInfo(playerId);
+        if (!info) { toast('当前没有可查看的对手'); return; }
+        const title = document.getElementById('gbEnemyTitle');
+        if (title) title.textContent = '对手:' + info.name;
+        const sub = document.getElementById('gbEnemySub');
+        if (sub) {
+            sub.textContent = '生命 ' + Math.max(0, Math.round(info.hp)) + '/' + (info.maxHp || 100) +
+                ' · 部队 ' + info.army.length + ' 人' +
+                (info.hexes && info.hexes.length ? ' · 海克斯:' + info.hexes.join('、') : '') +
+                ' · 场上 ' + Math.min(MAX_BOARD, 3 + (GB.round || 1)) + ' 人上阵';
+        }
+        gbRenderEnemyBoard(info);
+        modal.classList.remove('hidden');
+    }
+    function gbCloseEnemyBoard() {
+        const modal = document.getElementById('gbEnemyModal');
+        if (modal) modal.classList.add('hidden');
+    }
+    try {
+        const closeBtn = document.getElementById('gbEnemyClose');
+        if (closeBtn) closeBtn.addEventListener('click', gbCloseEnemyBoard);
+        const enemyModal = document.getElementById('gbEnemyModal');
+        if (enemyModal) enemyModal.addEventListener('click', (e) => { if (e.target === enemyModal) gbCloseEnemyBoard(); });
+        const aiHpEl = document.getElementById('gbAiHp');
+        if (aiHpEl) {
+            aiHpEl.classList.add('gb-clickable');
+            aiHpEl.title = '点击查看对手棋盘(仅布阵阶段)';
+            aiHpEl.addEventListener('click', () => gbOpenEnemyBoard(null));
+        }
+    } catch (e) {}
 
     // ================= 海克斯强化 =================
     // 每局第 2 / 5 / 9 回合各一次三选一(白银/黄金/棱彩)

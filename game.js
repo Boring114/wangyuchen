@@ -5896,20 +5896,42 @@ function fireBullet(attacker, target, style) {
 }
 // 攻击特效锚点:优先取单位图标的真实位置(移动平移途中也对得上),否则取格子实际中心;
 // 统一换算成 #gameBoard 的本地坐标,棋盘有边框或整体缩放时不会偏
+// 棋盘的屏幕矩形与缩放:战斗期间基本不动,但每次特效都重读会强制同步布局。
+// 场上单位一多,一次 tick 里几十次整页重排就是卡顿主因,所以缓存 + 事件失效。
+let _fxBoardRect = null, _fxBoardScale = null, _fxBoardAt = 0;
+function fxBoardMetricsReset() { _fxBoardRect = null; _fxBoardScale = null; _fxBoardAt = 0; }
+try { window.fxBoardMetricsReset = fxBoardMetricsReset; } catch (e) {}
+try { window.addEventListener('resize', fxBoardMetricsReset); } catch (e) {}
+function fxBoardMetrics(board) {
+    const now = Date.now();
+    if (_fxBoardRect && _fxBoardScale && now - _fxBoardAt < 1000) return { br: _fxBoardRect, sc: _fxBoardScale };
+    try {
+        _fxBoardRect = board.getBoundingClientRect();
+        _fxBoardScale = boardScreenScale(board, _fxBoardRect);
+        _fxBoardAt = now;
+    } catch (e) { return null; }
+    return { br: _fxBoardRect, sc: _fxBoardScale };
+}
+
 function fxAnchorPoint(unit, row, col) {
     const fallback = { x: col * cellW + cellW / 2, y: row * cellH + cellH / 2 };
     const board = document.getElementById('gameBoard');
     if (!board) return fallback;
-    let br = null;
-    try { br = board.getBoundingClientRect(); } catch (e) { return fallback; }
+    const bm = fxBoardMetrics(board);
+    if (!bm) return fallback;
+    const br = bm.br;
     if (!br || !br.width) return fallback;
     // 只能用"屏幕尺寸/布局尺寸"分别算横向和纵向的缩放:全产产场景下棋盘被
     // rotateX 压扁,纵向缩放远小于横向,统一用一个 s 会把锚点抬到棋子上面几十像素
-    const sc = boardScreenScale(board, br);
+    const sc = bm.sc;
     let r = null;
     try {
         if (unit && unit.id) {
-            const el = document.querySelector('.unit[data-unit-id="' + unit.id + '"]');
+            let el = unit._fxEl;
+            if (!el || !el.isConnected) {
+                el = document.querySelector('.unit[data-unit-id="' + unit.id + '"]');
+                unit._fxEl = el || null;
+            }
             if (el) r = el.getBoundingClientRect();
         }
         if (!r && gameState.board[row] && gameState.board[row][col]) {
@@ -7836,6 +7858,7 @@ function attackUnit(target, skipBulletDelay) {
 
     const attacker = gameState.selectedUnit;
     let lastDamage = 0;
+    let _atkCrit = false;   // 本次普攻是否暴击(决定伤害数字颜色)
     // 杨戬:普攻每回合最多一次(虚妄破灭的额外普攻除外)
     if (attacker && attacker.yangjian && !skipBulletDelay) {
         if (gameState.attackedUnits.has(attacker.id) && !attacker._yjBonusAttack) return;
@@ -8201,12 +8224,12 @@ function attackUnit(target, skipBulletDelay) {
             damage *= 2;
             attacker.rangedCritUsed = true;
             if (gameState.gbMode) attacker._gbRangedCritAt = Date.now() + 3000;   // 全产产:暴击每 3 秒一次
-            showCritText(target.row, target.col);
+            _atkCrit = true;   // 暴击由伤害数字显示红字,不再单独弹「暴击!」
         }
         // 暴击(特勤兵首次必暴)
         if (unitCritBonus(attacker) === 2) {
             damage *= 2;
-            showCritText(target.row, target.col);
+            _atkCrit = true;
         }
     }
 
@@ -8426,6 +8449,8 @@ function attackUnit(target, skipBulletDelay) {
     if (!gameState.gbMode && target.supportTank && !target._tankScrapped) actualDamage = 0;
     target.currentHp -= actualDamage;
     if (actualDamage > 0) chainEcho(target, actualDamage, attacker);
+    // 伤害数字:暴击红字、普通白字
+    if (actualDamage > 0 && !_zetsuAbsorbed) showDamageNumber(target, actualDamage, _atkCrit);
     // 护士巨尸:造成多少伤害,己方大本营回复多少(全产产没有大本营 → 治疗血量最少的队友)
     if (attacker.nurseGiant && actualDamage > 0) {
         if (gameState.gbMode && typeof window.gbNurseHeal === 'function') {
@@ -8866,12 +8891,12 @@ function attackUnit(target, skipBulletDelay) {
             const dirs = [[toward,0],[toward,-1],[toward,1],[toward,-2],[toward,2],
                 [toward,-3],[toward,3],[toward,-4],[toward,4],[toward,-5]];
             const board = document.getElementById('gameBoard');
-            dirs.forEach(d => {
+            dirs.forEach((d, _ballIdx) => {
                 const ball = document.createElement('div');
                 ball.className = 'electric-bullet';
+                ball.style.transition = 'none';
                 ball.style.left = (attacker.col*23+6) + 'px';
                 ball.style.top = (attacker.row*23+6) + 'px';
-                ball.style.transition = 'all 0.5s linear';
                 let br = attacker.row + d[0], bc = attacker.col + d[1], targetU = null;
                 while (isValidPosition(br, bc)) {
                     const eu = gameState.units.find(e => e.row === br && e.col === bc && e.team !== attacker.team);
@@ -8880,6 +8905,8 @@ function attackUnit(target, skipBulletDelay) {
                 }
                 br -= d[0]; bc -= d[1];
                 board.appendChild(ball);
+                void ball.offsetWidth;
+                ball.style.transition = 'left 0.5s linear, top 0.5s linear';
                 setTimeout(() => { ball.style.left = (bc*23+6)+'px'; ball.style.top = (br*23+6)+'px'; }, 50);
                 setTimeout(() => {
                     if (targetU) {
@@ -8887,8 +8914,22 @@ function attackUnit(target, skipBulletDelay) {
                         updateUnitHp(targetU);
                         if (targetU.currentHp <= 0) removeUnit(targetU);
                     }
+                    // 每颗闪电球命中都触发一次闪电链
+                    try {
+                        let _src = (targetU && !targetU._removing && targetU.currentHp > 0) ? targetU : null;
+                        if (!_src) {
+                            let _bd = 99;
+                            gameState.units.forEach(e => {
+                                if (!e || e.team === attacker.team || e.ghost || e._removing || e.currentHp <= 0) return;
+                                const _d2 = Math.max(Math.abs(e.row - br), Math.abs(e.col - bc));
+                                if (_d2 < _bd) { _bd = _d2; _src = e; }
+                            });
+                            if (_bd > 2) _src = null;
+                        }
+                        if (_src && typeof lightningChainFrom === 'function') lightningChainFrom(attacker, _src);
+                    } catch (e) {}
                     ball.remove();
-                }, 550);
+                }, 550 + _ballIdx * 30);
             });
             }
         }
@@ -13393,6 +13434,7 @@ function gbHookSkillDamage(u) {
         enumerable: true,
         get: function () { return _hp; },
         set: function (v) {
+            let _skillCrit = false;   // 技能暴击标记(决定飘字颜色)
             // SCP-049:不死之身,任何伤害/秒杀都不掉血(只允许回血)
             if (u._gbImmortal && v < _hp) v = _hp;
             try {
@@ -13415,7 +13457,7 @@ function gbHookSkillDamage(u) {
                             const _rawC = Math.max(0, _hp - v);
                             const _mult = Math.max(2, src._gbSkillCritMult || 2);
                             v = _hp - _rawC * _mult;
-                            try { showCritText(u.row, u.col); } catch (e) {}
+                            _skillCrit = true;   // 技能暴击:伤害数字标红,不再单独弹「暴击!」
                         }
                     }
                     // 忍者 6 档:技能穿甲 +1(按「抵消 1 点护甲」结算)
@@ -13455,6 +13497,11 @@ function gbHookSkillDamage(u) {
                 if (gameState.gbMode && v < _hp && typeof window.gbMonsterShieldRefund === 'function') {
                     window.gbMonsterShieldRefund(u, v);
                 }
+            } catch (e) {}
+            // 技能伤害飘字:普攻由 attackUnit 自己弹,这里接管技能/持续伤害等其它来源
+            try {
+                const _dFinal = _hp - v;
+                if (_dFinal > 0.05 && !gameState._gbBasicAtk) showSkillDamageNumber(u, _dFinal, _skillCrit);
             } catch (e) {}
             _hp = v;
         }
@@ -13525,6 +13572,19 @@ function hpSegApply(hpBar, maxHp, widthPx) {
     segEl.style.backgroundSize = (100 / segs).toFixed(4) + '% 100%';
 }
 
+// 血条宽度只跟格子尺寸有关,但 getComputedStyle 会强制同步布局:
+// 场上 20 个单位时一次 tick 就是 20 次重排,是卡顿的主要来源。这里缓存起来。
+let _gbHpBarW = 0;
+function gbHpBarWidth(bar) {
+    if (_gbHpBarW > 0) return _gbHpBarW;
+    try {
+        _gbHpBarW = parseFloat(getComputedStyle(bar).width) || bar.clientWidth || 13;
+    } catch (e) { _gbHpBarW = 13; }
+    return _gbHpBarW;
+}
+function gbHpBarWidthReset() { _gbHpBarW = 0; }
+try { window.gbHpBarWidthReset = gbHpBarWidthReset; } catch (e) {}
+
 // 全产产:护盾在血条里画成白色一段(接在血量右边,最多补到 100%)
 function gbUpdateShieldBar(unit, uel) {
     try {
@@ -13546,20 +13606,26 @@ function gbUpdateShieldBar(unit, uel) {
         const total = maxHp + shield;
         // 血条总长 = 血 + 盾:有盾时血条整体变长(每格 5 血的格子也跟着变多)
         const factor = Math.min(2, total / maxHp);
-        bar.style.setProperty('--gb-hpw', factor.toFixed(3));
+        // 全部改成「值变了才写」:无条件写会让浏览器每 tick 对每个单位重算样式并重排
+        const _fs = factor.toFixed(3);
+        if (bar._hpw !== _fs) { bar._hpw = _fs; bar.style.setProperty('--gb-hpw', _fs); }
         const fill = bar.querySelector('.unit-hp-fill');
         const hpPct = Math.max(0, Math.min(100, (unit.currentHp / total) * 100));
-        if (fill) fill.style.width = hpPct + '%';
+        if (fill) {
+            const _pw = hpPct.toFixed(2) + '%';
+            if (fill._pw !== _pw) { fill._pw = _pw; fill.style.width = _pw; }
+        }
         const shPct = Math.max(0, Math.min(100 - hpPct, (shield / total) * 100));
         if (shPct > 0.6) {
-            sh.style.display = 'block';
-            sh.style.left = hpPct + '%';
-            sh.style.width = shPct + '%';
-        } else {
+            const _sl = hpPct.toFixed(2) + '%', _sw = shPct.toFixed(2) + '%';
+            if (sh.style.display !== 'block') sh.style.display = 'block';
+            if (sh._sl !== _sl) { sh._sl = _sl; sh.style.left = _sl; }
+            if (sh._sw !== _sw) { sh._sw = _sw; sh.style.width = _sw; }
+        } else if (sh.style.display !== 'none') {
             sh.style.display = 'none';
         }
         // 分格线:按「总血量 / 5」重算,一格仍是 5 点血
-        try { hpSegApply(bar, Math.round(total), (parseFloat(getComputedStyle(bar).width) || 13)); } catch (e) {}
+        try { hpSegApply(bar, Math.round(total), gbHpBarWidth(bar)); } catch (e) {}
     } catch (e) {}
 }
 
@@ -13576,9 +13642,12 @@ function updateUnitHp(unit) {
     }
     const hpFill = uel ? uel.querySelector('.unit-hp-fill') : null;
     if (hpFill) {
+        // 只在值真变了才写样式:每 tick 无条件写一次会让浏览器对每个单位重算样式+重排
         const percentage = Math.max(0, (unit.currentHp / unit.maxHp) * 100);
-        hpFill.style.width = `${percentage}%`;
-        hpFill.style.background = (uel && uel.classList.contains('blue')) ? '#3498db' : '#e74c3c';
+        const _pw = percentage.toFixed(2) + '%';
+        if (hpFill._pw !== _pw) { hpFill._pw = _pw; hpFill.style.width = _pw; }
+        const _bgc = (uel && uel.classList.contains('blue')) ? '#3498db' : '#e74c3c';
+        if (hpFill._bgc !== _bgc) { hpFill._bgc = _bgc; hpFill.style.background = _bgc; }
     }
     // 全产产:护盾画成白色一段,接在血量条右侧
     if (gameState.gbMode) gbUpdateShieldBar(unit, uel);
@@ -17244,7 +17313,7 @@ function gbPeaFan(attacker, aim) {
     if (!board) return;
     const base = Math.atan2(aim.uy, aim.ux);
     const size = (gameState.board && gameState.board.length) || 20;
-    [-0.9, -0.7, -0.5, -0.3, -0.1, 0.1, 0.3, 0.5, 0.7, 0.9].forEach(off => {
+    [-0.9, -0.7, -0.5, -0.3, -0.1, 0.1, 0.3, 0.5, 0.7, 0.9].forEach((off, _ballIdx) => {
         const a = base + off;
         const uy = Math.sin(a), ux = Math.cos(a);
         let hitU = null, er = attacker.row, ec = attacker.col;
@@ -17258,13 +17327,18 @@ function gbPeaFan(attacker, aim) {
         }
         const ball = document.createElement('div');
         ball.className = 'electric-bullet';
-        ball.style.left = (attacker.col * cellW + cellW / 2) + 'px';
-        ball.style.top = (attacker.row * cellH + cellH / 2) + 'px';
-        ball.style.transition = 'all 0.5s linear';
+        // 先挂载并锁死起点(transition 先设 none + 强制回流),否则首帧还没定位就开始过渡,
+        // 子弹会从别的地方窜出来,看起来像离电大很远才射出
+        ball.style.transition = 'none';
+        const _bb = 8;   // .electric-bullet 是 16px,left/top 定位的是左上角,减半径才是格子中心
+        ball.style.left = (attacker.col * cellW + cellW / 2 - _bb) + 'px';
+        ball.style.top = (attacker.row * cellH + cellH / 2 - _bb) + 'px';
         board.appendChild(ball);
+        void ball.offsetWidth;
+        ball.style.transition = 'left 0.5s linear, top 0.5s linear';
         setTimeout(() => {
-            ball.style.left = (ec * cellW + cellW / 2) + 'px';
-            ball.style.top = (er * cellH + cellH / 2) + 'px';
+            ball.style.left = (ec * cellW + cellW / 2 - _bb) + 'px';
+            ball.style.top = (er * cellH + cellH / 2 - _bb) + 'px';
         }, 50);
         setTimeout(() => {
             if (hitU && !hitU._removing) {
@@ -17272,22 +17346,40 @@ function gbPeaFan(attacker, aim) {
                 try { updateUnitHp(hitU); } catch (e) {}
                 if (hitU.currentHp <= 0) { try { removeUnit(hitU); } catch (e) {} }
             }
+            // 每颗闪电球命中都触发一次闪电链(目标被打没了就以落点附近最近的敌人当起点)
+            try {
+                let _src = (hitU && !hitU._removing && hitU.currentHp > 0) ? hitU : null;
+                if (!_src) {
+                    let _bd = 99;
+                    gameState.units.forEach(e => {
+                        if (!e || e.team === attacker.team || e.ghost || e._removing || e.currentHp <= 0) return;
+                        const _d2 = Math.max(Math.abs(e.row - er), Math.abs(e.col - ec));
+                        if (_d2 < _bd) { _bd = _d2; _src = e; }
+                    });
+                    if (_bd > 2) _src = null;
+                }
+                if (_src && typeof lightningChainFrom === 'function') lightningChainFrom(attacker, _src);
+            } catch (e) {}
             try { ball.remove(); } catch (e) {}
-        }, 550);
+        }, 550 + _ballIdx * 30);
     });
 }
 
 function showElectricBullet(unit, lineTargets, allChainTargets, aim) {
     const board = document.getElementById('gameBoard');
     const cs = cellW;
+    const chs = cellH;
+    const _bb = 8;   // .electric-bullet 16px,减半径才是格子中心
     const forward = unit.team === 'red' ? -1 : 1;
 
-    // 子弹
+    // 子弹:先锁死起点再开过渡,避免首帧从别处窜出来
     const bullet = document.createElement('div');
     bullet.className = 'electric-bullet';
-    bullet.style.left = (unit.col * cs + 6) + 'px';
-    bullet.style.top = (unit.row * cs + 6) + 'px';
+    bullet.style.transition = 'none';
+    bullet.style.left = (unit.col * cs + cs / 2 - _bb) + 'px';
+    bullet.style.top = (unit.row * chs + chs / 2 - _bb) + 'px';
     board.appendChild(bullet);
+    void bullet.offsetWidth;
 
     // 飞向路径末端
     // 全产产:按射线终点飞(任何方向);普通模式仍是飞向对面底边
@@ -17296,9 +17388,9 @@ function showElectricBullet(unit, lineTargets, allChainTargets, aim) {
     const totalDist = aim ? Math.max(1, aim.dist) : Math.abs(destR - unit.row);
 
     setTimeout(() => {
-        bullet.style.transition = 'all 0.8s linear';
-        bullet.style.left = (destC * cs + 6) + 'px';
-        bullet.style.top = (destR * cs + 6) + 'px';
+        bullet.style.transition = 'left 0.8s linear, top 0.8s linear';
+        bullet.style.left = (destC * cs + cs / 2 - _bb) + 'px';
+        bullet.style.top = (destR * chs + chs / 2 - _bb) + 'px';
     }, 50);
 
     // 顺序伤害:子弹经过敌人时扣血
@@ -20623,8 +20715,10 @@ function applySplashDamage(target, attacker) {
         if (dist <= radius) {
             if (attacker.wither) applyWitherEffect(u, attacker);
             const penArmor = Math.max(0, (u.armor || 0) - (attacker.armorPen || 0));
-            u.currentHp -= Math.max(0, attacker.attack - penArmor);
+            const _spDmg = Math.max(0, attacker.attack - penArmor);
+            u.currentHp -= _spDmg;
             updateUnitHp(u);
+            if (_spDmg > 0) showDamageNumber(u, _spDmg, false);   // 溅射也弹伤害数字
             if (u.currentHp <= 0) removeUnit(u);
         }
     });
@@ -20642,6 +20736,54 @@ function showCritText(row, col, msg) {
     if (gameState.onlineMode && !window._fxSyncing && typeof ws !== 'undefined' && ws && ws.readyState === 1) {
         ws.send(JSON.stringify({ type: 'fx', fx: { kind: 'critText', row, col, msg: msg || '暴击!' } }));
     }
+}
+
+// 伤害飘字:普通伤害白字,暴击红字(更大更亮)。
+// 场上单位多时限制同屏数量,避免飘字本身拖慢布局。
+function showDamageNumber(unit, dmg, isCrit) {
+    try {
+        // 回合结算演出(金色光球掉英雄血)不是真伤害,别弹满屏数字
+        if (gameState._gbDmgMute) return null;
+        if (window.GB && Date.now() < (window.GB._dmgMuteUntil || 0)) return null;
+        if (!unit || !(dmg > 0)) return;
+        const row = unit.row, col = unit.col;
+        const cell = (gameState.board && gameState.board[row] && gameState.board[row][col])
+            || document.querySelector('#gameBoard .cell[data-row="' + row + '"][data-col="' + col + '"]');
+        if (!cell) return;
+        if (document.querySelectorAll('#gameBoard .dmg-text').length > 48) return;
+        const n = Math.round(dmg * 10) / 10;
+        const el = document.createElement('div');
+        el.className = 'dmg-text' + (isCrit ? ' crit' : '');
+        el.textContent = (n % 1 === 0) ? String(n) : n.toFixed(1);
+        // 同一格连着挨打时左右错开一点,数字不会完全叠在一起
+        el.style.marginLeft = ((Math.random() * 12 - 6) | 0) + 'px';
+        cell.appendChild(el);
+        setTimeout(() => { if (el.parentNode) el.remove(); }, 780);
+        return el;
+    } catch (e) { return null; }
+}
+
+// 技能伤害飘字:同一单位 300ms 内的多段伤害累加成一个数字,避免多段技能刷屏
+const _gbDmgAcc = {};
+function showSkillDamageNumber(unit, dmg, isCrit) {
+    try {
+        if (gameState._gbDmgMute) return;
+        if (window.GB && Date.now() < (window.GB._dmgMuteUntil || 0)) return;
+        if (!unit || !(dmg > 0.05)) return;
+        const now = Date.now();
+        const rec = _gbDmgAcc[unit.id];
+        if (rec && rec.el && rec.el.parentNode && now - rec.at < 300) {
+            rec.total += dmg;
+            rec.crit = rec.crit || !!isCrit;
+            rec.at = now;
+            const n = Math.round(rec.total * 10) / 10;
+            rec.el.textContent = (n % 1 === 0) ? String(n) : n.toFixed(1);
+            if (rec.crit) rec.el.classList.add('crit');
+            return;
+        }
+        const el = showDamageNumber(unit, dmg, isCrit);
+        _gbDmgAcc[unit.id] = { el: el || null, at: now, total: dmg, crit: !!isCrit };
+    } catch (e) {}
 }
 
 // 火焰区域渲染

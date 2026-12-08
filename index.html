@@ -4,9 +4,44 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>棋盘游戏</title>
-    <link rel="stylesheet" href="styles.css?v=359">
+    <link rel="stylesheet" href="styles.css?v=362">
 </head>
 <body>
+<!-- 账号系统:未登录时挡在最前面 -->
+<div id="authScreen" class="auth-screen hidden">
+    <div class="auth-card">
+        <div class="auth-brand">棋盘对战</div>
+        <div class="auth-sub">登录后开始你的对局</div>
+        <div class="auth-tabs">
+            <button id="authTabLogin" class="auth-tab on" type="button">登录</button>
+            <button id="authTabReg" class="auth-tab" type="button">注册</button>
+        </div>
+        <div class="auth-field">
+            <label for="authName">账号名称</label>
+            <input id="authName" type="text" maxlength="16" autocomplete="username" placeholder="2-16 位中英文、数字或下划线" spellcheck="false">
+        </div>
+        <div class="auth-field">
+            <label for="authPwd">密码</label>
+            <input id="authPwd" type="password" maxlength="64" autocomplete="current-password" placeholder="至少 6 位">
+        </div>
+        <div class="auth-field hidden" id="authPwd2Row">
+            <label for="authPwd2">确认密码</label>
+            <input id="authPwd2" type="password" maxlength="64" autocomplete="new-password" placeholder="再输入一遍">
+        </div>
+        <div id="authMsg" class="auth-msg"></div>
+        <button id="authSubmit" class="auth-submit" type="button">登录</button>
+        <div id="authUidBox" class="auth-uid-box hidden"></div>
+        <button id="authOffline" class="auth-offline hidden" type="button">账号服务器未启动 · 先离线游玩</button>
+        <div class="auth-tip">账号保存在服务器上，换设备也能登录</div>
+    </div>
+</div>
+
+<!-- 登录后的账号信息小条 -->
+<div id="authUserBar" class="auth-user-bar hidden">
+    <span id="authUserText"></span>
+    <button id="authLogout" type="button">退出</button>
+</div>
+
 <div id="gbSceneBg" class="gb-scene-bg" aria-hidden="true"></div>
 <div id="audioHint" style="display:none;position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;background:rgba(0,0,0,0.78);color:#fff;padding:8px 14px;border-radius:18px;font-size:13px;pointer-events:none;">轻触屏幕以启用声音</div>
     <!-- 初始界面 -->
@@ -351,7 +386,21 @@
         </div>
     </div>
 
-    <!-- 全产产结算 -->
+    <!-- 全产产:对手棋盘预览(准备阶段点击敌人名称打开) -->
+<div id="gbEnemyModal" class="modal hidden">
+    <div class="modal-content gb-enemy-modal">
+        <h2 id="gbEnemyTitle">对手</h2>
+        <div id="gbEnemySub" class="gb-enemy-sub"></div>
+        <div class="gb-enemy-board-wrap">
+            <div id="gbEnemyBoard" class="gb-enemy-board"></div>
+        </div>
+        <div class="gb-enemy-bench-title">上阵台</div>
+        <div id="gbEnemyBench" class="gb-enemy-bench"></div>
+        <button id="gbEnemyClose" style="margin-top:10px;">关闭</button>
+    </div>
+</div>
+
+<!-- 全产产结算 -->
     <div id="gbResult" class="modal hidden">
         <div class="modal-content" style="max-width:360px;text-align:center;">
             <h2 id="gbResultTitle">胜利!</h2>
@@ -652,8 +701,9 @@
             <button id="shadowToggleBtn" class="mirror-toggle-btn shadow-toggle-btn hidden">切换到现实世界</button>
             <button id="haiyueToggleBtn" class="mirror-toggle-btn haiyue-toggle-btn hidden">隐藏幻境</button>
         </div>
-<script src="game.js?v=587"></script>
-    <script src="gb.js?v=242"></script>
+<script src="game.js?v=589"></script>
+<script src="auth.js?v=1"></script>
+    <script src="gb.js?v=244"></script>
     <script src="online.js?v=35"></script>
     <script src="music.js?v=8"></script>
     <script src="sfx.js?v=52"></script>
