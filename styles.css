@@ -21465,9 +21465,9 @@ body.gb-scene-on #gameBoard.gb-board .cell:has(> .unit.gb-airborne)::before {
     transform: translate(-50%, -50%) !important;
     width: 24px;
     height: 24px;
-    background-image: url('images/scp049.png'), url('tubiao/scp049.png');
-    background-size: contain;
-    background-position: center;
+    background-image: url('images/icons-sprite.png'), url('tubiao/icons-sprite.png');
+    background-size: 1100% 1100%;
+    background-position: 40.0000% 100.0000%;
     background-repeat: no-repeat;
     border-radius: 3px;
     pointer-events: none;
@@ -21480,9 +21480,9 @@ body.gb-scene-on #gameBoard.gb-board .cell:has(> .unit.gb-airborne)::before {
     transform: translate(-50%, -50%) !important;
     width: 100%;
     height: 100%;
-    background-image: url('images/scp049.png'), url('tubiao/scp049.png');
-    background-size: contain;
-    background-position: center;
+    background-image: url('images/icons-sprite.png'), url('tubiao/icons-sprite.png');
+    background-size: 1100% 1100%;
+    background-position: 40.0000% 100.0000%;
     background-repeat: no-repeat;
     border-radius: 4px;
     pointer-events: none;
@@ -21528,8 +21528,8 @@ body.gb-scene-on #gameBoard.gb-board .cell:has(> .unit.gb-airborne)::before {
     to { transform: rotate(360deg); }
 }
 /* ===== 雷电蛙 ===== */
-.art-thunder-frog::after { content: '' !important; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) !important; width: 24px; height: 24px; background-image: url('images/thunder-frog.png'), url('tubiao/thunder-frog.png'); background-size: contain; background-position: center; background-repeat: no-repeat; border-radius: 3px; pointer-events: none; }
-.card-artwork.art-thunder-frog::after { content: '' !important; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) !important; width: 100%; height: 100%; background-image: url('images/thunder-frog.png'), url('tubiao/thunder-frog.png'); background-size: contain; background-position: center; background-repeat: no-repeat; border-radius: 4px; pointer-events: none; }
+.art-thunder-frog::after { content: '' !important; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) !important; width: 24px; height: 24px; background-image: url('images/icons-sprite.png'), url('tubiao/icons-sprite.png'); background-size: 1100% 1100%; background-position: 30.0000% 100.0000%; background-repeat: no-repeat; border-radius: 3px; pointer-events: none; }
+.card-artwork.art-thunder-frog::after { content: '' !important; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) !important; width: 100%; height: 100%; background-image: url('images/icons-sprite.png'), url('tubiao/icons-sprite.png'); background-size: 1100% 1100%; background-position: 30.0000% 100.0000%; background-repeat: no-repeat; border-radius: 4px; pointer-events: none; }
 .gb-frog-orb { position: absolute; width: 18px; height: 18px; margin-left: -9px; margin-top: -9px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fffbe6 0%, #ffe95c 45%, #f1c40f 75%, rgba(241,196,15,0) 100%); box-shadow: 0 0 12px rgba(255,221,51,.95), 0 0 22px rgba(241,196,15,.6); transition: left .26s linear, top .26s linear; pointer-events: none; z-index: 7; animation: gbFrogOrbPulse .5s ease-in-out infinite alternate; }
 @keyframes gbFrogOrbPulse { from { transform: scale(0.86); opacity: .85; } to { transform: scale(1.12); opacity: 1; } }
 .gb-frog-zone { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 6; overflow: visible; }
